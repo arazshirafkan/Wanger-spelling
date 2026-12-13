@@ -1,7 +1,15 @@
 import {TXT} from './i18n.js';
 import {SENT,DICT,MEAN} from './data.js';
 // ===== Paste your Firebase web config here to enable Google sign-in + sync (see README) =====
-const FIREBASE_CONFIG = null;
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyA3tvQz1WI-nvbhptwPiYs0gO_dnld1dMw",
+  authDomain: "spelling-app-cd3e8.firebaseapp.com",
+  projectId: "spelling-app-cd3e8",
+  storageBucket: "spelling-app-cd3e8.firebasestorage.app",
+  messagingSenderId: "540387759551",
+  appId: "1:540387759551:web:7fc9233f3bbd13a2f77d0a",
+  measurementId: "G-SBC8N65Q0P"
+};
 
 const $=s=>document.querySelector(s),DAY=864e5,IV=[0,1,2,4,8,16];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
