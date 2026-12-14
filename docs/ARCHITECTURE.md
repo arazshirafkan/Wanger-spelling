@@ -1,29 +1,28 @@
 # Architecture and modular-refactor plan
 
-## Current runtime (baseline)
+## Runtime entry point
 
-The browser loads `app.js` as the single ES-module entry point from `index.html`.
-At present, `app.js` imports only three named data exports:
+The browser loads `app.js` as the application ES-module entry point from `index.html`.
+The entry point imports:
 
 - `i18n.js`: the `TXT` translation catalogue.
 - `data.js`: `SENT`, `DICT`, and `MEAN`.
-- `app.js`: application state, persistence, Firebase integration, dictionary and speech services, learning logic, view rendering, actions, event delegation, and startup.
+- `src/domain/fsrs.js`: the pure FSRS-4.5 scheduling algorithm.
 
-The runtime is therefore already using native browser ES modules, but most application responsibilities remain coupled inside one large entry module.
+Most application responsibilities remain coupled inside `app.js`, including application state, persistence, Firebase integration, dictionary and speech services, other learning logic, view rendering, actions, event delegation, and startup.
 
 ## Current test architecture
 
 - `tests/unit.test.js` extracts pure learning logic from the application source and checks it in a Node VM-like function context.
-- `tests/smoke.test.js` runs the full application source against a lightweight fake browser.
-- `tests/load.js` is a compatibility loader: it concatenates `i18n.js`, `data.js`, and `app.js` after removing ESM syntax. This is intentionally a legacy test adapter, not the desired architecture for new tests.
+- `tests/fsrs.test.js` imports the extracted FSRS module directly and checks its scheduling behavior.
+- `tests/smoke.test.js` runs the application against a lightweight fake browser.
+- `tests/load.js` is a compatibility loader: it concatenates the translation catalogue, data exports, extracted pure domain module, and application source after removing ESM syntax. It remains a legacy adapter for characterization tests.
 - `tests/e2e/` exercises the browser UI with Playwright.
 - `tests/firestore.rules.test.js` checks Firestore rules against the emulator.
 
-The current tests are valuable characterization tests. They must remain in place while the code is moved. Do not silently weaken, skip, or replace them during refactoring.
+The characterization tests remain in place while code is moved. Do not silently weaken, skip, or replace them during refactoring.
 
 ## Target module boundaries
-
-The following boundaries are the intended direction. They are not created in this preparation change.
 
 | Area | Intended responsibility | Must not own |
 |---|---|---|
@@ -31,10 +30,10 @@ The following boundaries are the intended direction. They are not created in thi
 | `src/data` | local persistence, migration, profile storage | Firebase transport or view rendering |
 | `src/services` | Firebase, dictionary network access, speech, OCR | learning policy or page composition |
 | `src/domain` | spelling validation, quiz progression, FSRS, statistics | browser globals, DOM, network calls |
-
-`src/domain/fsrs.js` is the first extracted domain module. It owns the FSRS-4.5 weights, retrievability and interval calculations, and the state-mutating `fsrs` scheduling function. The application imports this pure module; it does not depend on browser APIs.
 | `src/ui` | views, components, user actions, navigation | direct persistence implementation |
 | `src/i18n` | translation catalogue and translation helpers | application state and business logic |
+
+`src/domain/fsrs.js` is the first extracted domain module. It owns the FSRS-4.5 default weights, difficulty initialization, retrievability and interval calculations, and the state-mutating `fsrs` scheduling function. It has no browser or DOM dependencies. The application imports it directly, while the compatibility loader includes it for the existing smoke-test harness.
 
 Keep `data.js` and `i18n.js` as compatibility entry points until their consumers have migrated and tests prove the replacement is equivalent.
 
@@ -49,6 +48,6 @@ Keep `data.js` and `i18n.js` as compatibility entry points until their consumers
 7. Keep each migration pull request small enough to review and revert independently.
 8. Do not delete `tests/load.js` until unit and smoke tests no longer depend on its concatenation contract.
 
-## Preparation milestone
+## FSRS extraction milestone
 
-This milestone adds an architecture contract test and this document only. It does not move production code, change browser behavior, alter Firebase rules, or change data formats. The contract test protects the current entry point and CI expectations while future PRs introduce independently testable modules.
+This change extracts the existing FSRS-4.5 implementation from `app.js` into `src/domain/fsrs.js`. It preserves the default weights, grade selection, difficulty and stability updates, retention handling, interval clamping, and card fields (`s`, `d`, `l`, `iv`, and `due`). A focused test suite covers initial scheduling, successful reviews, lapses, fast answers, and custom retention. No storage schema, Firebase behavior, UI, or Firestore rules are changed.
