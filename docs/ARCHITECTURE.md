@@ -58,3 +58,8 @@ This change extracts the existing FSRS-4.5 implementation from `app.js` into `sr
 ## Quiz domain extraction
 
 The quiz module contains deterministic, browser-independent helpers used by the quiz flow: answer normalization and comparison (including the existing case-sensitive setting and phrase punctuation behavior), missing-letter prompt generation, and scrambled-word generation. Quiz rendering, timers, speech, persistence, list progress updates, and Firebase challenge handling remain in `app.js`; this first extraction deliberately avoids moving side-effectful orchestration.
+
+
+## Statistics domain extraction
+
+The statistics module contains pure calculations for streaks, XP and levels, daily and weekly summaries, activity-calendar counts, exercise-kind frequencies, achievement eligibility, slow and difficult words, per-list summaries, and the family leaderboard. It has no browser, storage, or DOM dependencies. The report view remains responsible for formatting these results into UI. Focused tests cover the calculations; the existing characterization, smoke, Firestore, and browser E2E suites remain required.
