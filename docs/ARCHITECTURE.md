@@ -9,6 +9,7 @@ The entry point imports:
 - `data.js`: `SENT`, `DICT`, and `MEAN`.
 - `src/domain/fsrs.js`: the pure FSRS-4.5 scheduling algorithm.
 - `src/domain/quiz.js`: pure quiz answer normalization, answer comparison, missing-letter prompts, and scrambled-word generation.
+- `src/core/state.js`: factory and reset helpers for shared transient UI state (dictionary search, list sorting, and intro progress).
 
 Most application responsibilities remain coupled inside `app.js`, including application state, persistence, Firebase integration, dictionary and speech services, other learning logic, view rendering, actions, event delegation, and startup.
 
@@ -63,3 +64,7 @@ The quiz module contains deterministic, browser-independent helpers used by the 
 ## Statistics domain extraction
 
 The statistics module contains pure calculations for streaks, XP and levels, daily and weekly summaries, activity-calendar counts, exercise-kind frequencies, achievement eligibility, slow and difficult words, per-list summaries, and the family leaderboard. It has no browser, storage, or DOM dependencies. The report view remains responsible for formatting these results into UI. Focused tests cover the calculations; the existing characterization, smoke, Firestore, and browser E2E suites remain required.
+
+## Core UI state extraction
+
+`src/core/state.js` owns the creation and reset contract for transient UI state used by dictionary search, list sorting, and the onboarding introduction. The state factory is browser-independent, creates isolated instances, and keeps the search object identity stable when reset so existing event handlers and render functions continue to share the same object. Persistent application data, quiz progression, navigation, Firebase state, and storage remain in `app.js` for later, separately reviewed extractions.

@@ -16,6 +16,8 @@ const unit = read('tests/unit.test.js');
 const fsrs = read('src/domain/fsrs.js');
 const quiz = read('src/domain/quiz.js');
 const statistics = read('src/domain/statistics.js');
+const state = read('src/core/state.js');
+const stateTests = read('tests/state.test.js');
 const pkg = JSON.parse(read('package.json'));
 const workflow = read('.github/workflows/test.yml');
 
@@ -47,6 +49,11 @@ assert.ok(quiz.includes('export function isQuizAnswerCorrect('));
 assert.ok(app.includes("from './src/domain/statistics.js'"));
 assert.ok(statistics.includes('export function calculateStreak('));
 assert.ok(statistics.includes('export function buildDailyStats('));
+assert.ok(app.includes("from './src/core/state.js'"));
+assert.ok(state.includes('export function createUiState('));
+assert.ok(state.includes('export function resetSearchState('));
+assert.ok(stateTests.includes('reset must preserve the shared search-state object identity'));
+assert.ok(loader.includes('src/core/state.js'));
 assert.ok(loader.includes('src/domain/statistics.js'));
 assert.ok(loader.includes('src/domain/quiz.js'));
 assert.match(loader, /i18n\.js/);
@@ -56,7 +63,7 @@ assert.match(loader, /app\.js/);
 assert.ok(unit.includes("require('./load.js')"),
   'characterization tests must continue to use the compatibility loader until migrated deliberately');
 
-for (const script of ['test', 'e2e', 'test:rules', 'test:statistics']) {
+for (const script of ['test', 'e2e', 'test:rules', 'test:statistics', 'test:state']) {
   assert.ok(typeof pkg.scripts?.[script] === 'string' && pkg.scripts[script].length,
     'package.json must retain the ' + script + ' script');
 }
@@ -73,6 +80,8 @@ for (const file of [
   'src/domain/quiz.js',
   'tests/quiz.test.js',
   'tests/statistics.test.js',
+  'tests/state.test.js',
+  'src/core/state.js',
   'src/domain/statistics.js',
   'tests/smoke.test.js',
   'tests/e2e/app.spec.js',

@@ -18,7 +18,7 @@ const params={document,window:win,localStorage,
   Audio:class{play(){return Promise.resolve()}pause(){}load(){}},SpeechSynthesisUtterance:class{},indexedDB:undefined,innerWidth:400,innerHeight:800,
   fetch:u=>String(u)==='words.txt'?Promise.resolve({ok:true,text:()=>Promise.resolve(words)}):String(u).includes('datamuse.com/words?max=300&sp=')?Promise.resolve({ok:true,json:()=>Promise.resolve([{word:'zzyzx'}])}):Promise.reject(new Error('offline'))};
 win.alert=params.alert;win.confirm=params.confirm;win.prompt=params.prompt;
-const fn=new Function(...Object.keys(params),js+"\n;return {H,get:()=>({D,view,Q,lang,lid,pf}),setLang:l=>{lang=l;render()},render,sessions,lists,getL,put,cfg,csvRow,csvq,handleShareText,tr,drawIntro,setIN:v=>{IN=v}}");
+const fn=new Function(...Object.keys(params),js+"\n;return {H,get:()=>({D,view,Q,lang,lid,pf}),setLang:l=>{lang=l;render()},render,sessions,lists,getL,put,cfg,csvRow,csvq,handleShareText,tr,drawIntro,setIN:v=>{UI_STATE.introStep=v}}");
 const A=fn(...Object.values(params));
 const app=()=>q('#app').innerHTML,tick=ms=>new Promise(r=>setTimeout(r,ms));
 const click=(a,v,m)=>handlers.click[0]({target:{closest:()=>({dataset:{a,v,m}})}});
