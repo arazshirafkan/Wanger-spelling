@@ -2,7 +2,7 @@
 export function normalizeQuizAnswer(value, expected) {
   const text = String(value ?? '');
   if (String(expected ?? '').includes(' ')) {
-    return text.toLowerCase().replace(/[^\\w'\\s]/g, '').replace(/\\s+/g, ' ').trim();
+    return text.toLowerCase().replace(/[^\w'\s]/g, '').replace(/\s+/g, ' ').trim();
   }
   return text.toLowerCase();
 }
