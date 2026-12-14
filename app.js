@@ -3,6 +3,8 @@ import {SENT,DICT,MEAN} from './data.js';
 import {fsrs} from './src/domain/fsrs.js';
 import {isQuizAnswerCorrect, makeMissingPattern, scrambleWord} from './src/domain/quiz.js';
 import {calculateStreak, calculateXp, calculateLevel, countTodayWords, buildDailyStats, buildWeeklyStats, buildActivityCounts, countSessionKinds, getAchievements, collectSlowWords, collectHardWords, summarizeListSessions, buildFamilyLeaderboard} from './src/domain/statistics.js';
+import {createUiState, resetSearchState} from './src/core/state.js';
+const UI_STATE=createUiState();
 // ===== Paste your Firebase web config here to enable Google sign-in + sync (see README) =====
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyA3tvQz1WI-nvbhptwPiYs0gO_dnld1dMw",
@@ -184,8 +186,8 @@ function home(){
   <details class=card><summary>پک‌های آماده</summary><div class=row>${Object.keys(PACKS).map(k=>`<button class=sec data-a=pack data-v="${k}">${PACKS[k][0]}</button>`).join('')}</div></details>`;
 }
 const COLS=['#4f46e5','#0ea5e9','#16a34a','#f59e0b','#ef4444','#ec4899','#8b5cf6','#14b8a6'],ICS=['📚','💼','🏠','🍎','⚽','🎵','✈️','🔬','🎨','🧠','🌍','💡'];
-let SORT='';
-const sortedIdx=l=>{const ix=l.words.map((_,i)=>i);if(SORT==='az')ix.sort((a,b)=>l.words[a].t.localeCompare(l.words[b].t));else if(SORT==='hard')ix.sort((a,b)=>(l.words[b].miss||0)-(l.words[a].miss||0));return ix};
+
+const sortedIdx=l=>{const ix=l.words.map((_,i)=>i);if(UI_STATE.sort==='az')ix.sort((a,b)=>l.words[a].t.localeCompare(l.words[b].t));else if(UI_STATE.sort==='hard')ix.sort((a,b)=>(l.words[b].miss||0)-(l.words[a].miss||0));return ix};
 function listView(){
   const l=getL(lid);
   return `<button class=link data-a=open data-v="${l.id}">← بازگشت</button><input id=rn value="${esc(l.name)}">
@@ -193,7 +195,7 @@ function listView(){
   <h2>افزودن کلمه</h2><textarea id=aw dir=ltr placeholder="هر کلمه در یک خط، یا با کاما جدا کن.&#10;برای معنی فارسی: apple = سیب"></textarea>
   <div class=row><button data-a=addwords>افزودن</button><button class=sec data-a=share data-v="${l.id}">🔗 لینک اشتراک</button><button class=sec data-a=wsearch data-v="${l.id}">🔎 جدول کلمات</button><button class=sec data-a=hw data-v="${l.id}">📌 تکلیف</button>${l.words.length&&l.words.every(w=>w.box>=cfg().ms)?`<button class=sec data-a=cert data-v="${l.id}">🏅 گواهی</button>`:''}<button class=sec data-a=sheet data-v="${l.id}">🖨 برگه‌ی تمرین</button><button class=sec data-a=copy data-v="${l.id}">📤 کپی به پروفایل</button><button class=sec data-a=automean data-v="${l.id}">🌐 معنی خودکار</button><button class=sec data-a=csv>📄 وارد کردن CSV</button><button class=sec data-a=ocr>📷 از عکس</button><input type=file id=of accept="image/*" hidden><input type=file id=cf accept=".csv,.txt,.tsv" hidden></div>
   <h2>کلمات (${l.words.length})</h2>
-  <div class=row style="flex-wrap:nowrap;margin:0 0 6px"><input id=wq placeholder="جست‌وجو در کلمات این لیست"><select id=wsort style="width:auto"><option value="" ${SORT===''?'selected':''}>به ترتیب افزودن</option><option value=az ${SORT==='az'?'selected':''}>الفبایی</option><option value=hard ${SORT==='hard'?'selected':''}>سخت‌ترین‌ها اول</option></select></div><div id=wl>
+  <div class=row style="flex-wrap:nowrap;margin:0 0 6px"><input id=wq placeholder="جست‌وجو در کلمات این لیست"><select id=wsort style="width:auto"><option value="" ${UI_STATE.sort===''?'selected':''}>به ترتیب افزودن</option><option value=az ${UI_STATE.sort==='az'?'selected':''}>الفبایی</option><option value=hard ${UI_STATE.sort==='hard'?'selected':''}>سخت‌ترین‌ها اول</option></select></div><div id=wl>
   ${sortedIdx(l).map(i=>{const w=l.words[i];return `<div class=w data-t="${esc(w.t.toLowerCase())}"><span dir=ltr>${esc(w.t)}${w.miss>=2?' 🔥':''}${w.tr?` <small dir=rtl>${U(w.tr)}</small>`:''}</span><span style="white-space:nowrap"><small dir=ltr>${esc(w.h||'')} ${w.miss?w.miss+'×':''}</small><button class=link data-a=sayw data-v="${i}" aria-label="پخش صدا">🔊</button><button class=link data-a=editword data-v="${i}">✏️</button><button class=link data-a=delword data-v="${i}" aria-label="حذف">✕</button></span></div>`}).join('')}</div>
   <div class=row><button class=sec data-a=del data-v="${l.id}">حذف کل لیست</button></div>`;
 }
@@ -227,7 +229,7 @@ function menuView(){
   <div class=card style="padding:0;overflow:hidden">${row('quiz','📝','آزمون کامل…','test',!n)}${row('quiz','✏️','تمرین…','practise',!n)}${row('quiz','🔁','آزمون مجدد (غلط‌ها)…','wrong',!pe)}${row('quiz','🧠',`مرور هوشمند (${du})…`,'due',!du)}${row('hist','🕘','تاریخچه…')}${row('share','🔗','اشتراک‌گذاری…')}${row('sendto','📨','ارسال برای کاربر دیگر…')}${row('challenge','⚔️','چالش دوستانه…')}${row('anki','🗂','خروجی Anki (TXT)…')}${row('exp','📤','خروجی گرفتن…')}</div>
   <h2>کلمات (${n})</h2><div class=card style="padding:4px 16px">${l.words.slice(0,MN).map(w=>`<div class=w><span class=dw dir=ltr data-a=def data-v="${esc(w.t)}">${w.box>=c.ms?'⭐ ':''}${esc(w.t)}</span><small>${U(w.tr||'')}</small></div>`).join('')||'<p class=mut>—</p>'}</div>${l.words.length>MN?`<button class="cta sec" data-a=mmore>نمایش بیشتر</button>`:''}`;
 }
-let AS={q:'',n:80,sug:[],busy:false,more:false};
+const AS=UI_STATE.search;
 const LOCAL=()=>[...new Set([...Object.values(PACKS).flatMap(p=>p[1]).map(x=>(Array.isArray(x)?x[0]:x.split('=')[0]).toLowerCase()).filter(x=>/^[a-z][a-z'-]*$/.test(x)),...Object.keys(UKUS),...Object.values(UKUS)])];
 let WLD={},XW=[],WLP=null;
 const disp=x=>WLD[x]||x;
@@ -318,9 +320,9 @@ function chPost(q,score){
     const sc=Object.values((sn.data()||{}).scores||{}).sort((a,b)=>b.score-a.score),e=$('#chx');
     if(e)e.innerHTML=tr(sc.map((x,i)=>`<div class=w><span>${['🥇','🥈','🥉'][i]||i+1} ${U(x.name)}</span><small>${x.score}/${x.total}</small></div>`).join('')||'—')}).catch(()=>{})}
 function pubBoard(){const c=cfg();if(!(cloud&&user&&c.lb&&c.lbn))return;cloud.pub({name:c.lbn.slice(0,24),w7:sessions().filter(s=>Date.now()-s.d<7*DAY).reduce((a,s)=>a+s.total,0),xp:xp(),at:Date.now()})}
-let IN=0;const INTRO=[['📚','لیست خودت را بساز','کلمه‌ها را تایپ کن یا از فرهنگ لغت اضافه کن.'],['🎧','تمرین و آزمون','در تمرین کلمه را می‌بینی؛ در آزمون فقط می‌شنوی و می‌نویسی.'],['☁️','همگام‌سازی و اشتراک','با Google وارد شو تا روی همه‌ی دستگاه‌ها باشد و لیست‌ها را با دیگران به اشتراک بگذار.']];
+const INTRO=[['📚','لیست خودت را بساز','کلمه‌ها را تایپ کن یا از فرهنگ لغت اضافه کن.'],['🎧','تمرین و آزمون','در تمرین کلمه را می‌بینی؛ در آزمون فقط می‌شنوی و می‌نویسی.'],['☁️','همگام‌سازی و اشتراک','با Google وارد شو تا روی همه‌ی دستگاه‌ها باشد و لیست‌ها را با دیگران به اشتراک بگذار.']];
 function drawIntro(){let e=$('#intro');if(!e){e=document.createElement('div');e.id='intro';document.body.appendChild(e)}
-  const [ic,h,p]=INTRO[IN];e.hidden=false;e.innerHTML=tr(`<div class=big>${ic}</div><h1>${h}</h1><p class=mut>${p}</p><div>${INTRO.map((_,k)=>`<span class=chip style="opacity:${k===IN?1:.3};margin:2px">•</span>`).join('')}</div><button class=cta data-a=inext>${IN<2?'بعدی':'شروع'}</button><button class=link data-a=iclose>رد کردن</button>`)}
+  const [ic,h,p]=INTRO[UI_STATE.introStep];e.hidden=false;e.innerHTML=tr(`<div class=big>${ic}</div><h1>${h}</h1><p class=mut>${p}</p><div>${INTRO.map((_,k)=>`<span class=chip style="opacity:${k===UI_STATE.introStep?1:.3};margin:2px">•</span>`).join('')}</div><button class=cta data-a=inext>${IN<2?'بعدی':'شروع'}</button><button class=link data-a=iclose>رد کردن</button>`)}
 function confetti(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const c=document.createElement('canvas');c.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20';c.width=innerWidth;c.height=innerHeight;document.body.appendChild(c);
@@ -526,7 +528,7 @@ const H={
     const reg=await navigator.serviceWorker.ready;if('periodicSync' in reg){await reg.periodicSync.register('daily-practice',{minInterval:864e5});toast('یادآوری فعال شد (زمان دقیق تضمین‌شده نیست)')}else toast('مرورگر شما از یادآوری پس‌زمینه پشتیبانی نمی‌کند')}catch(e){toast('یادآوری فعال نشد')}},
   shpick(v){let l;if(v==='new'){const id=uid();l={id,name:'Shared',c:Date.now(),words:[]}}else l=getL(v);if(!l)return;
     SHW.forEach(w=>addTo(l,w));put('L_'+l.id,l);autoTr(l.id,SHW.slice(0,30));SHW=[];H.closesheet();lid=l.id;view='menu';render();loadWL()},
-  inext(){IN++;if(IN>2)H.iclose();else drawIntro()},iclose(){localStorage.setItem('sp_seen','1');const e=$('#intro');if(e)e.hidden=true},install(){if(IP){IP.prompt();IP.userChoice.finally(()=>{IP=null;render()})}},
+  inext(){UI_STATE.introStep++;if(UI_STATE.introStep>2)H.iclose();else drawIntro()},iclose(){localStorage.setItem('sp_seen','1');const e=$('#intro');if(e)e.hidden=true},install(){if(IP){IP.prompt();IP.userChoice.finally(()=>{IP=null;render()})}},
   col(v){const l=getL(lid);l.col=v;put('L_'+l.id,l);render()},ico(v){const l=getL(lid);l.ic=v;put('L_'+l.id,l);render()},
   qadd(){const l=getL(Q.listId),i=$('#qa'),v=((i&&i.value)||'').trim();if(l&&v){addTo(l,v);put('L_'+l.id,l);autoTr(l.id,[v]);i.value='';toast('✓ '+v)}},
   board(){if(!cloud||!user){alert('ابتدا با Google وارد شو');return}cloud.board().then(sn=>{$('#lbx').innerHTML=tr(sn.docs.map((d,i)=>{const x=d.data();return `<div class=w><span>${['🥇','🥈','🥉'][i]||i+1} ${U(x.name)}</span><small>${x.w7} · ⭐ ${x.xp}</small></div>`}).join('')||'—')}).catch(()=>toast('خطا در دریافت جدول'))},
@@ -576,11 +578,11 @@ const H={
     const t=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Spelling//EN','BEGIN:VEVENT','UID:spelling-daily@app','DTSTAMP:'+ds,'DTSTART:'+ds,'DURATION:PT15M','RRULE:FREQ=DAILY','SUMMARY:Spelling practice','BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:Spelling practice','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/calendar'}));a.download='spelling.ics';a.click()},login(){cloud&&cloud.login()},logout(){cloud&&cloud.logout();toast('داده‌های تو روی حساب Google باقی می‌ماند')},
   settings(){if(!pinOK())return;view='settings';render()},stats(){view='stats';render()},
-  newlist(){const n=$('#nl').value.trim();if(!n)return;const id=uid();put('L_'+id,{id,name:n,c:Date.now(),words:[]});lid=id;AS={q:'',n:80,sug:[],busy:false,more:false};view='add';render();suggest();loadWL().then(refreshRes)},
+  newlist(){const n=$('#nl').value.trim();if(!n)return;const id=uid();put('L_'+id,{id,name:n,c:Date.now(),words:[]});lid=id;resetSearchState(AS);view='add';render();suggest();loadWL().then(refreshRes)},
   open(v){lid=v;MN=100;view='menu';render();loadWL()},
   edit(){view='list';render()},
   hist(v){lid=v;view='hist';render()},
-  addw(){AS={q:'',n:80,sug:[],busy:false,more:false};view='add';render();suggest();loadWL().then(refreshRes)},
+  addw(){resetSearchState(AS);view='add';render();suggest();loadWL().then(refreshRes)},
   more(){AS.n+=80;refreshRes()},def(v){showDef(v)},noop(){},closesheet(){const e=$('#sheet');if(e)e.hidden=true},sayx(v){say(v)},
   automean(v){const l=getL(v);toast('در حال گرفتن معنی…');autoTr(v,l.words.filter(w=>!w.tr).slice(0,60).map(w=>w.t))},
   addone(v){const l=getL(lid);addTo(l,v);put('L_'+l.id,l);autoTr(l.id,[v]);const sh=$('#sheet');if(sh)sh.hidden=true;[...document.querySelectorAll('[data-a=addone]')].filter(b=>b.dataset.v===v).forEach(b=>{b.outerHTML='<span class=ok>✓</span>'})},
@@ -633,7 +635,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ans'&
   if(view==='quiz'&&e.altKey&&Q){if(e.code==='KeyR'){e.preventDefault();H.say()}if(e.code==='KeyS'){e.preventDefault();H.slow()}}});
 document.addEventListener('change',e=>{
   const t=e.target;
-  if(t.id==='wsort'){SORT=t.value;render();return}
+  if(t.id==='wsort'){UI_STATE.sort=t.value;render();return}
   if(t.id==='lng'){lang=t.value;localStorage.setItem('sp_lang',lang);render();return}
   if(t.id==='pfs'){localStorage.setItem('sp_pf',t.value);view='home';render();return}
   if(t.id==='rn'&&getL(lid)&&t.value.trim()){const l=getL(lid);l.name=t.value.trim();put('L_'+l.id,l)}
