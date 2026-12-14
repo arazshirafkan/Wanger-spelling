@@ -2,6 +2,7 @@ import {TXT} from './i18n.js';
 import {SENT,DICT,MEAN} from './data.js';
 import {fsrs} from './src/domain/fsrs.js';
 import {isQuizAnswerCorrect, makeMissingPattern, scrambleWord} from './src/domain/quiz.js';
+import {calculateStreak, calculateXp, calculateLevel, countTodayWords, buildDailyStats, buildWeeklyStats, buildActivityCounts, countSessionKinds, getAchievements, collectSlowWords, collectHardWords, summarizeListSessions, buildFamilyLeaderboard} from './src/domain/statistics.js';
 // ===== Paste your Firebase web config here to enable Google sign-in + sync (see README) =====
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyA3tvQz1WI-nvbhptwPiYs0gO_dnld1dMw",
@@ -158,10 +159,9 @@ async function initCloud(){
 const acct=()=>!FIREBASE_CONFIG?`<small>حالت محلی: برای همگام‌سازی README را ببین</small>`
   :user?`<small>${esc(user.email)} · همگام‌سازی فعال${SYNC.err?' ⚠️ خطا در همگام‌سازی':SYNC.last?' · آخرین همگام‌سازی '+new Date(SYNC.last).toLocaleTimeString(LOC[lang],{hour:'2-digit',minute:'2-digit'}):''}</small> <button class=link data-a=logout>خروج</button>`
   :`<button class=sec data-a=login>ورود با Google برای همگام‌سازی</button>`;
-function streak(){const ds=new Set(sessions().map(s=>day(s.d)));let n=0,t=Date.now(),last=-9,i=0;if(!ds.has(day(t))){t-=DAY;i=1}
-  for(;i<400;i++,t-=DAY){if(ds.has(day(t)))n++;else if(i-last>7)last=i;else break}return n}
-const xp=(p=pf)=>sessions(p).reduce((a,s)=>a+s.score*10+(s.score===s.total&&s.total>=5?20:0),0),lvl=x=>Math.floor(Math.sqrt(x/50))+1;
-const todayWords=()=>sessions().filter(s=>day(s.d)===day(Date.now())).reduce((a,s)=>a+s.total,0);
+function streak(){return calculateStreak(sessions(),Date.now(),day,DAY)}
+const xp=(p=pf)=>calculateXp(sessions(p)),lvl=calculateLevel;
+const todayWords=()=>countTodayWords(sessions(),Date.now(),day);
 const ring=(p,z=76)=>`<svg width=${z} height=${z} viewBox="0 0 36 36" aria-hidden=true><circle cx=18 cy=18 r=15.5 fill=none stroke="rgba(255,255,255,.28)" stroke-width=4 /><circle cx=18 cy=18 r=15.5 fill=none stroke=#fff stroke-width=4 stroke-linecap=round stroke-dasharray="${Math.min(100,p)*.974} 97.4" transform="rotate(-90 18 18)"/></svg>`;
 function home(){
   const c=cfg(),p=get('P'),pl=p&&(p.listId==='*'?{name:'تمرین هدفمند'}:getL(p.listId)),tw=todayWords(),now=Date.now(),
@@ -328,17 +328,14 @@ function confetti(){
   (function f(){g.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.v;p.x+=p.s;g.fillStyle=`hsl(${p.h},85%,60%)`;g.fillRect(p.x,p.y,p.r,p.r*1.6)});if(++n<150)requestAnimationFrame(f);else c.remove()})();
 }
 function statsView(){
-  const ss=sessions(),rows=[];
-  for(let i=0;i<7;i++){const k=day(Date.now()-i*864e5),a=ss.filter(s=>day(s.d)===k),sc=a.reduce((x,s)=>x+s.score,0),t=a.reduce((x,s)=>x+s.total,0);rows.push({k,n:a.length,p:t?Math.round(sc/t*100):0})}
-  const wkc=Array.from({length:12},(_,i)=>{const e=Date.now()-(11-i)*7*DAY,b=e-7*DAY,a=ss.filter(s=>s.d>b&&s.d<=e),t=a.reduce((x,s)=>x+s.total,0),c2=a.reduce((x,s)=>x+s.score,0);return {t,p:t?c2/t:0}}),mx=Math.max(1,...wkc.map(x=>x.t));
-  const hm=Array.from({length:84},(_,i)=>{const k=day(Date.now()-(83-i)*DAY),t=ss.filter(s=>day(s.d)===k).reduce((a,s)=>a+s.total,0);return `<i title="${k}: ${t}" style="${t?`background:var(--pri);opacity:${Math.min(1,.3+t/40)}`:''}"></i>`}).join('');
-  const lb=profiles().length>1?`<h2>جدول امتیاز خانواده</h2><div class=card>${profiles().map(p=>({n:p.name,x:xp(p.id),w:sessions(p.id).filter(s=>Date.now()-s.d<7*DAY).reduce((a,s)=>a+s.total,0)})).sort((a,b)=>b.w-a.w).map((r,i)=>`<div class=w><span>${['🥇','🥈','🥉'][i]||i+1} ${esc(r.n)}</span><small>${r.w} کلمه در هفته · ⭐ ${r.x}</small></div>`).join('')}</div>`:'';
-  const kc={};ss.forEach(s=>(s.kinds||[]).forEach(k=>kc[k]=(kc[k]||0)+1));
+  const ss=sessions(),now=Date.now(),rows=buildDailyStats(ss,now,day,DAY),wkc=buildWeeklyStats(ss,now,DAY),mx=Math.max(1,...wkc.map(x=>x.t));
+  const hm=buildActivityCounts(ss,now,day,DAY).map(({k,t})=>`<i title="${k}: ${t}" style="${t?`background:var(--pri);opacity:${Math.min(1,.3+t/40)}`:''}"></i>`).join('');
+  const lb=profiles().length>1?`<h2>جدول امتیاز خانواده</h2><div class=card>${buildFamilyLeaderboard(profiles(),sessions,now,DAY).map((r,i)=>`<div class=w><span>${['🥇','🥈','🥉'][i]||i+1} ${esc(r.n)}</span><small>${r.w} کلمه در هفته · ⭐ ${r.x}</small></div>`).join('')}</div>`:'';
+  const kc=countSessionKinds(ss);
   const wk=Object.keys(kc).sort((a,b)=>kc[b]-kc[a]).map(k=>`<div class=w><span>${KL[k]}</span><small>${kc[k]}×</small><button class=sec data-a=kq data-v="${k}">تمرین</button></div>`).join('');
-  const tot=ss.reduce((a,s)=>a+s.total,0),st=streak(),bd=[[st>=3,'🔥 ۳ روز پیاپی'],[st>=7,'🏅 هفته‌ی کامل'],[st>=30,'🏆 ۳۰ روز'],[tot>=100,'📚 ۱۰۰ کلمه'],[tot>=500,'🎓 ۵۰۰ کلمه'],[ss.some(s=>s.total>=5&&s.score===s.total),'⭐ آزمون بی‌نقص']].filter(x=>x[0]).map(x=>x[1]);
-  const slow=[];lists().forEach(l=>l.words.forEach(w=>{if(w.ms>6000)slow.push({t:w.t,m:w.ms})}));slow.sort((a,b)=>b.m-a.m);
-  const hard=[];lists().forEach(l=>l.words.forEach(w=>{if(w.miss>=2)hard.push({t:w.t,m:w.miss,l:l.name})}));hard.sort((a,b)=>b.m-a.m);
-  const per=lists().map(l=>{const a=ss.filter(s=>s.listId===l.id),sc=a.reduce((x,s)=>x+s.score,0),t=a.reduce((x,s)=>x+s.total,0);return {s:spark(a.slice(-8).map(s=>s.score/s.total)),n:l.name,c:a.length,p:t?Math.round(sc/t*100):null,known:l.words.filter(w=>w.box>=cfg().ms).length,all:l.words.length}});
+  const st=streak(),bd=getAchievements(ss,st);
+  const slow=collectSlowWords(lists()),hard=collectHardWords(lists());
+  const per=lists().map(l=>{const summary=summarizeListSessions(ss,l,cfg().ms);return {s:spark(summary.sessions.slice(-8).map(s=>s.score/s.total)),n:l.name,c:summary.count,p:summary.accuracy,known:summary.learned,all:summary.all}});
   return `<button class=link data-a=home>← بازگشت</button><h1>گزارش پیشرفت</h1><div class=row><button class=sec data-a=report>📋 گزارش هفتگی (ارسال)</button></div>
   <div class=card>🔥 ${streak()} روز پیاپی<br><b>امروز:</b> ${todayWords()} کلمه · <b>۷ روز اخیر:</b> ${rows.reduce((a,r)=>a+r.n,0)} آزمون</div>
   <div class=card>${rows.map(r=>`<div class=d><span style="width:70px;direction:ltr">${r.k.slice(5)}</span><div class=b><i style="width:${r.p}%"></i></div><span style="width:70px">${r.n?r.p+'٪ ('+r.n+')':'—'}</span></div>`).join('')}</div>
