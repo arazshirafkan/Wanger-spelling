@@ -15,6 +15,7 @@ const loader = read('tests/load.js');
 const unit = read('tests/unit.test.js');
 const fsrs = read('src/domain/fsrs.js');
 const quiz = read('src/domain/quiz.js');
+const statistics = read('src/domain/statistics.js');
 const pkg = JSON.parse(read('package.json'));
 const workflow = read('.github/workflows/test.yml');
 
@@ -43,6 +44,10 @@ assert.match(app, /from ['"]\.\/src\/domain\/fsrs\.js['"]/);
 assert.match(fsrs, /export function fsrs\(/);
 assert.ok(app.includes("from './src/domain/quiz.js'") || app.includes('from "./src/domain/quiz.js"'));
 assert.ok(quiz.includes('export function isQuizAnswerCorrect('));
+assert.ok(app.includes("from './src/domain/statistics.js'"));
+assert.ok(statistics.includes('export function calculateStreak('));
+assert.ok(statistics.includes('export function buildDailyStats('));
+assert.ok(loader.includes('src/domain/statistics.js'));
 assert.ok(loader.includes('src/domain/quiz.js'));
 assert.match(loader, /i18n\.js/);
 assert.match(loader, /data\.js/);
@@ -51,7 +56,7 @@ assert.match(loader, /app\.js/);
 assert.ok(unit.includes("require('./load.js')"),
   'characterization tests must continue to use the compatibility loader until migrated deliberately');
 
-for (const script of ['test', 'e2e', 'test:rules']) {
+for (const script of ['test', 'e2e', 'test:rules', 'test:statistics']) {
   assert.ok(typeof pkg.scripts?.[script] === 'string' && pkg.scripts[script].length,
     'package.json must retain the ' + script + ' script');
 }
@@ -67,6 +72,8 @@ for (const file of [
   'src/domain/fsrs.js',
   'src/domain/quiz.js',
   'tests/quiz.test.js',
+  'tests/statistics.test.js',
+  'src/domain/statistics.js',
   'tests/smoke.test.js',
   'tests/e2e/app.spec.js',
   'tests/firestore.rules.test.js',
