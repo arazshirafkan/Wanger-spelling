@@ -322,7 +322,7 @@ function chPost(q,score){
 function pubBoard(){const c=cfg();if(!(cloud&&user&&c.lb&&c.lbn))return;cloud.pub({name:c.lbn.slice(0,24),w7:sessions().filter(s=>Date.now()-s.d<7*DAY).reduce((a,s)=>a+s.total,0),xp:xp(),at:Date.now()})}
 const INTRO=[['📚','لیست خودت را بساز','کلمه‌ها را تایپ کن یا از فرهنگ لغت اضافه کن.'],['🎧','تمرین و آزمون','در تمرین کلمه را می‌بینی؛ در آزمون فقط می‌شنوی و می‌نویسی.'],['☁️','همگام‌سازی و اشتراک','با Google وارد شو تا روی همه‌ی دستگاه‌ها باشد و لیست‌ها را با دیگران به اشتراک بگذار.']];
 function drawIntro(){let e=$('#intro');if(!e){e=document.createElement('div');e.id='intro';document.body.appendChild(e)}
-  const [ic,h,p]=INTRO[UI_STATE.introStep];e.hidden=false;e.innerHTML=tr(`<div class=big>${ic}</div><h1>${h}</h1><p class=mut>${p}</p><div>${INTRO.map((_,k)=>`<span class=chip style="opacity:${k===UI_STATE.introStep?1:.3};margin:2px">•</span>`).join('')}</div><button class=cta data-a=inext>${IN<2?'بعدی':'شروع'}</button><button class=link data-a=iclose>رد کردن</button>`)}
+  const [ic,h,p]=INTRO[UI_STATE.introStep];e.hidden=false;e.innerHTML=tr(`<div class=big>${ic}</div><h1>${h}</h1><p class=mut>${p}</p><div>${INTRO.map((_,k)=>`<span class=chip style="opacity:${k===UI_STATE.introStep?1:.3};margin:2px">•</span>`).join('')}</div><button class=cta data-a=inext>${UI_STATE.introStep<2?'بعدی':'شروع'}</button><button class=link data-a=iclose>رد کردن</button>`)}
 function confetti(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const c=document.createElement('canvas');c.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20';c.width=innerWidth;c.height=innerHeight;document.body.appendChild(c);
