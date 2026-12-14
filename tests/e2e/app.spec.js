@@ -5,7 +5,7 @@ test.beforeEach(async({page})=>{
   await page.route('https://api.datamuse.com/**',route=>route.abort());
   await page.route('https://api.mymemory.translated.net/**',route=>route.abort());
   await page.goto('/');
-  await page.evaluate(()=>localStorage.clear());
+  await page.evaluate(()=>{localStorage.clear();localStorage.setItem('sp_seen','1')});
   await page.reload();
 });
 
