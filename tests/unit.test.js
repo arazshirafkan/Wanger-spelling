@@ -5,7 +5,8 @@ for(const f of ['app.js','i18n.js','data.js']){const t=path.join(os.tmpdir(),'ch
 const tmp=path.join(os.tmpdir(),'sp_check.mjs');fs.writeFileSync(tmp,js);
 cp.execFileSync(process.execPath,['--check',tmp]);
 const blk=js.slice(js.indexOf('const KL='),js.indexOf('function quizType'));
-const st=js.match(/function streak\(\)\{[\s\S]*?return n\}/)[0];
+const statistics=fs.readFileSync(path.join(__dirname,'..','src/domain/statistics.js'),'utf8').replace(/^export /gm,'');
+const st='function streak(){return calculateStreak(sessions(),Date.now(),day,DAY)}';
 const code=`const esc=s=>String(s??''),DAY=864e5,day=t=>new Date(t).toLocaleDateString('en-CA');
 const cfg=()=>({fx:false}),getL=()=>null;let S=[];const sessions=()=>S;
 ${parts.data}\n${blk}\n${st}
