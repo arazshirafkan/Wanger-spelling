@@ -16,7 +16,7 @@ const unit = read('tests/unit.test.js');
 const pkg = JSON.parse(read('package.json'));
 const workflow = read('.github/workflows/test.yml');
 
-assert.match(html, /<script\s+type=["']module["']\s+src=["']\.\/app\.js["']\s*>/i,
+assert.match(html, /<script\\s+type=["']module["']\\s+src=["'](?:\\.\\/)?app\\.js["']\\s*>/i,
   'index.html must load app.js as a native ES module');
 
 const imports = [...app.matchAll(/^import\s+(?:\{([^}]+)\}|[^'"]+)\s+from\s+['"]([^'"]+)['"];?\s*$/gm)];
