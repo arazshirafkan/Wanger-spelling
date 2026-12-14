@@ -42,6 +42,7 @@ assert.match(app, /from ['"]\.\/src\/domain\/fsrs\.js['"]/);
 assert.match(fsrs, /export function fsrs\(/);
 assert.match(loader, /i18n\.js/);
 assert.match(loader, /data\.js/);
+assert.match(loader, /src\/domain\/fsrs\.js/);
 assert.match(loader, /app\.js/);
 assert.ok(unit.includes("require('./load.js')"),
   'characterization tests must continue to use the compatibility loader until migrated deliberately');
