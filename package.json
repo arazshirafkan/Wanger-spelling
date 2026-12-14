@@ -2,9 +2,10 @@
   "name": "my-spelling-practice",
   "private": true,
   "scripts": {
-    "test": "node tests/unit.test.js && node tests/smoke.test.js",
+    "test": "node tests/architecture.test.js && node tests/unit.test.js && node tests/smoke.test.js",
     "e2e": "playwright test",
-    "test:rules": "firebase emulators:exec --project spelling-rules-test --only firestore \"node tests/firestore.rules.test.js\""
+    "test:rules": "firebase emulators:exec --project spelling-rules-test --only firestore \"node tests/firestore.rules.test.js\"",
+    "test:architecture": "node tests/architecture.test.js"
   },
   "devDependencies": {
     "@playwright/test": "^1.48.0",
