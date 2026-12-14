@@ -4,6 +4,7 @@ test.beforeEach(async({page})=>{
   // Keep browser tests deterministic and independent of public dictionary/translation APIs.
   await page.route('https://api.datamuse.com/**',route=>route.abort());
   await page.route('https://api.mymemory.translated.net/**',route=>route.abort());
+  await page.route('https://www.gstatic.com/firebasejs/**',route=>route.abort());
   await page.goto('/');
   await page.evaluate(()=>{localStorage.clear();localStorage.setItem('sp_seen','1')});
   await page.reload();
