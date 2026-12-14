@@ -31,6 +31,8 @@ The following boundaries are the intended direction. They are not created in thi
 | `src/data` | local persistence, migration, profile storage | Firebase transport or view rendering |
 | `src/services` | Firebase, dictionary network access, speech, OCR | learning policy or page composition |
 | `src/domain` | spelling validation, quiz progression, FSRS, statistics | browser globals, DOM, network calls |
+
+`src/domain/fsrs.js` is the first extracted domain module. It owns the FSRS-4.5 weights, retrievability and interval calculations, and the state-mutating `fsrs` scheduling function. The application imports this pure module; it does not depend on browser APIs.
 | `src/ui` | views, components, user actions, navigation | direct persistence implementation |
 | `src/i18n` | translation catalogue and translation helpers | application state and business logic |
 
