@@ -9,7 +9,7 @@ const statistics=fs.readFileSync(path.join(__dirname,'..','src/domain/statistics
 const st='function streak(){return calculateStreak(sessions(),Date.now(),day,DAY)}';
 const code=`const esc=s=>String(s??''),DAY=864e5,day=t=>new Date(t).toLocaleDateString('en-CA');
 const cfg=()=>({fx:false}),getL=()=>null;let S=[];const sessions=()=>S;
-${parts.data}\n${blk}\n${st}
+${parts.data}\n${blk}\n${statistics}\n${st}
 const bad=[];const eq=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))bad.push(m+': '+JSON.stringify(a)+' != '+JSON.stringify(b))};
 eq(kind('accommodate','acommodate'),'double','double');eq(kind('knife','nife'),'silent','silent');eq(kind('separate','seperate'),'vowel','vowel');
 eq(diff('colour','color')[2],['u'],'diff');eq(UKUS.colour,'color','uk pair');eq(homo('there'),['their',"they're"],'homophones');
