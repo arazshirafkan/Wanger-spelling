@@ -41,6 +41,9 @@ for (const [, bindings, specifier] of imports) {
 
 assert.match(app, /from ['"]\.\/src\/domain\/fsrs\.js['"]/);
 assert.match(fsrs, /export function fsrs\(/);
+assert.match(app, /from ['\"]\\.\\/src\\/domain\\/quiz\\.js['\"]/);
+assert.match(quiz, /export function isQuizAnswerCorrect\\(/);
+assert.match(loader, /src\\/domain\\/quiz\\.js/);
 assert.match(loader, /i18n\.js/);
 assert.match(loader, /data\.js/);
 assert.match(loader, /src\/domain\/fsrs\.js/);
