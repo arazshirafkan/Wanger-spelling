@@ -40,7 +40,7 @@ for (const [, bindings, specifier] of imports) {
 assert.match(loader, /i18n\.js/);
 assert.match(loader, /data\.js/);
 assert.match(loader, /app\.js/);
-assert.match(unit, /tests\/load\.js/,
+assert.match(unit, /require\\(['\"]\\.\\/load\\.js['\"]\\)/,
   'characterization tests must continue to use the compatibility loader until migrated deliberately');
 
 for (const script of ['test', 'e2e', 'test:rules']) {
