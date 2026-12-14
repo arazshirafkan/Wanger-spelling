@@ -4,36 +4,81 @@ service cloud.firestore {
     match /users/{uid}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
-    // Lists sent from one user to another (recipient must accept in the app)
+
+    // A verified sender may share a bounded list with another email address.
+    // The sender and recipient may read/delete the pending share; it cannot be edited.
     match /shares/{id} {
       allow create: if request.auth != null
         && request.auth.token.email_verified == true
+        && request.resource.data.keys().hasAll(['to', 'fromUid', 'from', 'name', 'words', 'status', 'at'])
+        && request.resource.data.keys().hasOnly(['to', 'fromUid', 'from', 'name', 'words', 'status', 'at'])
         && request.resource.data.fromUid == request.auth.uid
+        && request.resource.data.from == request.auth.token.email
+        && request.resource.data.to is string
+        && request.resource.data.to.size() <= 254
+        && request.resource.data.to != request.auth.token.email
         && request.resource.data.status == 'pending'
+        && request.resource.data.name is string
         && request.resource.data.name.size() <= 80
+        && request.resource.data.words is list
         && request.resource.data.words.size() <= 500
-        && request.resource.data.keys().hasOnly(['to','fromUid','from','name','words','status','at']);
+        && request.resource.data.at is number;
       allow read, delete: if request.auth != null
         && (resource.data.fromUid == request.auth.uid || resource.data.to == request.auth.token.email);
     }
-    // Opt-in leaderboard
+
+    // Opt-in leaderboard. Values are client-reported, so these bounds prevent
+    // malformed/extreme values but do not make the leaderboard cheat-proof.
     match /boards/{uid} {
       allow read: if request.auth != null;
-      allow write: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name','w7','xp','at'])
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasAll(['name', 'w7', 'xp', 'at'])
+        && request.resource.data.keys().hasOnly(['name', 'w7', 'xp', 'at'])
+        && request.resource.data.name is string
         && request.resource.data.name.size() <= 24
-        && request.resource.data.w7 is number && request.resource.data.xp is number;
+        && request.resource.data.w7 is int
+        && request.resource.data.w7 >= 0
+        && request.resource.data.w7 <= 1000000
+        && request.resource.data.xp is int
+        && request.resource.data.xp >= 0
+        && request.resource.data.xp <= 100000000
+        && request.resource.data.at is number;
     }
-    // Friendly challenges: anyone signed in can read and add their own score only
+
+    // A challenge starts with no scores. Each signed-in user may submit only
+    // their own bounded score, once; challenge words are supplied by its creator.
     match /challenges/{id} {
       allow read: if request.auth != null;
       allow create: if request.auth != null
+        && request.resource.data.keys().hasAll(['fromUid', 'fromName', 'words', 'scores', 'at'])
+        && request.resource.data.keys().hasOnly(['fromUid', 'fromName', 'words', 'scores', 'at'])
         && request.resource.data.fromUid == request.auth.uid
+        && request.resource.data.fromName is string
+        && request.resource.data.fromName.size() <= 24
+        && request.resource.data.words is list
+        && request.resource.data.words.size() >= 1
         && request.resource.data.words.size() <= 20
-        && request.resource.data.keys().hasOnly(['fromUid','fromName','words','scores','at']);
+        && request.resource.data.scores is map
+        && request.resource.data.scores.keys().size() == 0
+        && request.resource.data.at is number;
       allow update: if request.auth != null
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['scores'])
-        && request.resource.data.scores.diff(resource.data.scores).affectedKeys().hasOnly([request.auth.uid]);
+        && request.resource.data.scores is map
+        && request.resource.data.scores.diff(resource.data.scores).affectedKeys().hasOnly([request.auth.uid])
+        && !(request.auth.uid in resource.data.scores)
+        && request.auth.uid in request.resource.data.scores
+        && request.resource.data.scores[request.auth.uid] is map
+        && request.resource.data.scores[request.auth.uid].keys().hasAll(['name', 'score', 'total', 'at'])
+        && request.resource.data.scores[request.auth.uid].keys().hasOnly(['name', 'score', 'total', 'at'])
+        && request.resource.data.scores[request.auth.uid].name is string
+        && request.resource.data.scores[request.auth.uid].name.size() <= 24
+        && request.resource.data.scores[request.auth.uid].score is int
+        && request.resource.data.scores[request.auth.uid].score >= 0
+        && request.resource.data.scores[request.auth.uid].total is int
+        && request.resource.data.scores[request.auth.uid].total == resource.data.words.size()
+        && request.resource.data.scores[request.auth.uid].score <= request.resource.data.scores[request.auth.uid].total
+        && request.resource.data.scores[request.auth.uid].at is number;
     }
   }
 }
