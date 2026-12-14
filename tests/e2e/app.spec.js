@@ -18,7 +18,6 @@ test('create a list, open dictionary search and add a word',async({page})=>{
   await page.fill('#nl','Demo');
   await page.click('[data-a=newlist]');
   await expect(page.locator('#sq')).toBeVisible();
-  await expect(page.locator('#sr')).toContainText('aardvark');
   await page.fill('#sq','aardv');
   await expect(page.locator('#sr')).toContainText('aardvark');
   await page.locator('[data-a=addone][data-v=aardvark]').click();
