@@ -1,13 +1,13 @@
 const {test,expect}=require('@playwright/test');
 
 test.beforeEach(async({page})=>{
-  // Keep browser tests deterministic and independent of public dictionary/translation APIs.
+  // Keep browser tests deterministic and independent of public APIs and Firebase auth.
   await page.route('https://api.datamuse.com/**',route=>route.abort());
   await page.route('https://api.mymemory.translated.net/**',route=>route.abort());
   await page.route('https://www.gstatic.com/firebasejs/**',route=>route.abort());
+  await page.addInitScript(()=>{localStorage.clear();localStorage.setItem('sp_seen','1')});
   await page.goto('/');
-  await page.evaluate(()=>{localStorage.clear();localStorage.setItem('sp_seen','1')});
-  await page.reload();
+  await expect(page.locator('#nl')).toBeVisible();
 });
 
 test('home loads with bottom navigation',async({page})=>{
