@@ -1,6 +1,7 @@
 import {TXT} from './i18n.js';
 import {SENT,DICT,MEAN} from './data.js';
 import {fsrs} from './src/domain/fsrs.js';
+import {isQuizAnswerCorrect, makeMissingPattern, scrambleWord} from './src/domain/quiz.js';
 // ===== Paste your Firebase web config here to enable Google sign-in + sync (see README) =====
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyA3tvQz1WI-nvbhptwPiYs0gO_dnld1dMw",
@@ -493,9 +494,9 @@ function quizType(q,w){
   if(t==='cloze'&&!(q.sx&&rx(w).test(q.sx)))t='listen';
   if(t==='scramble'&&w.length<4)t='listen';
   if(t==='meaning'&&!trOf(q,w))t='listen';
-  if(t==='missing')q.ms=[...w].map((ch,k)=>/[a-z]/i.test(ch)&&(/[aeiou]/i.test(ch)||k%3===1)?'_':ch).join(' ');
+  if(t==='missing')q.ms=makeMissingPattern(w);
   if(t==='lcwc'&&q.st===undefined)q.st=true;
-  if(t==='scramble'){let z=w;for(let k=0;k<9&&z===w;k++)z=[...w].sort(()=>Math.random()-.5).join('');q.sc=z}
+  if(t==='scramble')q.sc=scrambleWord(w);
   if(w.includes(' '))t='listen';return q.t=t;
 }
 

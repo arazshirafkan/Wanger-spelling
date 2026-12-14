@@ -8,6 +8,7 @@ The entry point imports:
 - `i18n.js`: the `TXT` translation catalogue.
 - `data.js`: `SENT`, `DICT`, and `MEAN`.
 - `src/domain/fsrs.js`: the pure FSRS-4.5 scheduling algorithm.
+- `src/domain/quiz.js`: pure quiz answer normalization, answer comparison, missing-letter prompts, and scrambled-word generation.
 
 Most application responsibilities remain coupled inside `app.js`, including application state, persistence, Firebase integration, dictionary and speech services, other learning logic, view rendering, actions, event delegation, and startup.
 
@@ -15,6 +16,7 @@ Most application responsibilities remain coupled inside `app.js`, including appl
 
 - `tests/unit.test.js` extracts pure learning logic from the application source and checks it in a Node VM-like function context.
 - `tests/fsrs.test.js` imports the extracted FSRS module directly and checks its scheduling behavior.
+- `tests/quiz.test.js` imports the extracted quiz helpers directly and checks answer matching and prompt generation.
 - `tests/smoke.test.js` runs the application against a lightweight fake browser.
 - `tests/load.js` is a compatibility loader: it concatenates the translation catalogue, data exports, extracted pure domain module, and application source after removing ESM syntax. It remains a legacy adapter for characterization tests.
 - `tests/e2e/` exercises the browser UI with Playwright.
@@ -51,3 +53,8 @@ Keep `data.js` and `i18n.js` as compatibility entry points until their consumers
 ## FSRS extraction milestone
 
 This change extracts the existing FSRS-4.5 implementation from `app.js` into `src/domain/fsrs.js`. It preserves the default weights, grade selection, difficulty and stability updates, retention handling, interval clamping, and card fields (`s`, `d`, `l`, `iv`, and `due`). A focused test suite covers initial scheduling, successful reviews, lapses, fast answers, and custom retention. No storage schema, Firebase behavior, UI, or Firestore rules are changed.
+
+
+## Quiz domain extraction
+
+The quiz module contains deterministic, browser-independent helpers used by the quiz flow: answer normalization and comparison (including the existing case-sensitive setting and phrase punctuation behavior), missing-letter prompt generation, and scrambled-word generation. Quiz rendering, timers, speech, persistence, list progress updates, and Firebase challenge handling remain in `app.js`; this first extraction deliberately avoids moving side-effectful orchestration.

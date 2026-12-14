@@ -14,6 +14,7 @@ const app = read('app.js');
 const loader = read('tests/load.js');
 const unit = read('tests/unit.test.js');
 const fsrs = read('src/domain/fsrs.js');
+const quiz = read('src/domain/quiz.js');
 const pkg = JSON.parse(read('package.json'));
 const workflow = read('.github/workflows/test.yml');
 
@@ -40,6 +41,9 @@ for (const [, bindings, specifier] of imports) {
 
 assert.match(app, /from ['"]\.\/src\/domain\/fsrs\.js['"]/);
 assert.match(fsrs, /export function fsrs\(/);
+assert.ok(app.includes("from './src/domain/quiz.js'") || app.includes('from "./src/domain/quiz.js"'));
+assert.ok(quiz.includes('export function isQuizAnswerCorrect('));
+assert.ok(loader.includes('src/domain/quiz.js'));
 assert.match(loader, /i18n\.js/);
 assert.match(loader, /data\.js/);
 assert.match(loader, /src\/domain\/fsrs\.js/);
@@ -61,6 +65,8 @@ for (const file of [
   'tests/unit.test.js',
   'tests/fsrs.test.js',
   'src/domain/fsrs.js',
+  'src/domain/quiz.js',
+  'tests/quiz.test.js',
   'tests/smoke.test.js',
   'tests/e2e/app.spec.js',
   'tests/firestore.rules.test.js',
