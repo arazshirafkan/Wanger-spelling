@@ -232,7 +232,7 @@ const disp=x=>WLD[x]||x;
 const dbo=()=>new Promise((res,rej)=>{if(typeof indexedDB==='undefined'||!indexedDB)return rej(0);const r=indexedDB.open('sp_dict',1);r.onupgradeneeded=()=>r.result.createObjectStore('d');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 async function dbGet(k){const db=await dbo();return new Promise((res,rej)=>{const q=db.transaction('d').objectStore('d').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
 async function dbSet(k,v){const db=await dbo();return new Promise((res,rej)=>{const t=db.transaction('d','readwrite');t.objectStore('d').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
-function mergeWL(lines){const S=new Set(WL||[]);for(const raw of lines){const w=String(raw).trim();if(!w||w.length>40||!/^[A-Za-z][A-Za-z'-]*$/.test(w))continue;const k=w.toLowerCase();if(!S.has(k)){S.add(k);if(w!==k)WLD[k]=w}else if(w===k)delete WLD[k]}WL=[...S].sort()}
+function mergeWL(lines){const S=new Set(WL||[]);for(const raw of lines){const w=String(raw).trim();if(!w||w.length>40||!/^[A-Za-z][A-Za-z'-]*$/.test(w))continue;const k=w.toLowerCase();if(!S.has(k)){S.add(k);if(w!==k)WLD[k]=w}else if(w===k)delete WLD[k]}WL=[...S].sort((a,b)=>a.localeCompare(b,'en'))}
 function loadWL(){return WLP||(WLP=(async()=>{WL=null;
   try{const r=await fetch('words.txt');if(!r.ok)throw 0;mergeWL([...(await r.text()).split('\n'),...Object.keys(UKUS)])}catch(e){mergeWL(LOCAL())}
   try{const x=await dbGet('xwords');if(x&&x.length){XW=x;mergeWL(x)}}catch(e){}
