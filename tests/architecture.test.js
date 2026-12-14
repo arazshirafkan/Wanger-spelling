@@ -13,6 +13,7 @@ const html = read('index.html');
 const app = read('app.js');
 const loader = read('tests/load.js');
 const unit = read('tests/unit.test.js');
+const fsrs = read('src/domain/fsrs.js');
 const pkg = JSON.parse(read('package.json'));
 const workflow = read('.github/workflows/test.yml');
 
@@ -37,6 +38,8 @@ for (const [, bindings, specifier] of imports) {
   }
 }
 
+assert.match(app, /from ['"]\.\/src\/domain\/fsrs\.js['"]/);
+assert.match(fsrs, /export function fsrs\(/);
 assert.match(loader, /i18n\.js/);
 assert.match(loader, /data\.js/);
 assert.match(loader, /app\.js/);
@@ -55,6 +58,8 @@ assert.doesNotMatch(workflow, /continue-on-error:\s*true/,
 
 for (const file of [
   'tests/unit.test.js',
+  'tests/fsrs.test.js',
+  'src/domain/fsrs.js',
   'tests/smoke.test.js',
   'tests/e2e/app.spec.js',
   'tests/firestore.rules.test.js',
