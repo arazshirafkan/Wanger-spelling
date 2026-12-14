@@ -1,7 +1,7 @@
 // FSRS-4.5 (default weights, not personalised); retention 0.9 gives interval = stability.
 const DAY = 864e5;
 
-export const FW = [0.4872, 1.4003, 3.7145, 13.8206, 5.1618, 1.2298, 0.8975, 0.031, 1.6474, 0.1367, 2.1072, 0.0793, 0.3246, 1.587, 0.2272, 2.8755];
+export const FW = [0.4872, 1.4003, 3.7145, 13.8206, 5.1618, 1.2298, 0.8975, 0.031, 1.6474, 0.1367, 1.0461, 2.1072, 0.0793, 0.3246, 1.587, 0.2272, 2.8755];
 export const FF = 19 / 81;
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
