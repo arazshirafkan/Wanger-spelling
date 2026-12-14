@@ -5,8 +5,10 @@ const {
   assertSucceeds,
 } = require('@firebase/rules-unit-testing');
 const {
+  collection,
   deleteDoc,
   doc,
+  getDocs,
   getDoc,
   setDoc,
   updateDoc,
@@ -103,6 +105,10 @@ async function run() {
       at: Date.now(),
     };
     await assertSucceeds(setDoc(doc(alice, 'challenges/challenge-valid'), challenge));
+    // A known challenge can be fetched from its shared link, but collection
+    // enumeration is denied to every authenticated user.
+    await assertSucceeds(getDoc(doc(bob, 'challenges/challenge-valid')));
+    await assertFails(getDocs(collection(bob, 'challenges')));
     await assertFails(setDoc(doc(alice, 'challenges/challenge-forged'), {
       ...challenge,
       scores: { mallory: { name: 'Mallory', score: 2, total: 2, at: Date.now() } },

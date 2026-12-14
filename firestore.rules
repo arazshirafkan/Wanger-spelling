@@ -49,7 +49,10 @@ service cloud.firestore {
     // A challenge starts with no scores. Each signed-in user may submit only
     // their own bounded score, once; challenge words are supplied by its creator.
     match /challenges/{id} {
-      allow read: if request.auth != null;
+      // Challenge IDs are shared as unguessable links. Authenticated users may
+      // fetch a known challenge, but must not enumerate every user's challenges.
+      allow get: if request.auth != null;
+      allow list: if false;
       allow create: if request.auth != null
         && request.resource.data.keys().hasAll(['fromUid', 'fromName', 'words', 'scores', 'at'])
         && request.resource.data.keys().hasOnly(['fromUid', 'fromName', 'words', 'scores', 'at'])
