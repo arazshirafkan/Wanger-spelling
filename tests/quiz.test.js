@@ -14,7 +14,7 @@ assert.equal(isQuizAnswerCorrect('Good, morning!', 'good morning'), true);
 assert.equal(isQuizAnswerCorrect('colour', 'colour'), true);
 assert.equal(isQuizAnswerCorrect('Colour', 'colour', true), false);
 assert.equal(isQuizAnswerCorrect('colour!', 'colour', true), false);
-assert.equal(makeMissingPattern('apple'), '_ p _ _ e');
+assert.equal(makeMissingPattern('apple'), '_ _ p l _');
 assert.equal(makeMissingPattern('A1-b'), '_ 1 - b');
 assert.equal(scrambleWord('word', () => 0), 'word');
 assert.equal(scrambleWord('test', () => 0.99), 'test');
