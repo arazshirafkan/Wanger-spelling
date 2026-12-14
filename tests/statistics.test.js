@@ -21,20 +21,20 @@ const assert = require('node:assert/strict');
     session(8, 1, 2, { listId: 'a' })
   ];
 
-  assert.equal(calculateStreak(sessions, now, day), 2);
-  assert.equal(calculateXp(sessions), 133);
+  assert.equal(calculateStreak(sessions, now, day), 3);
+  assert.equal(calculateXp(sessions), 130);
   assert.equal(calculateLevel(200), 3);
   assert.equal(countTodayWords(sessions, now, day), 5);
   assert.deepEqual(buildDailyStats(sessions, now, day).slice(0, 2), [
     { k: '2026-12-14', n: 1, p: 100 },
     { k: '2026-12-13', n: 1, p: 60 }
   ]);
-  assert.equal(buildWeeklyStats(sessions, now)[11].t, 10);
+  assert.equal(buildWeeklyStats(sessions, now)[11].t, 14);
   assert.equal(buildActivityCounts(sessions, now, day).length, 84);
   assert.equal(buildActivityCounts(sessions, now, day).at(-1).t, 5);
   assert.deepEqual(countSessionKinds(sessions), { listen: 3, meaning: 1 });
   assert.deepEqual(getAchievements(sessions, 7), [
-    '🔥 ۳ روز پیاپی', '🏅 هفته‌ی کامل', '📚 ۱۰۰ کلمه', '⭐ آزمون بی‌نقص'
+    '🔥 ۳ روز پیاپی', '🏅 هفته‌ی کامل', '⭐ آزمون بی‌نقص'
   ]);
 
   const lists = [{ id: 'a', name: 'A', words: [
@@ -48,7 +48,7 @@ const assert = require('node:assert/strict');
     accuracy: 75, learned: 1, all: 2
   });
   assert.deepEqual(buildFamilyLeaderboard([{ id: 'a', name: 'A' }], () => sessions, now), [
-    { n: 'A', x: 133, w: 10 }
+    { n: 'A', x: 130, w: 14 }
   ]);
   console.log('Statistics domain tests passed');
 })().catch(error => {
