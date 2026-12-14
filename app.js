@@ -1,5 +1,6 @@
 import {TXT} from './i18n.js';
 import {SENT,DICT,MEAN} from './data.js';
+import {fsrs} from './src/domain/fsrs.js';
 // ===== Paste your Firebase web config here to enable Google sign-in + sync (see README) =====
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyA3tvQz1WI-nvbhptwPiYs0gO_dnld1dMw",
@@ -450,18 +451,6 @@ function morph(w){
   const s=SFXS.find(x=>r.endsWith(x)&&r.length-x.length>=3);
   if(s){sf=s;r=r.slice(0,-s.length);if(/(.)\1$/.test(r)&&/^(ing|ed|er|est|y)$/.test(s))r=r.slice(0,-1);if(/i$/.test(r)&&s!=='ing')r=r.slice(0,-1)+'y'}
   return (pf||sf)&&inWL(r)?[pf,r,sf].filter(Boolean):[];
-}
-// FSRS-4.5 (default weights, not personalised); retention 0.9 gives interval = stability
-const FW=[0.4872,1.4003,3.7145,13.8206,5.1618,1.2298,0.8975,0.031,1.6474,0.1367,1.0461,2.1072,0.0793,0.3246,1.587,0.2272,2.8755],FF=19/81,cl=(x,a,b)=>Math.min(b,Math.max(a,x));
-const d0=g=>cl(FW[4]-FW[5]*(g-3),1,10),fR=(t,S)=>Math.pow(1+FF*t/S,-.5),fI=(S,r)=>S/FF*(Math.pow(r,-2)-1);
-function fsrs(w,ok,now=Date.now(),fast=false,ret=.9){
-  const g=ok?(fast?4:3):1;
-  if(!w.s){w.s=FW[g-1];w.d=d0(g)}
-  else{const t=Math.max(0,(now-(w.l??now))/DAY),R=fR(t,w.s),D=w.d;
-    w.d=cl(FW[7]*d0(3)+(1-FW[7])*(D-FW[6]*(g-3)),1,10);
-    w.s=g>1?w.s*(1+Math.exp(FW[8])*(11-D)*Math.pow(w.s,-FW[9])*(Math.exp((1-R)*FW[10])-1)*(g===4?FW[16]:1))
-      :Math.min(w.s,FW[11]*Math.pow(D,-FW[12])*(Math.pow(w.s+1,FW[13])-1)*Math.exp((1-R)*FW[14]))}
-  w.l=now;w.iv=g===1?0:cl(Math.round(fI(w.s,ret)),1,365);w.due=now+w.iv*DAY;
 }
 function sched(w,ok,now=Date.now(),fast=false){const c=cfg();return c.alg==='simple'?schedOld(w,ok,now):fsrs(w,ok,now,fast,c.ret||.9)}
 function schedOld(w,ok,now=Date.now()){

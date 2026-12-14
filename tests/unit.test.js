@@ -13,9 +13,7 @@ const bad=[];const eq=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))bad.pus
 eq(kind('accommodate','acommodate'),'double','double');eq(kind('knife','nife'),'silent','silent');eq(kind('separate','seperate'),'vowel','vowel');
 eq(diff('colour','color')[2],['u'],'diff');eq(UKUS.colour,'color','uk pair');eq(homo('there'),['their',"they're"],'homophones');
 let w={};schedOld(w,true);eq([w.iv,w.ez],[1,2.55],'sm2 first');schedOld(w,false);eq(w.iv,0,'sm2 wrong');
-{const c={};fsrs(c,true,0);eq(c.iv>=3&&c.iv<=5,true,'fsrs first good '+c.iv);const s1=c.s;fsrs(c,true,c.iv*DAY);eq(c.s>s1,true,'fsrs stability grows');
- const f={};fsrs(f,true,0);const s2=f.s;fsrs(f,false,5*DAY);eq(f.s<s2&&f.iv===0,true,'fsrs lapse');
- eq(Math.abs(fR(10,10)-0.9)<1e-9,true,'retrievability at t=S');eq(Math.abs(fI(10,.9)-10)<1e-9,true,'interval=S at 0.9')}
+// FSRS behavior is covered by tests/fsrs.test.js against the extracted ES module.
 WL=['agree','happy','play','run','teach'];
 eq(morph('unhappiness'),['un','happy','ness'],'morph1');eq(morph('running'),['run','ing'],'morph2');eq(morph('teacher'),['teach','er'],'morph3');eq(morph('disagree'),['dis','agree'],'morph4');eq(morph('zzzing'),[],'morph none');
 eq(PACKS.mis[1].length,40,'misspelled pack');eq(SENT.length,26,'sentence count');
