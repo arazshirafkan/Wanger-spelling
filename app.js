@@ -547,7 +547,7 @@ const H={
   decline(v){if(confirm('این لیست رد شود؟')){cloud&&cloud.drop(v);INBOX=INBOX.filter(i=>i.id!==v);render()}},
   sendto(v){if(!cloud||!user){alert('ابتدا با Google وارد شو');return}
     const l=getL(v),e=(prompt('ایمیل Google گیرنده')||'').trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(e))return;
-    cloud.send(e,{name:l.name,words:l.words.slice(0,500).map(w=>({t:w.t,tr:w.tr||''}))}).then(()=>alert('برای کاربر ارسال شد؛ بعد از تأیید او به لیستش اضافه می‌شود')).catch(()=>alert('ارسال انجام نشد'))},
+    cloud.send(e,{name:l.name.slice(0,80),words:l.words.slice(0,500).map(w=>({t:w.t,tr:w.tr||''}))}).then(()=>alert('برای کاربر ارسال شد؛ بعد از تأیید او به لیستش اضافه می‌شود')).catch(()=>alert('ارسال انجام نشد'))},
   anki(v){const l=getL(v),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([l.words.map(w=>w.t+'\t'+(w.tr||'')).join('\n')],{type:'text/plain'}));a.download=l.name+'-anki.txt';a.click()},
   recv(){view='rec';render()},
   rec(v){recToggle(getL(lid).words[+v].t,document.querySelector('[data-a=rec][data-v="'+v+'"]'))},
