@@ -1,5 +1,5 @@
 // FSRS-4.5 (default weights, not personalised); retention 0.9 gives interval = stability.
-const DAY = 864e5;
+const FSRS_DAY = 864e5;
 
 export const FW = [0.4872, 1.4003, 3.7145, 13.8206, 5.1618, 1.2298, 0.8975, 0.031, 1.6474, 0.1367, 1.0461, 2.1072, 0.0793, 0.3246, 1.587, 0.2272, 2.8755];
 export const FF = 19 / 81;
@@ -17,7 +17,7 @@ export function fsrs(card, correct, now = Date.now(), fast = false, retention = 
     card.s = FW[grade - 1];
     card.d = initialDifficulty(grade);
   } else {
-    const elapsedDays = Math.max(0, (now - (card.l ?? now)) / DAY);
+    const elapsedDays = Math.max(0, (now - (card.l ?? now)) / FSRS_DAY);
     const recall = retrievability(elapsedDays, card.s);
     const difficulty = card.d;
 
@@ -44,5 +44,5 @@ export function fsrs(card, correct, now = Date.now(), fast = false, retention = 
 
   card.l = now;
   card.iv = grade === 1 ? 0 : clamp(Math.round(intervalFor(card.s, retention)), 1, 365);
-  card.due = now + card.iv * DAY;
+  card.due = now + card.iv * FSRS_DAY;
 }
