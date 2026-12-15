@@ -251,7 +251,7 @@ async function testDictionaryIndexedDB() {
   const context = makeContext();
   const source = between('const LOCAL=()=>', 'async function onlineSearch');
   const api = vm.runInContext(
-    'let WL=null;\n' + source +
+    indexedDbModule + '\nlet WL=null;\n' + source +
     "\n({ dbGet, dbSet, loadWL, getWords:()=>WL, getAdded:()=>XW, display:disp })",
     context
   );
@@ -274,7 +274,7 @@ async function testRecordingIndexedDB() {
   const context = makeContext();
   const source = between('const recs={};let mr=null;', 'async function recToggle');
   const api = vm.runInContext(
-    source + '\n({ recs, recLoad, recSave, recDel })',
+    indexedDbModule + '\n' + source + '\n({ recs, recLoad, recSave, recDel })',
     context
   );
 
