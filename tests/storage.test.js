@@ -173,7 +173,7 @@ async function testLocalStorageAndProfiles() {
 
   localStorage.setItem('sp2_broken', '{not-json');
   api.loadNS('broken');
-  assert.deepEqual(api.getState().D, {}, 'malformed namespace JSON falls back to an empty map');
+  assert.deepEqual(plain(api.getState().D), {}, 'malformed namespace JSON falls back to an empty map');
 }
 
 async function testLegacyMigration() {
