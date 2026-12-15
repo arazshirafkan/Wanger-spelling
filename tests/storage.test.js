@@ -319,8 +319,10 @@ async function testBackupAndCloudSourceContracts() {
     'cloud snapshots only replace missing or older local records');
   assert.match(app, /for\(const k in D\)if\(seen\[k\]===undefined\|\|D\[k\]\.u>seen\[k\]\)push\(k\)/,
     'local records missing or newer remotely are pushed during snapshot reconciliation');
-  assert.match(app, /const K=n=>'sp2_'\+n/,
-    'namespace naming remains sp2_<namespace>');
+  assert.match(app, /namespaceStorageKey/,
+    'app uses the extracted namespace storage key primitive');
+  assert.match(localStorageModule, /'sp2_'\s*\+\s*namespace/,
+    'namespace naming remains sp2_<namespace> in the storage module');
 }
 
 (async () => {
