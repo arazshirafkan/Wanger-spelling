@@ -19,6 +19,7 @@ const statistics = read('src/domain/statistics.js');
 const state = read('src/core/state.js');
 const localStorageModule = read('src/data/local-storage.js');
 const indexedDbModule = read('src/data/indexed-db.js');
+const recordingStore = read('src/data/recording-store.js');
 const stateTests = read('tests/state.test.js');
 const pkg = JSON.parse(read('package.json'));
 const workflow = read('.github/workflows/test.yml');
@@ -56,6 +57,8 @@ assert.ok(state.includes('export function createUiState('));
 assert.ok(state.includes('export function resetSearchState('));
 assert.ok(app.includes("from './src/data/local-storage.js'"));
 assert.ok(app.includes("from './src/data/indexed-db.js'"));
+assert.ok(app.includes("from './src/data/recording-store.js'"));
+assert.ok(recordingStore.includes('export function createRecordingStore('));
 for (const binding of ['openDatabase','getValue','putValue','getAllValues','getAllKeys','deleteValue']) assert.ok(indexedDbModule.includes('function '+binding), 'IndexedDB module must export '+binding);
 for (const binding of ['namespaceStorageKey','loadNamespace','saveNamespace','removeNamespace','readSelectedProfile','writeSelectedProfile']) {
   assert.ok(localStorageModule.includes('export function ' + binding) || localStorageModule.includes('export const ' + binding),
@@ -96,6 +99,7 @@ for (const file of [
   'src/core/state.js',
   'src/data/local-storage.js',
   'src/data/indexed-db.js',
+  'src/data/recording-store.js',
   'src/domain/statistics.js',
   'tests/smoke.test.js',
   'tests/e2e/app.spec.js',
