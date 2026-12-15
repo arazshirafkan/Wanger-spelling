@@ -6,6 +6,7 @@ import {calculateStreak, calculateXp, calculateLevel, countTodayWords, buildDail
 import {createUiState, resetSearchState} from './src/core/state.js';
 import {loadNamespace, namespaceStorageKey, readSelectedProfile, removeNamespace, saveNamespace, writeSelectedProfile} from './src/data/local-storage.js';
 import {openDatabase as openIndexedDatabase, getValue as indexedDbGet, putValue as indexedDbPut, getAllValues as indexedDbGetAll, getAllKeys as indexedDbGetAllKeys, deleteValue as indexedDbDelete} from './src/data/indexed-db.js';
+import {createRecordingStore} from './src/data/recording-store.js';
 const UI_STATE=createUiState();
 // ===== Paste your Firebase web config here to enable Google sign-in + sync (see README) =====
 const FIREBASE_CONFIG = {
@@ -651,12 +652,9 @@ document.addEventListener('change',e=>{
     for(const k in o)if(o[k]&&typeof o[k].u==='number'&&(!D[k]||o[k].u>D[k].u)){D[k]=o[k];n++;push(k)}
     persist();alert(n+' مورد بازیابی شد');render()}catch(x){alert('فایل نامعتبر است')}};r.readAsText(t.files[0])}
 });
-const recs={};let mr=null;
-const idb=()=>openIndexedDatabase('sp_rec','r');
-async function recLoad(){try{const [values,keys]=await Promise.all([indexedDbGetAll('sp_rec','r'),indexedDbGetAllKeys('sp_rec','r')]);
-  keys.forEach((k,i)=>{recs[k]=URL.createObjectURL(values[i])})}catch(e){}}
-async function recSave(w,b){await indexedDbPut('sp_rec','r',w,b);recs[w]=URL.createObjectURL(b)}
-async function recDel(w){await indexedDbDelete('sp_rec','r',w);delete recs[w]}
+const recordingStore=createRecordingStore({getAllValues:indexedDbGetAll,getAllKeys:indexedDbGetAllKeys,putValue:indexedDbPut,deleteValue:indexedDbDelete,createObjectURL:blob=>URL.createObjectURL(blob)});
+const {recs}=recordingStore;let mr=null;
+const recLoad=recordingStore.load,recSave=recordingStore.save,recDel=recordingStore.remove;
 async function recToggle(w,btn){
   if(mr&&mr.state==='recording'){mr.stop();return}
   try{const st=await navigator.mediaDevices.getUserMedia({audio:true});mr=new MediaRecorder(st);const ch=[];mr.ondataavailable=e=>ch.push(e.data);

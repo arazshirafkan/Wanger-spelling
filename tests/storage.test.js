@@ -274,9 +274,13 @@ async function testDictionaryIndexedDB() {
 
 async function testRecordingIndexedDB() {
   const context = makeContext();
-  const source = between('const recs={};let mr=null;', 'async function recToggle');
+  const recordingModule = fs.readFileSync(
+    path.join(__dirname, '..', 'src/data/recording-store.js'), 'utf8'
+  ).replace(/^export /gm, '');
   const api = vm.runInContext(
-    indexedDbModule + '\nconst openIndexedDatabase=openDatabase,indexedDbGet=getValue,indexedDbPut=putValue,indexedDbGetAll=getAllValues,indexedDbGetAllKeys=getAllKeys,indexedDbDelete=deleteValue;\n' + source + '\n({ recs, recLoad, recSave, recDel })',
+    indexedDbModule + '\n' + recordingModule +
+    '\nconst store=createRecordingStore({getAllValues,getAllKeys,putValue,deleteValue,createObjectURL:blob=>URL.createObjectURL(blob)});' +
+    '\n({ recs:store.recs, recLoad:store.load, recSave:store.save, recDel:store.remove })',
     context
   );
 
@@ -302,6 +306,13 @@ async function testRecordingIndexedDB() {
   });
   assert.deepEqual(Array.from(remaining), [],
     'recording deletion removes the persisted IndexedDB entry');
+
+  const unavailable = vm.runInContext(
+    'createRecordingStore({getAllValues:async()=>{throw new Error("offline")},getAllKeys:async()=>[],putValue:async()=>{},deleteValue:async()=>{},createObjectURL:()=> "blob:unused"})',
+    context
+  );
+  await assert.doesNotReject(unavailable.load(),
+    'recording startup remains best-effort when IndexedDB cannot be read');
 }
 
 async function testBackupAndCloudSourceContracts() {
