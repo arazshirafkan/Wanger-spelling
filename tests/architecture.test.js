@@ -38,7 +38,7 @@ for (const [, bindings, specifier] of imports) {
   if (bindings) {
     const source = read(target);
     for (const binding of bindings.split(',').map(x => x.trim().split(/\s+as\s+/)[0]).filter(Boolean)) {
-      assert.match(source, new RegExp('\\bexport\\s+(?:const|let|var|function|class)\\s+' + binding.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b'),
+      assert.match(source, new RegExp('\\bexport\\s+(?:async\\s+)?(?:const|let|var|function|class)\\s+' + binding.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b'),
         target + ' must export imported binding ' + binding);
     }
   }
