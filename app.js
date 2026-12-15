@@ -5,6 +5,7 @@ import {isQuizAnswerCorrect, makeMissingPattern, scrambleWord} from './src/domai
 import {calculateStreak, calculateXp, calculateLevel, countTodayWords, buildDailyStats, buildWeeklyStats, buildActivityCounts, countSessionKinds, getAchievements, collectSlowWords, collectHardWords, summarizeListSessions, buildFamilyLeaderboard} from './src/domain/statistics.js';
 import {createUiState, resetSearchState} from './src/core/state.js';
 import {loadNamespace, namespaceStorageKey, readSelectedProfile, removeNamespace, saveNamespace, writeSelectedProfile} from './src/data/local-storage.js';
+import {openDatabase as openIndexedDatabase, getValue as indexedDbGet, putValue as indexedDbPut, getAllValues as indexedDbGetAll, getAllKeys as indexedDbGetAllKeys, deleteValue as indexedDbDelete} from './src/data/indexed-db.js';
 const UI_STATE=createUiState();
 // ===== Paste your Firebase web config here to enable Google sign-in + sync (see README) =====
 const FIREBASE_CONFIG = {
@@ -234,9 +235,9 @@ const AS=UI_STATE.search;
 const LOCAL=()=>[...new Set([...Object.values(PACKS).flatMap(p=>p[1]).map(x=>(Array.isArray(x)?x[0]:x.split('=')[0]).toLowerCase()).filter(x=>/^[a-z][a-z'-]*$/.test(x)),...Object.keys(UKUS),...Object.values(UKUS)])];
 let WLD={},XW=[],WLP=null;
 const disp=x=>WLD[x]||x;
-const dbo=()=>new Promise((res,rej)=>{if(typeof indexedDB==='undefined'||!indexedDB)return rej(0);const r=indexedDB.open('sp_dict',1);r.onupgradeneeded=()=>r.result.createObjectStore('d');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
-async function dbGet(k){const db=await dbo();return new Promise((res,rej)=>{const q=db.transaction('d').objectStore('d').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
-async function dbSet(k,v){const db=await dbo();return new Promise((res,rej)=>{const t=db.transaction('d','readwrite');t.objectStore('d').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+const dbo=()=>openIndexedDatabase('sp_dict','d');
+const dbGet=k=>indexedDbGet('sp_dict','d',k);
+const dbSet=(k,v)=>indexedDbPut('sp_dict','d',k,v);
 function mergeWL(lines){const S=new Set(WL||[]);for(const raw of lines){const w=String(raw).trim();if(!w||w.length>40||!/^[A-Za-z][A-Za-z'-]*$/.test(w))continue;const k=w.toLowerCase();if(!S.has(k)){S.add(k);if(w!==k)WLD[k]=w}else if(w===k)delete WLD[k]}WL=[...S].sort()}
 function loadWL(){return WLP||(WLP=(async()=>{WL=null;
   try{const r=await fetch('words.txt');if(!r.ok)throw 0;mergeWL([...(await r.text()).split('\n'),...Object.keys(UKUS)])}catch(e){mergeWL(LOCAL())}
@@ -651,11 +652,11 @@ document.addEventListener('change',e=>{
     persist();alert(n+' مورد بازیابی شد');render()}catch(x){alert('فایل نامعتبر است')}};r.readAsText(t.files[0])}
 });
 const recs={};let mr=null;
-const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('sp_rec',1);r.onupgradeneeded=()=>r.result.createObjectStore('r');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
-async function recLoad(){try{const db=await idb(),st=db.transaction('r').objectStore('r'),rq=st.getAll(),kq=st.getAllKeys();
-  await new Promise(r=>{rq.onsuccess=r});await new Promise(r=>{kq.onsuccess=r});kq.result.forEach((k,i)=>{recs[k]=URL.createObjectURL(rq.result[i])})}catch(e){}}
-async function recSave(w,b){const db=await idb();db.transaction('r','readwrite').objectStore('r').put(b,w);recs[w]=URL.createObjectURL(b)}
-async function recDel(w){const db=await idb();db.transaction('r','readwrite').objectStore('r').delete(w);delete recs[w]}
+const idb=()=>openIndexedDatabase('sp_rec','r');
+async function recLoad(){try{const [values,keys]=await Promise.all([indexedDbGetAll('sp_rec','r'),indexedDbGetAllKeys('sp_rec','r')]);
+  keys.forEach((k,i)=>{recs[k]=URL.createObjectURL(values[i])})}catch(e){}}
+async function recSave(w,b){await indexedDbPut('sp_rec','r',w,b);recs[w]=URL.createObjectURL(b)}
+async function recDel(w){await indexedDbDelete('sp_rec','r',w);delete recs[w]}
 async function recToggle(w,btn){
   if(mr&&mr.state==='recording'){mr.stop();return}
   try{const st=await navigator.mediaDevices.getUserMedia({audio:true});mr=new MediaRecorder(st);const ch=[];mr.ondataavailable=e=>ch.push(e.data);

@@ -10,6 +10,8 @@ const plain = value => JSON.parse(JSON.stringify(value));
 const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
 const localStorageModule = fs.readFileSync(path.join(__dirname, '..', 'src/data/local-storage.js'), 'utf8')
   .replace(/^export /gm, '');
+const indexedDbModule = fs.readFileSync(path.join(__dirname, '..', 'src/data/indexed-db.js'), 'utf8')
+  .replace(/^export /gm, '');
 const between = (start, end) => {
   const a = app.indexOf(start);
   const b = app.indexOf(end, a);
@@ -66,7 +68,7 @@ function makeIndexedDB() {
                       store.set(key, value);
                       queueMicrotask(() => { if (tx.oncomplete) tx.oncomplete(); });
                     },
-                    delete(key) { store.delete(key); },
+                    delete(key) { store.delete(key); queueMicrotask(() => { if (tx.oncomplete) tx.oncomplete(); }); },
                     getAll() { return request(() => [...store.values()]); },
                     getAllKeys() { return request(() => [...store.keys()]); }
                   };
@@ -251,7 +253,7 @@ async function testDictionaryIndexedDB() {
   const context = makeContext();
   const source = between('const LOCAL=()=>', 'async function onlineSearch');
   const api = vm.runInContext(
-    'let WL=null;\n' + source +
+    indexedDbModule + '\nconst openIndexedDatabase=openDatabase,indexedDbGet=getValue,indexedDbPut=putValue,indexedDbGetAll=getAllValues,indexedDbGetAllKeys=getAllKeys,indexedDbDelete=deleteValue;\nlet WL=null;\n' + source +
     "\n({ dbGet, dbSet, loadWL, getWords:()=>WL, getAdded:()=>XW, display:disp })",
     context
   );
@@ -274,7 +276,7 @@ async function testRecordingIndexedDB() {
   const context = makeContext();
   const source = between('const recs={};let mr=null;', 'async function recToggle');
   const api = vm.runInContext(
-    source + '\n({ recs, recLoad, recSave, recDel })',
+    indexedDbModule + '\nconst openIndexedDatabase=openDatabase,indexedDbGet=getValue,indexedDbPut=putValue,indexedDbGetAll=getAllValues,indexedDbGetAllKeys=getAllKeys,indexedDbDelete=deleteValue;\n' + source + '\n({ recs, recLoad, recSave, recDel })',
     context
   );
 
@@ -317,8 +319,10 @@ async function testBackupAndCloudSourceContracts() {
     'cloud snapshots only replace missing or older local records');
   assert.match(app, /for\(const k in D\)if\(seen\[k\]===undefined\|\|D\[k\]\.u>seen\[k\]\)push\(k\)/,
     'local records missing or newer remotely are pushed during snapshot reconciliation');
-  assert.match(app, /const K=n=>'sp2_'\+n/,
-    'namespace naming remains sp2_<namespace>');
+  assert.match(app, /namespaceStorageKey/,
+    'app uses the extracted namespace storage key primitive');
+  assert.match(localStorageModule, /'sp2_'\s*\+\s*namespace/,
+    'namespace naming remains sp2_<namespace> in the storage module');
 }
 
 (async () => {

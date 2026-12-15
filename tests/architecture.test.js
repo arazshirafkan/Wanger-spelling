@@ -18,6 +18,7 @@ const quiz = read('src/domain/quiz.js');
 const statistics = read('src/domain/statistics.js');
 const state = read('src/core/state.js');
 const localStorageModule = read('src/data/local-storage.js');
+const indexedDbModule = read('src/data/indexed-db.js');
 const stateTests = read('tests/state.test.js');
 const pkg = JSON.parse(read('package.json'));
 const workflow = read('.github/workflows/test.yml');
@@ -37,7 +38,7 @@ for (const [, bindings, specifier] of imports) {
   if (bindings) {
     const source = read(target);
     for (const binding of bindings.split(',').map(x => x.trim().split(/\s+as\s+/)[0]).filter(Boolean)) {
-      assert.match(source, new RegExp('\\bexport\\s+(?:const|let|var|function|class)\\s+' + binding.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b'),
+      assert.match(source, new RegExp('\\bexport\\s+(?:async\\s+)?(?:const|let|var|function|class)\\s+' + binding.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b'),
         target + ' must export imported binding ' + binding);
     }
   }
@@ -54,6 +55,8 @@ assert.ok(app.includes("from './src/core/state.js'"));
 assert.ok(state.includes('export function createUiState('));
 assert.ok(state.includes('export function resetSearchState('));
 assert.ok(app.includes("from './src/data/local-storage.js'"));
+assert.ok(app.includes("from './src/data/indexed-db.js'"));
+for (const binding of ['openDatabase','getValue','putValue','getAllValues','getAllKeys','deleteValue']) assert.ok(indexedDbModule.includes('function '+binding), 'IndexedDB module must export '+binding);
 for (const binding of ['namespaceStorageKey','loadNamespace','saveNamespace','removeNamespace','readSelectedProfile','writeSelectedProfile']) {
   assert.ok(localStorageModule.includes('export function ' + binding) || localStorageModule.includes('export const ' + binding),
     'local storage module must export ' + binding);
@@ -61,6 +64,7 @@ for (const binding of ['namespaceStorageKey','loadNamespace','saveNamespace','re
 assert.ok(stateTests.includes('reset must preserve the shared search-state object identity'));
 assert.ok(loader.includes('src/core/state.js'));
 assert.ok(loader.includes('src/data/local-storage.js'));
+assert.ok(loader.includes('src/data/indexed-db.js'));
 assert.ok(loader.includes('src/domain/statistics.js'));
 assert.ok(loader.includes('src/domain/quiz.js'));
 assert.match(loader, /i18n\.js/);
@@ -91,6 +95,7 @@ for (const file of [
   'tests/storage.test.js',
   'src/core/state.js',
   'src/data/local-storage.js',
+  'src/data/indexed-db.js',
   'src/domain/statistics.js',
   'tests/smoke.test.js',
   'tests/e2e/app.spec.js',
