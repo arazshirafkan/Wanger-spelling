@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
+const plain = value => JSON.parse(JSON.stringify(value));
 const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
 const between = (start, end) => {
   const a = app.indexOf(start);
@@ -132,21 +133,21 @@ async function testLocalStorageAndProfiles() {
 
   api.loadNS('account-123');
   assert.equal(api.getState().ns, 'account-123');
-  assert.deepEqual(api.getState().D, {}, 'each namespace loads its own record map');
+  assert.deepEqual(plain(api.getState().D), {}, 'each namespace loads its own record map');
 
   api.put('L_words', { id: 'words', name: 'Words', words: [] });
-  assert.deepEqual(api.get('L_words'), { id: 'words', name: 'Words', words: [] });
+  assert.deepEqual(plain(api.get('L_words')), { id: 'words', name: 'Words', words: [] });
   assert.ok(api.getState().D['learner.L_words'], 'profile keys use the selected profile prefix');
 
   api.put('PF', [{ id: 'learner', name: 'Learner' }], true);
-  assert.deepEqual(api.get('PF', 1), [{ id: 'learner', name: 'Learner' }]);
-  assert.deepEqual(api.profiles(), [
+  assert.deepEqual(plain(api.get('PF', 1)), [{ id: 'learner', name: 'Learner' }]);
+  assert.deepEqual(plain(api.profiles()), [
     { id: '', name: 'پروفایل اصلی' },
     { id: 'learner', name: 'Learner' }
   ]);
 
   api.put('S_2026-12-15', [{ d: 1 }]);
-  assert.deepEqual(api.sessions('learner'), [{ d: 1 }]);
+  assert.deepEqual(plain(api.sessions('learner')), [{ d: 1 }]);
   assert.ok(api.getState().D['learner.S_2026-12-15']);
 
   api.put('L_removed', null);
@@ -223,7 +224,7 @@ async function testLegacyMigration() {
   );
   blocked.loadNS('guest');
   blocked.migrate();
-  assert.deepEqual(blocked.getState(), {},
+  assert.deepEqual(plain(blocked.getState()), {},
     'an existing guest namespace prevents legacy migration, even if it is empty');
 
   const malformedStorage = makeLocalStorage({ sp_v1: 'not-json' });
@@ -235,7 +236,7 @@ async function testLegacyMigration() {
   );
   malformed.loadNS('guest');
   malformed.migrate();
-  assert.deepEqual(malformed.getState(), {},
+  assert.deepEqual(plain(malformed.getState()), {},
     'malformed legacy JSON is caught without creating partial migrated records');
 }
 
@@ -309,7 +310,7 @@ async function testBackupAndCloudSourceContracts() {
     'cloud snapshots only replace missing or older local records');
   assert.match(app, /for\(const k in D\)if\(seen\[k\]===undefined\|\|D\[k\]\.u>seen\[k\]\)push\(k\)/,
     'local records missing or newer remotely are pushed during snapshot reconciliation');
-  assert.match(app, /const K=n=>'sp2_'\\+n|const K=n=>'sp2_' \+ n/,
+  assert.match(app, /const K=n=>'sp2_'\+n/,
     'namespace naming remains sp2_<namespace>');
 }
 
