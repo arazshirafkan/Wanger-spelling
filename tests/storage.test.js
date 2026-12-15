@@ -10,6 +10,8 @@ const plain = value => JSON.parse(JSON.stringify(value));
 const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
 const localStorageModule = fs.readFileSync(path.join(__dirname, '..', 'src/data/local-storage.js'), 'utf8')
   .replace(/^export /gm, '');
+const indexedDbModule = fs.readFileSync(path.join(__dirname, '..', 'src/data/indexed-db.js'), 'utf8')
+  .replace(/^export /gm, '');
 const between = (start, end) => {
   const a = app.indexOf(start);
   const b = app.indexOf(end, a);
