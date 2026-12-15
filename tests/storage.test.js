@@ -66,7 +66,7 @@ function makeIndexedDB() {
                       store.set(key, value);
                       queueMicrotask(() => { if (tx.oncomplete) tx.oncomplete(); });
                     },
-                    delete(key) { store.delete(key); },
+                    delete(key) { store.delete(key); queueMicrotask(() => { if (tx.oncomplete) tx.oncomplete(); }); },
                     getAll() { return request(() => [...store.values()]); },
                     getAllKeys() { return request(() => [...store.keys()]); }
                   };
