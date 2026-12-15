@@ -63,7 +63,7 @@ assert.match(loader, /app\.js/);
 assert.ok(unit.includes("require('./load.js')"),
   'characterization tests must continue to use the compatibility loader until migrated deliberately');
 
-for (const script of ['test', 'e2e', 'test:rules', 'test:statistics', 'test:state']) {
+for (const script of ['test', 'e2e', 'test:rules', 'test:statistics', 'test:state', 'test:storage']) {
   assert.ok(typeof pkg.scripts?.[script] === 'string' && pkg.scripts[script].length,
     'package.json must retain the ' + script + ' script');
 }
@@ -81,6 +81,7 @@ for (const file of [
   'tests/quiz.test.js',
   'tests/statistics.test.js',
   'tests/state.test.js',
+  'tests/storage.test.js',
   'src/core/state.js',
   'src/domain/statistics.js',
   'tests/smoke.test.js',
