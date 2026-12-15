@@ -8,6 +8,8 @@ const vm = require('node:vm');
 
 const plain = value => JSON.parse(JSON.stringify(value));
 const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+const localStorageModule = fs.readFileSync(path.join(__dirname, '..', 'src/data/local-storage.js'), 'utf8')
+  .replace(/^export /gm, '');
 const between = (start, end) => {
   const a = app.indexOf(start);
   const b = app.indexOf(end, a);
@@ -119,14 +121,17 @@ async function testLocalStorageAndProfiles() {
   const context = makeContext({ localStorage });
   const source = between("let ns='guest',D={}", '// ===== Dictionary');
   const api = vm.runInContext(
-    "const day=t=>new Date(t).toLocaleDateString('en-CA');\n" + source +
+    localStorageModule + "\nconst day=t=>new Date(t).toLocaleDateString('en-CA');\n" + source +
     "\n({ loadNS, persist, put, flush, migrate, K, bk, get, profiles, sessions," +
-    " getState:()=>({ns,D,pf}), setCloud:(c,u)=>{cloud=c;user=u} })",
+    " getState:()=>({ns,D,pf}), setCloud:(c,u)=>{cloud=c;user=u}, namespaceStorageKey, readSelectedProfile, writeSelectedProfile, removeNamespace })",
     context
   );
 
   api.loadNS('guest');
   assert.equal(api.getState().ns, 'guest');
+  assert.equal(api.namespaceStorageKey('guest'), 'sp2_guest');
+  assert.equal(api.readSelectedProfile(localStorage), 'learner');
+  api.writeSelectedProfile(localStorage, 'learner');
   assert.deepEqual(JSON.parse(localStorage.getItem('sp2_guest')), {
     L_guest: { v: { id: 'guest' }, u: 1 }
   });
@@ -174,6 +179,8 @@ async function testLocalStorageAndProfiles() {
   localStorage.setItem('sp2_broken', '{not-json');
   api.loadNS('broken');
   assert.deepEqual(plain(api.getState().D), {}, 'malformed namespace JSON falls back to an empty map');
+  api.removeNamespace(localStorage, 'broken');
+  assert.equal(localStorage.getItem('sp2_broken'), null);
 }
 
 async function testLegacyMigration() {
@@ -190,7 +197,7 @@ async function testLegacyMigration() {
   const context = makeContext({ localStorage });
   const source = between("let ns='guest',D={}", '// ===== Dictionary');
   const api = vm.runInContext(
-    "const day=t=>new Date(t).toLocaleDateString('en-CA');\n" + source +
+    localStorageModule + "\nconst day=t=>new Date(t).toLocaleDateString('en-CA');\n" + source +
     "\n({ loadNS, migrate, getState:()=>({D,ns}) })",
     context
   );
@@ -218,7 +225,7 @@ async function testLegacyMigration() {
   });
   const blockedContext = makeContext({ localStorage: blockedStorage });
   const blocked = vm.runInContext(
-    "const day=t=>new Date(t).toLocaleDateString('en-CA');\n" + source +
+    localStorageModule + "\nconst day=t=>new Date(t).toLocaleDateString('en-CA');\n" + source +
     "\n({ loadNS, migrate, getState:()=>D })",
     blockedContext
   );
@@ -230,7 +237,7 @@ async function testLegacyMigration() {
   const malformedStorage = makeLocalStorage({ sp_v1: 'not-json' });
   const malformedContext = makeContext({ localStorage: malformedStorage });
   const malformed = vm.runInContext(
-    "const day=t=>new Date(t).toLocaleDateString('en-CA');\n" + source +
+    localStorageModule + "\nconst day=t=>new Date(t).toLocaleDateString('en-CA');\n" + source +
     "\n({ loadNS, migrate, getState:()=>D })",
     malformedContext
   );
