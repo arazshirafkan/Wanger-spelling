@@ -17,6 +17,7 @@ const fsrs = read('src/domain/fsrs.js');
 const quiz = read('src/domain/quiz.js');
 const statistics = read('src/domain/statistics.js');
 const state = read('src/core/state.js');
+const localStorageModule = read('src/data/local-storage.js');
 const stateTests = read('tests/state.test.js');
 const pkg = JSON.parse(read('package.json'));
 const workflow = read('.github/workflows/test.yml');
@@ -52,8 +53,14 @@ assert.ok(statistics.includes('export function buildDailyStats('));
 assert.ok(app.includes("from './src/core/state.js'"));
 assert.ok(state.includes('export function createUiState('));
 assert.ok(state.includes('export function resetSearchState('));
+assert.ok(app.includes("from './src/data/local-storage.js'"));
+for (const binding of ['namespaceStorageKey','loadNamespace','saveNamespace','removeNamespace','readSelectedProfile','writeSelectedProfile']) {
+  assert.ok(localStorageModule.includes('export function ' + binding) || localStorageModule.includes('export const ' + binding),
+    'local storage module must export ' + binding);
+}
 assert.ok(stateTests.includes('reset must preserve the shared search-state object identity'));
 assert.ok(loader.includes('src/core/state.js'));
+assert.ok(loader.includes('src/data/local-storage.js'));
 assert.ok(loader.includes('src/domain/statistics.js'));
 assert.ok(loader.includes('src/domain/quiz.js'));
 assert.match(loader, /i18n\.js/);
@@ -83,6 +90,7 @@ for (const file of [
   'tests/state.test.js',
   'tests/storage.test.js',
   'src/core/state.js',
+  'src/data/local-storage.js',
   'src/domain/statistics.js',
   'tests/smoke.test.js',
   'tests/e2e/app.spec.js',
