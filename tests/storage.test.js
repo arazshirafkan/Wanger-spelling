@@ -253,7 +253,7 @@ async function testDictionaryIndexedDB() {
   const context = makeContext();
   const source = between('const LOCAL=()=>', 'async function onlineSearch');
   const api = vm.runInContext(
-    indexedDbModule + '\nlet WL=null;\n' + source +
+    indexedDbModule + '\nconst openIndexedDatabase=openDatabase,indexedDbGet=getValue,indexedDbPut=putValue,indexedDbGetAll=getAllValues,indexedDbGetAllKeys=getAllKeys,indexedDbDelete=deleteValue;\nlet WL=null;\n' + source +
     "\n({ dbGet, dbSet, loadWL, getWords:()=>WL, getAdded:()=>XW, display:disp })",
     context
   );
@@ -276,7 +276,7 @@ async function testRecordingIndexedDB() {
   const context = makeContext();
   const source = between('const recs={};let mr=null;', 'async function recToggle');
   const api = vm.runInContext(
-    indexedDbModule + '\n' + source + '\n({ recs, recLoad, recSave, recDel })',
+    indexedDbModule + '\nconst openIndexedDatabase=openDatabase,indexedDbGet=getValue,indexedDbPut=putValue,indexedDbGetAll=getAllValues,indexedDbGetAllKeys=getAllKeys,indexedDbDelete=deleteValue;\n' + source + '\n({ recs, recLoad, recSave, recDel })',
     context
   );
 
