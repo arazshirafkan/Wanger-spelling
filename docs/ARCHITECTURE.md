@@ -10,6 +10,7 @@ The entry point imports:
 - `src/domain/fsrs.js`: the pure FSRS-4.5 scheduling algorithm.
 - `src/domain/quiz.js`: pure quiz answer normalization, answer comparison, missing-letter prompts, and scrambled-word generation.
 - `src/core/state.js`: factory and reset helpers for shared transient UI state (dictionary search, list sorting, and intro progress).
+- `src/data/local-storage.js`: versioned account namespace reads/writes and selected-profile persistence.
 
 Most application responsibilities remain coupled inside `app.js`, including application state, persistence, Firebase integration, dictionary and speech services, other learning logic, view rendering, actions, event delegation, and startup.
 
@@ -35,6 +36,8 @@ The characterization tests remain in place while code is moved. Do not silently 
 | `src/domain` | spelling validation, quiz progression, FSRS, statistics | browser globals, DOM, network calls |
 | `src/ui` | views, components, user actions, navigation | direct persistence implementation |
 | `src/i18n` | translation catalogue and translation helpers | application state and business logic |
+
+`src/data/local-storage.js` is the first extracted persistence module. It preserves the `sp2_<namespace>` key, malformed-JSON fallback, `{v,u}` record payloads, and the `sp_pf` selected-profile key. Account merge, record mutation/debounce, migration orchestration, and unrelated localStorage keys remain in `app.js` for separate work.
 
 `src/domain/fsrs.js` is the first extracted domain module. It owns the FSRS-4.5 default weights, difficulty initialization, retrievability and interval calculations, and the state-mutating `fsrs` scheduling function. It has no browser or DOM dependencies. The application imports it directly, while the compatibility loader includes it for the existing smoke-test harness.
 
