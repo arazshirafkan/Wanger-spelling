@@ -1,6 +1,6 @@
 'use strict';
 
-// Characterize the existing persistence implementation without changing production code.
+// Characterize the existing persistence contract and extracted module behavior.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
