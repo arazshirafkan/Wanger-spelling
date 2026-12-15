@@ -4,6 +4,7 @@ import {fsrs} from './src/domain/fsrs.js';
 import {isQuizAnswerCorrect, makeMissingPattern, scrambleWord} from './src/domain/quiz.js';
 import {calculateStreak, calculateXp, calculateLevel, countTodayWords, buildDailyStats, buildWeeklyStats, buildActivityCounts, countSessionKinds, getAchievements, collectSlowWords, collectHardWords, summarizeListSessions, buildFamilyLeaderboard} from './src/domain/statistics.js';
 import {createUiState, resetSearchState} from './src/core/state.js';
+import {loadNamespace, namespaceStorageKey, readSelectedProfile, removeNamespace, saveNamespace, writeSelectedProfile} from './src/data/local-storage.js';
 const UI_STATE=createUiState();
 // ===== Paste your Firebase web config here to enable Google sign-in + sync (see README) =====
 const FIREBASE_CONFIG = {
@@ -58,10 +59,10 @@ function handleShareText(txt){const ws=[...new Set((String(txt||'').match(/[A-Za
 function undoToast(m,fn){toast(m);const e=document.getElementById('toast'),b=document.createElement('button');b.textContent=tr('بازگردانی');b.style.cssText='padding:4px 12px;min-height:30px;background:#fff;color:#222';b.onclick=()=>{fn();e.hidden=true};e.appendChild(b);clearTimeout(toast.t);toast.t=setTimeout(()=>{e.hidden=true},8000)}
 // ===== Data: key -> {v, u}. Keys: L_<id> list, S_<date> sessions, P progress, C settings =====
 let ns='guest',D={},view='home',lid=null,Q=null,user=null,cloud=null,cur=null,tmr=null,INBOX=[];
-const K=n=>'sp2_'+n;
-function loadNS(n){ns=n;try{D=JSON.parse(localStorage.getItem(K(n)))||{}}catch(e){D={}}}
-const persist=()=>localStorage.setItem(K(ns),JSON.stringify(D));
-let pf=localStorage.getItem('sp_pf')||'';
+const K=namespaceStorageKey;
+function loadNS(n){ns=n;D=loadNamespace(localStorage,n)}
+const persist=()=>saveNamespace(localStorage,ns,D);
+let pf=readSelectedProfile(localStorage);
 const bk=k=>(pf?pf+'.':'')+k;
 const get=(k,raw)=>D[raw?k:bk(k)]?.v, getL=id=>get('L_'+id);
 const profiles=()=>[{id:'',name:'پروفایل اصلی'},...(get('PF',1)||[])];
@@ -142,7 +143,7 @@ async function initCloud(){
     if(u){
       const guest=ns==='guest'?D:{};user=u;loadNS(u.uid);
       for(const k in guest)if(!D[k]||D[k].u<guest[k].u)D[k]=guest[k];
-      persist();localStorage.removeItem(K('guest'));
+      persist();removeNamespace(localStorage,'guest');
       if(PCH){const id=PCH;PCH=null;setTimeout(()=>H.chstart(id),600)}
       unsubIn=F.onSnapshot(F.query(F.collection(db,'shares'),F.where('to','==',u.email)),sn=>{INBOX=sn.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status==='pending');if(view==='home')render()},()=>{});
       unsub=F.onSnapshot(F.collection(db,'users',u.uid,'items'),snap=>{
@@ -384,7 +385,7 @@ const views={rec:recView,menu:menuView,add:addView,hist:histView,home,list:listV
 function render(fromPop){
   clearInterval(tmr);document.documentElement.dir=lang==='fa'?'rtl':'ltr';document.documentElement.lang=lang;
   {const c=cfg();c.theme==='auto'?delete document.documentElement.dataset.theme:document.documentElement.dataset.theme=c.theme;document.body.classList.toggle('dys',!!c.dys);$('#app').style.zoom=c.fs||1}
-  {const w=localStorage.getItem('sp_pf')||'';pf=profiles().some(p=>p.id===w)?w:''}
+  {const w=readSelectedProfile(localStorage);pf=profiles().some(p=>p.id===w)?w:''}
   if(['list','menu','add','hist','rec'].includes(view)&&!getL(lid))view='home';
   try{$('#app').innerHTML=tr(views[view]())}catch(e){view='home';$('#app').innerHTML='<p class=bad>خطا: '+esc(e.message)+'</p><button data-a=home>خانه</button>';return}
   {const nv=$('#nav');if(nv){nv.hidden=view==='quiz';nv.innerHTML=tr(navHTML())}document.body.classList.toggle('inq',view==='quiz')}
@@ -571,8 +572,8 @@ const H={
   ocr(){$('#of').click()},
   sheet(v){const l=getL(v),h=`<html dir=rtl><meta charset=utf-8><title>${esc(l.name)}</title><body style="font-family:sans-serif;padding:24px"><h2>${esc(l.name)}</h2><p>نام: ____________ تاریخ: __________</p><ol>${l.words.map(w=>`<li style="margin:14px 0">________________ <small>(${w.t.length} حرف${w.tr?' · '+esc(w.tr):''})</small></li>`).join('')}</ol><div style="page-break-before:always"><h3>پاسخ‌نامه</h3><ol dir=ltr>${l.words.map(w=>`<li>${esc(w.t)}</li>`).join('')}</ol></div><script>onload=()=>print()<\/script>`;
     const x=window.open('','_blank');if(!x){alert('پنجره‌ی جدید مسدود شد');return}x.document.write(tr(h).replace('dir=rtl',lang==='fa'?'dir=rtl':'dir=ltr'));x.document.close()},
-  addpf(){const n=prompt('نام پروفایل');if(n&&n.trim()){const id=uid();put('PF',[...(get('PF',1)||[]),{id,name:n.trim()}],1);localStorage.setItem('sp_pf',id);render()}},
-  delpf(){if(pinOK()&&confirm('این پروفایل و همه‌ی داده‌هایش حذف شود؟')){const p=pf;Object.keys(D).filter(k=>k.startsWith(p+'.')).forEach(k=>put(k,null,1));put('PF',(get('PF',1)||[]).filter(x=>x.id!==p),1);localStorage.setItem('sp_pf','');render()}},
+  addpf(){const n=prompt('نام پروفایل');if(n&&n.trim()){const id=uid();put('PF',[...(get('PF',1)||[]),{id,name:n.trim()}],1);writeSelectedProfile(localStorage,id);render()}},
+  delpf(){if(pinOK()&&confirm('این پروفایل و همه‌ی داده‌هایش حذف شود؟')){const p=pf;Object.keys(D).filter(k=>k.startsWith(p+'.')).forEach(k=>put(k,null,1));put('PF',(get('PF',1)||[]).filter(x=>x.id!==p),1);writeSelectedProfile(localStorage,'');render()}},
   kq(k){const m={},c=cfg();let ws=[];lists().forEach(l=>l.words.forEach(w=>{if(w.k===k&&w.miss>0){m[w.t]=l.id;ws.push(w.t)}}));ws=ws.sort(()=>Math.random()-.5);if(c.n)ws=ws.slice(0,c.n);if(!ws.length){alert('کلمه‌ای با این نوع اشتباه نیست');return}begin('*',ws,0,[],m)},
   ics(){const [h,m]=($('#rt').value||'18:00').split(':'),d=new Date(),p=n=>String(n).padStart(2,'0'),ds=d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'T'+h+m+'00';
     const t=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Spelling//EN','BEGIN:VEVENT','UID:spelling-daily@app','DTSTAMP:'+ds,'DTSTART:'+ds,'DURATION:PT15M','RRULE:FREQ=DAILY','SUMMARY:Spelling practice','BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:Spelling practice','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
@@ -637,7 +638,7 @@ document.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='wsort'){UI_STATE.sort=t.value;render();return}
   if(t.id==='lng'){lang=t.value;localStorage.setItem('sp_lang',lang);render();return}
-  if(t.id==='pfs'){localStorage.setItem('sp_pf',t.value);view='home';render();return}
+  if(t.id==='pfs'){writeSelectedProfile(localStorage,t.value);view='home';render();return}
   if(t.id==='rn'&&getL(lid)&&t.value.trim()){const l=getL(lid);l.name=t.value.trim();put('L_'+l.id,l)}
   else if(t.dataset.s==='pin'){put('C',{...cfg(),pin:hp(t.value.trim())});t.value=''}
   else if(t.dataset.s){put('C',{...cfg(),[t.dataset.s]:t.type==='checkbox'?t.checked:(t.tagName==='SELECT'||t.type==='text')?t.value:+t.value});if(['theme','dys','fs'].includes(t.dataset.s))render();if(t.dataset.s==='voice'&&window.speechSynthesis)pickVoice()}
