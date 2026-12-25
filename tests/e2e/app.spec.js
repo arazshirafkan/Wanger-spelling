@@ -3,6 +3,7 @@ const {test,expect}=require('@playwright/test');
 test.beforeEach(async({page})=>{
   // Keep browser tests deterministic and independent of public APIs and Firebase auth.
   await page.route('https://api.datamuse.com/**',route=>route.abort());
+  await page.route('https://api.dictionaryapi.dev/**',route=>route.abort());
   await page.route('https://api.mymemory.translated.net/**',route=>route.abort());
   await page.route('https://www.gstatic.com/firebasejs/**',route=>route.abort());
   await page.addInitScript(()=>{localStorage.clear();localStorage.setItem('sp_seen','1')});
