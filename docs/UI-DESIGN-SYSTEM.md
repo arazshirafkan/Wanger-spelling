@@ -30,3 +30,10 @@ The interface uses a restrained editorial learning-workspace direction rather th
 ## Verification
 
 The browser E2E suite checks the signature hero motion, reduced-motion behavior, theme tokens, responsive navigation, and horizontal overflow at common mobile/tablet widths. The suite also retains existing learning-flow and persistence coverage.
+
+## Latest verified result
+
+- Commit: `35f042884a325f822f920b4810dcc2770c2e7b53`
+- Browser E2E: 12/12 passed.
+- Unit/smoke, Firestore rules, and Firestore emulator integration jobs: passed.
+- Verified checks include signature motion, reduced-motion behavior, dark/AMOLED theme tokens, responsive navigation, and horizontal overflow at 360px, 390px, and 768px widths.
