@@ -72,3 +72,43 @@ nav#nav button.on{background:color-mix(in srgb,var(--primary) 10%,var(--surface)
 @media(max-width:520px){#app{width:calc(100% - 24px);padding-top:17px}h1{font-size:26px;margin-bottom:14px}.card{padding:16px;border-radius:17px;margin:10px 0}.hero{padding:18px;gap:14px;border-radius:21px;min-height:130px}.hero svg{width:66px;height:66px}.hero div[style*="font-size:21px"]{font-size:18px!important}.row{gap:7px}.grid{gap:9px}.tb{flex-wrap:wrap}.tb button{min-width:30%}.wk{gap:3px}.bx{height:55px}input,textarea,select{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 @supports not (background:color-mix(in srgb,red,blue)){.chip{background:rgba(79,70,229,.1)}nav#nav{background:var(--surface)}}
+
+/* Deep polish for the core learning flows */
+.mrow{margin:3px 6px;padding:14px 15px;border-radius:12px;transition:background .16s ease,color .16s ease,transform .16s ease}
+.mrow:hover{background:var(--surface-2);color:var(--primary)}
+.mrow:active{transform:scale(.995)}
+.mrow:focus-visible,.dw[role=button]:focus-visible{outline:3px solid color-mix(in srgb,var(--primary) 48%,transparent);outline-offset:2px}
+.dw[role=button]{cursor:pointer;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--muted) 35%,transparent);text-underline-offset:4px;border-radius:5px}
+.dw[role=button]:hover{color:var(--primary);text-decoration-color:var(--primary)}
+#app .tb{gap:6px;padding:5px;border:1px solid var(--border);background:var(--surface-2)}
+#app .tb button{border-radius:10px;min-height:44px}
+#app .tb button.sec{background:transparent;border-color:transparent}
+#app .tb button:not(.sec){box-shadow:0 3px 10px rgba(30,35,70,.12)}
+#app .qtop{position:sticky;top:0;z-index:8;padding:9px 10px;margin:0 0 16px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(16px);border:1px solid var(--border);border-top:0;border-radius:0 0 15px 15px}
+#app .quiz-page{max-width:860px;margin:0 auto}
+#app .qcard{max-width:760px;min-height:310px;margin:0 auto 18px;padding:clamp(22px,4vw,40px);box-shadow:var(--shadow-hover)}
+#app .qcard .play{width:94px;height:94px;font-size:36px}
+#app .qcard #ans{max-width:540px;margin:18px auto 10px;background:var(--surface-2);font-size:22px;min-height:58px}
+#app .qcard .fbp{max-width:640px;margin:18px auto;text-align:start}
+#app .qcard .fbp canvas{display:block;background:var(--surface);width:min(100%,420px)}
+#app .result-page .hero{max-width:720px;margin:8px auto 20px}
+#app .result-page .card{max-width:820px;margin-inline:auto}
+#app .stats-page .card{overflow-x:auto}
+#app .settings-page label{margin-top:18px}
+#app .settings-page input:not([type=checkbox]),#app .settings-page select{max-width:100%}
+#app .settings-page .card>b{display:block;font-size:16px;margin-bottom:8px}
+#app .add-page .stk{backdrop-filter:blur(14px);border-bottom:1px solid var(--border);margin-bottom:14px}
+#app .add-page #sr{padding-bottom:18px}
+#app .hm{padding:4px 2px 8px;grid-template-rows:repeat(7,13px);gap:5px}
+#app .hm i{width:13px;height:13px}
+#app .wk{min-width:540px}
+#app details.card>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#app details.card>summary::-webkit-details-marker{display:none}
+#app details.card>summary:after{content:"＋";color:var(--primary);font-size:20px;font-weight:700}
+#app details.card[open]>summary:after{content:"−"}
+@media(max-width:520px){
+ #app .qtop{margin-inline:-2px;padding:8px;border-radius:0 0 12px 12px}
+ #app .qcard{min-height:0;padding:22px 15px}
+ #app .qcard .play{width:82px;height:82px}
+ #app .mrow{padding:13px 12px}
+}
