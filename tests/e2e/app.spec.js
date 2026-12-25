@@ -165,3 +165,12 @@ test('premium workspace remains readable in dark and AMOLED themes',async({page}
   await expect(page.locator('#nav button')).toHaveCount(5);
   await expect(page.locator('.hero')).toBeVisible();
 });
+
+test('mobile and tablet layouts do not create page-level horizontal overflow',async({page})=>{
+  for(const viewport of [{width:360,height:800},{width:390,height:844},{width:768,height:1024}]){
+    await page.setViewportSize(viewport);
+    const dimensions=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+    expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.width+1);
+    await expect(page.locator('#nav')).toBeVisible();
+  }
+});
