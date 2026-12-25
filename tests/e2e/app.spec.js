@@ -6,7 +6,7 @@ test.beforeEach(async({page})=>{
   await page.route('https://api.dictionaryapi.dev/**',route=>route.abort());
   await page.route('https://api.mymemory.translated.net/**',route=>route.abort());
   await page.route('https://www.gstatic.com/firebasejs/**',route=>route.abort());
-  await page.addInitScript(()=>{localStorage.clear();localStorage.setItem('sp_seen','1')});
+  await page.addInitScript(()=>{if(window.name!=='wanger-e2e-cleaned'){localStorage.clear();localStorage.setItem('sp_seen','1');window.name='wanger-e2e-cleaned'}});
   await page.goto('/');
   await expect(page.locator('#nl')).toBeVisible();
 });
@@ -118,4 +118,59 @@ test('custom words and pronunciation preferences persist in a list',async({page}
   await page.fill('#pps','koo-ber-NET-eez');
   await page.locator('[data-a=pronps]').click();
   await expect(page.locator('#pps')).toHaveValue('koo-ber-NET-eez');
+});
+
+test('local learning data survives a full page reload',async({page})=>{
+  await page.fill('#nl','Persistent vocabulary');
+  await page.locator('[data-a=newlist]').click();
+  await page.fill('#sq','cat');
+  await page.locator('[data-a=addone][data-v=cat]').click();
+  await expect(page.locator('body')).toContainText('cat');
+  await page.reload();
+  await expect(page.locator('body')).toContainText('Persistent vocabulary');
+  await page.locator('.home-lists [data-a=open]').last().click();
+  await expect(page.locator('body')).toContainText('cat');
+});
+
+test('signature motion is present and respects reduced-motion accessibility',async({page})=>{
+  const motion=await page.locator('#app').evaluate(el=>({
+    workspace:getComputedStyle(el).animationName,
+    hero:getComputedStyle(el.querySelector('.hero')).animationName,
+    ambient:getComputedStyle(el.querySelector('.hero'),'::before').animationName
+  }));
+  expect(motion.workspace).not.toBe('none');
+  expect(motion.hero).toBe('hero-arrive');
+  expect(motion.ambient).toBe('hero-breathe');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const reduced=await page.locator('#app').evaluate(el=>({
+    workspace:getComputedStyle(el).animationName,
+    hero:getComputedStyle(el.querySelector('.hero')).animationName,
+    ambient:getComputedStyle(el.querySelector('.hero'),'::before').animationName
+  }));
+  expect(reduced.workspace).toBe('none');
+  expect(reduced.hero).toBe('none');
+  expect(reduced.ambient).toBe('none');
+});
+
+test('premium workspace remains readable in dark and AMOLED themes',async({page})=>{
+  const root=page.locator('html');
+  await root.evaluate(el=>el.dataset.theme='dark');
+  const dark=await root.evaluate(el=>getComputedStyle(el).getPropertyValue('--bg').trim());
+  expect(dark).toBe('#090d18');
+  await root.evaluate(el=>el.dataset.theme='black');
+  const black=await root.evaluate(el=>getComputedStyle(el).getPropertyValue('--bg').trim());
+  expect(black).toBe('#05070c');
+  await root.evaluate(el=>delete el.dataset.theme);
+  await page.setViewportSize({width:375,height:812});
+  await expect(page.locator('#nav button')).toHaveCount(5);
+  await expect(page.locator('.hero')).toBeVisible();
+});
+
+test('mobile and tablet layouts do not create page-level horizontal overflow',async({page})=>{
+  for(const viewport of [{width:360,height:800},{width:390,height:844},{width:768,height:1024}]){
+    await page.setViewportSize(viewport);
+    const dimensions=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+    expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.width+1);
+    await expect(page.locator('#nav')).toBeVisible();
+  }
 });

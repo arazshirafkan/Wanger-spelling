@@ -28,6 +28,12 @@ jobs:
         run: npm test
       - name: Test Firestore security rules
         run: npm run test:rules
+      - name: Test cloud integration against Firestore Emulator
+        run: npm run test:cloud-integration
+      - name: Test live Gemini API when a key is configured
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: npm run test:gemini
 
   e2e:
     name: Browser end-to-end tests
