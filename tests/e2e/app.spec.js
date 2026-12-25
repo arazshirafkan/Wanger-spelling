@@ -48,3 +48,13 @@ test('language switch to English',async({page})=>{
   await page.selectOption('#lng','en');
   await expect(page.locator('body')).toContainText('Word lists');
 });
+
+test('studio opens and exposes offline learning tools',async({page})=>{
+  await page.evaluate(()=>localStorage.setItem('sp_seen','1'));
+  await page.reload();
+  await page.locator('#nav [data-a=studio]').click();
+  await expect(page.locator('#app h1')).toContainText('استودیو');
+  await expect(page.locator('[data-a=sttool][data-v=audio]')).toBeVisible();
+  await expect(page.locator('[data-a=sttool][data-v=cards]')).toBeVisible();
+  await expect(page.locator('[data-a=sttool][data-v=report]')).toBeVisible();
+});
