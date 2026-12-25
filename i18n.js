@@ -75,7 +75,7 @@ export const TXT=`← بازگشت|← Back|← Назад|← 返回
 هم‌آوا|Homophones|Омофоны|同音词
 تلفظ کن|Say it|Произнеси|朗读
 پوشاندم؛ می‌نویسم|Covered — I'll write it|Закрыл — пишу|已遮住，我来写
-کلمه را بنویس|Type the word|Введите слово|输入单词
+Type the word|Type the word|Введите слово|输入单词
 نتیجه|Result|Результат|结果
 همه درست بود!|All correct!|Всё верно!|全部正确！
 هر کلمه در یک خط، یا با کاما جدا کن.|One word per line, or separate with commas.|Одно слово в строке или через запятую.|每行一个单词，或用逗号分隔。
