@@ -69,6 +69,7 @@ test('custom words and pronunciation preferences persist in a list',async({page}
   await page.fill('#cw_t','Kubernetes');
   await page.fill('#cw_m','سامانه‌ی مدیریت خوشه‌ها');
   await page.fill('#cw_p','koo-ber-NET-eez');
+  await expect(page.locator('#cw_p')).toHaveValue('koo-ber-NET-eez');
   await page.locator('[data-a=cwadd]').click();
   await page.locator('button[data-a=open]').last().click();
   await page.locator('[data-a=edit]').click();
