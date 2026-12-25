@@ -4,7 +4,7 @@
   <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4035c9"/><stop offset=".62" stop-color="#6258e9"/><stop offset="1" stop-color="#159f9a"/></linearGradient>
   <linearGradient id="line" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c9fff5"/></linearGradient>
 </defs>
-<rect width="512" height="512" rx="116" fill="url(#bg)"/>
+<rect width="512" height="512" fill="url(#bg)"/>
 <circle cx="256" cy="256" r="188" fill="none" stroke="#fff" stroke-opacity=".11" stroke-width="2"/>
 <circle cx="256" cy="256" r="156" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="2"/>
 <path d="M116 162 178 350 256 218 334 350 396 162" fill="none" stroke="url(#line)" stroke-width="39" stroke-linecap="round" stroke-linejoin="round"/>
