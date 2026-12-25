@@ -6,6 +6,7 @@ Firebase project: `spelling-app-cd3e8`.
 
 - Pull requests run the Firestore Emulator tests through `npm run test:rules`.
 - Changes to `firestore.rules`, `firebase.json`, `.firebaserc`, or this workflow on `main` trigger a real Firebase deployment.
+- The deploy workflow runs the Firestore Emulator rules tests again before authenticating and publishing.
 - A successful **Deploy Firestore rules / Publish Firestore security rules** job is the evidence that Firebase accepted and published the rules. Emulator success alone is not production deployment evidence.
 
 ## One-time setup
