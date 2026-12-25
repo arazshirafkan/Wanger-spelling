@@ -48,7 +48,7 @@ const noErr=m=>ok(!app().includes('class=bad>خطا'),'render error in '+m+': '+
   ok(A.get().view==='result','result after quiz');noErr('result');ok(app().includes('id=qa'),'quick add on result');grab('result');
   const ws=A.getL(lid).words;ok(ws.some(w=>w.s>0),'FSRS stability recorded');ok(ws.some(w=>w.h),'history recorded');
   click('quiz',lid,'practise');ok(app().includes('class=wd'),'practise shows the word');click('home');
-  click('stats');noErr('stats');grab('stats');click('settings');noErr('settings');grab('settings');click('home');grab('home');
+  click('stats');noErr('stats');ok(A.get().view==='stats','reports navigation opens the reports view');grab('stats');click('settings');noErr('settings');ok(A.get().view==='settings','settings navigation opens settings');grab('settings');click('studio');ok(A.get().view==='studio'&&app().includes('data-a=sttool'),'studio navigation opens studio tools');ok(q('#nav').innerHTML.includes('aria-current=\"page\"'),'active navigation item exposes aria-current');click('home');grab('home');handlers.keydown[0]({key:'Enter',target:{tagName:'DIV',closest:()=>({dataset:{a:'home'}})},preventDefault(){}});ok(A.get().view==='home','keyboard activation navigates to home');
   // language audit
   const left={};
   for(const L of['en','ru','zh']){A.setLang(L);
