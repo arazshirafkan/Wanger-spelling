@@ -112,3 +112,26 @@ nav#nav button.on{background:color-mix(in srgb,var(--primary) 10%,var(--surface)
  #app .qcard .play{width:82px;height:82px}
  #app .mrow{padding:13px 12px}
 }
+
+
+#app .menu-page>h1{margin:7px 0 14px;overflow-wrap:anywhere}
+#app .menu-page>.row{gap:8px;margin-bottom:12px}
+#app .menu-page>.pg{height:9px;margin:12px 0 16px}
+#app .menu-page .tb{margin:16px 0}
+#app .menu-page>.card{padding:7px;margin-top:14px}
+#app .menu-page>h2{margin-top:25px}
+#app .menu-page .w{min-width:0}
+#app .add-page .stk input[type=search]{min-width:0}
+#app .add-page details.card{margin-top:14px}
+#app .quiz-page .qtop .pg{min-width:40px}
+#app .quiz-page .qcard>p.mut{font-weight:750;letter-spacing:.02em}
+#app .result-page>h2{max-width:820px;margin-inline:auto}
+#app .stats-page>h2{margin-top:25px}
+#app .settings-page>h1{margin-bottom:20px}
+#app .settings-page>.card{padding:20px}
+#app .settings-page .row button{min-width:120px}
+@media(min-width:900px){
+ #app .menu-page .card{padding:8px}
+ #app .settings-page{max-width:920px}
+ #app .settings-page>.card{padding:24px}
+}
