@@ -71,6 +71,7 @@ test('custom words and pronunciation preferences persist in a list',async({page}
   await page.fill('#cw_p','koo-ber-NET-eez');
   await page.locator('[data-a=cwadd]').click();
   await page.locator('button[data-a=open]').last().click();
+  await page.locator('[data-a=edit]').click();
   await expect(page.locator('#wl')).toContainText('Kubernetes');
   await page.locator('#wl [data-a=pron]').first().click();
   await expect(page.locator('#pps')).toBeVisible();
