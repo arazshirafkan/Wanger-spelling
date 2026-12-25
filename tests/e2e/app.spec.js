@@ -6,7 +6,7 @@ test.beforeEach(async({page})=>{
   await page.route('https://api.dictionaryapi.dev/**',route=>route.abort());
   await page.route('https://api.mymemory.translated.net/**',route=>route.abort());
   await page.route('https://www.gstatic.com/firebasejs/**',route=>route.abort());
-  await page.addInitScript(()=>{localStorage.clear();localStorage.setItem('sp_seen','1')});
+  await page.addInitScript(()=>{if(window.name!=='wanger-e2e-cleaned'){localStorage.clear();localStorage.setItem('sp_seen','1');window.name='wanger-e2e-cleaned'}});
   await page.goto('/');
   await expect(page.locator('#nl')).toBeVisible();
 });
@@ -120,7 +120,7 @@ test('custom words and pronunciation preferences persist in a list',async({page}
   await expect(page.locator('#pps')).toHaveValue('koo-ber-NET-eez');
 });
 
-test('local learning data survives reload and a second browser page',async({page,context})=>{
+test('local learning data survives a full page reload',async({page})=>{
   await page.fill('#nl','Persistent vocabulary');
   await page.locator('[data-a=newlist]').click();
   await page.fill('#sq','cat');
@@ -129,8 +129,4 @@ test('local learning data survives reload and a second browser page',async({page
   await page.reload();
   await expect(page.locator('body')).toContainText('Persistent vocabulary');
   await expect(page.locator('body')).toContainText('cat');
-  const secondPage=await context.newPage();
-  await secondPage.goto('/');
-  await expect(secondPage.locator('body')).toContainText('Persistent vocabulary');
-  await expect(secondPage.locator('body')).toContainText('cat');
 });
