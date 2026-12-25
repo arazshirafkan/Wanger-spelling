@@ -1,1 +1,58 @@
-{"name": "My Spelling Practice", "short_name": "Spelling", "start_url": ".", "display": "standalone", "background_color": "#f6f7fb", "theme_color": "#4f46e5", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}, {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}], "id": "./", "description": "English spelling practice with audio tests", "categories": ["education"], "shortcuts": [{"name": "Today's plan", "url": "./#plan"}], "scope": "./", "lang": "fa", "orientation": "portrait", "share_target": {"action": "./", "method": "GET", "params": {"title": "title", "text": "text", "url": "url"}}}
+{
+  "name": "Wanger Spelling",
+  "short_name": "Wanger",
+  "description": "A multilingual vocabulary and spelling practice app with smart review, pronunciation, and progress tracking.",
+  "id": "./",
+  "start_url": ".",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "lang": "en",
+  "dir": "auto",
+  "background_color": "#f5f7fb",
+  "theme_color": "#5146e5",
+  "categories": [
+    "education",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Today's review",
+      "short_name": "Review",
+      "url": "./#plan",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "share_target": {
+    "action": "./",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
+}

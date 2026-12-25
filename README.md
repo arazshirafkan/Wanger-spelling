@@ -1,4 +1,10 @@
-# My Spelling Practice v20
+# Wanger Spelling
+
+A multilingual vocabulary and spelling practice app with smart review, pronunciation tools, progress insights and offline-first support. Available in Persian, English, Russian and Simplified Chinese.
+
+وانگر اسپیلینگ یک ابزار چندزبانه برای یادگیری واژگان و تمرین املا با مرور هوشمند، تلفظ، گزارش پیشرفت و پشتیبانی آفلاین است.
+
+---
 
 ## به‌روزرسانی از نسخه‌ی ۱
 1. فایل‌های این پوشه را در همان repository قبلی جایگزین کن (index.html, sw.js, firestore.rules, ...).

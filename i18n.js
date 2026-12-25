@@ -385,4 +385,27 @@ FSRS (پیشنهادی)|FSRS (recommended)|FSRS (рекомендуется)|FSR
 کلید Gemini فقط روی همین دستگاه ذخیره می‌شود و به حساب یا پشتیبان منتقل نمی‌شود. هنگام استفاده، متن و واژه‌های انتخاب‌شده برای پردازش به Google فرستاده می‌شوند. بدون کلید، ابزارهای آفلاین استودیو همچنان کار می‌کنند.|The Gemini key is stored only on this device and is not included in account sync or backups. When used, selected text and words are sent to Google for processing. Studio's offline tools continue to work without a key.|Ключ Gemini хранится только на этом устройстве и не включается в синхронизацию или резервные копии. При использовании выбранный текст и слова отправляются в Google для обработки. Офлайн-инструменты студии работают и без ключа.|Gemini 密钥仅保存在此设备上，不会同步到帐户或备份。使用时，所选文本和单词会发送到 Google 进行处理。没有密钥，工作室的离线工具仍可使用。
 نام مدل (خالی = انتخاب خودکار)|Model name (blank = automatic selection)|Название модели (пусто = автоматический выбор)|模型名称（留空 = 自动选择）
 دیکشنری کامل قبلاً دانلود شده است|The full dictionary has already been downloaded|Полный словарь уже загружен|完整词典已下载
-دانلود یا ذخیره‌ی دیکشنری انجام نشد؛ فضای دستگاه و اتصال اینترنت را بررسی کن|The dictionary could not be downloaded or saved. Check device storage and your internet connection.|Не удалось загрузить или сохранить словарь. Проверьте память устройства и подключение к интернету.|无法下载或保存词典。请检查设备存储空间和网络连接。`;
+دانلود یا ذخیره‌ی دیکشنری انجام نشد؛ فضای دستگاه و اتصال اینترنت را بررسی کن|The dictionary could not be downloaded or saved. Check device storage and your internet connection.|Не удалось загрузить или сохранить словарь. Проверьте память устройства и подключение к интернету.|无法下载或保存词典。请检查设备存储空间和网络连接。
+خانه‌ی یادگیری|Learning home|Главная обучения|学习首页
+＋ پروفایل|＋ Profile|＋ Профиль|＋ 档案
+پروفایل|Profile|Профиль|档案
+مجموع واژه‌ها|Total words|Всего слов|单词总数
+واژه‌ها|words|слова|单词
+یادگرفته‌شده|Mastered|Освоено|已掌握
+در حال انجام|In progress|В процессе|进行中
+مرور امروز|Review today|Повторить сегодня|今日复习
+برای مرور|due for review|к повторению|待复习
+لیست‌های واژگان|Vocabulary lists|Списки словаря|词汇列表
+تسلط|Mastery|Освоение|掌握度
+باز کردن|Open|Открыть|打开
+برای شروع سریع، یک مجموعه‌ی موضوعی انتخاب کن.|Choose a topic pack to get started quickly.|Выберите тематический набор, чтобы быстро начать.|选择主题词包，快速开始。
+استودیو|Studio|Студия|工作室
+گزارش|Reports|Отчёты|报告
+امروز|Today|Сегодня|今天
+مجموعه‌ی موضوعی|topic pack|тематический набор|主题词包
+شروع|Start|Начать|开始
+لیست|list|список|列表
+در|in|в|在
+کل|total|всего|总
+از کل واژه‌ها|of all words|из всех слов|所有单词
+ناوبری اصلی|Primary navigation|Основная навигация|主导航`;

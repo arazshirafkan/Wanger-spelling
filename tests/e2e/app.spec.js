@@ -11,9 +11,31 @@ test.beforeEach(async({page})=>{
   await expect(page.locator('#nl')).toBeVisible();
 });
 
-test('home loads with bottom navigation',async({page})=>{
-  await expect(page.locator('#nav')).toBeVisible();
+test('responsive navigation adapts to desktop and mobile',async({page})=>{
+  const nav=page.locator('#nav');
+  await expect(nav).toBeVisible();
   await expect(page.locator('#nl')).toBeVisible();
+  await page.setViewportSize({width:1280,height:900});
+  await expect(nav).toHaveCSS('flex-direction','column');
+  await page.setViewportSize({width:390,height:844});
+  await expect(nav).toHaveCSS('flex-direction','row');
+  await expect(nav.locator('button')).toHaveCount(5);
+  await nav.locator('[data-a=stats]').click();
+  await expect(page.locator('#app h1')).toContainText('گزارش پیشرفت');
+  await nav.locator('[data-a=settings]').click();
+  await expect(page.locator('#app h1')).toContainText('تنظیمات');
+});
+
+test('vocabulary cards are keyboard accessible',async({page})=>{
+  await page.fill('#nl','Keyboard demo');
+  await page.locator('[data-a=newlist]').click();
+  await page.locator('#nav [data-a=home]').click();
+  const card=page.locator('.home-lists [data-a=open]').last();
+  await expect(card).toHaveAttribute('role','button');
+  await expect(card).toHaveAttribute('tabindex','0');
+  await card.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#app h1')).toContainText('Keyboard demo');
 });
 
 test('create a list, open dictionary search and add a word',async({page})=>{
@@ -47,7 +69,7 @@ test('test mode with wrong answers shows red correct spelling in results',async(
 
 test('language switch to English',async({page})=>{
   await page.selectOption('#lng','en');
-  await expect(page.locator('body')).toContainText('Word lists');
+  await expect(page.locator('body')).toContainText('Vocabulary lists');
 });
 
 test('studio opens and exposes offline learning tools',async({page})=>{
