@@ -120,18 +120,17 @@ test('custom words and pronunciation preferences persist in a list',async({page}
   await expect(page.locator('#pps')).toHaveValue('koo-ber-NET-eez');
 });
 
-test('local learning data survives reload and browser restart',async({page,context})=>{
+test('local learning data survives reload and a second browser page',async({page,context})=>{
   await page.fill('#nl','Persistent vocabulary');
   await page.locator('[data-a=newlist]').click();
-  await page.locator('#cw summary').click();
-  await page.fill('#cw_t','resilience');
-  await page.fill('#cw_m','تاب‌آوری');
-  await page.locator('[data-a=cwadd]').click();
+  await page.fill('#sq','cat');
+  await page.locator('[data-a=addone][data-v=cat]').click();
+  await expect(page.locator('body')).toContainText('cat');
   await page.reload();
   await expect(page.locator('body')).toContainText('Persistent vocabulary');
-  await expect(page.locator('body')).toContainText('resilience');
+  await expect(page.locator('body')).toContainText('cat');
   const secondPage=await context.newPage();
   await secondPage.goto('/');
   await expect(secondPage.locator('body')).toContainText('Persistent vocabulary');
-  await expect(secondPage.locator('body')).toContainText('resilience');
+  await expect(secondPage.locator('body')).toContainText('cat');
 });
