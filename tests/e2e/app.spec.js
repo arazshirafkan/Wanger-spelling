@@ -29,7 +29,8 @@ test('responsive navigation adapts to desktop and mobile',async({page})=>{
 test('vocabulary cards are keyboard accessible',async({page})=>{
   await page.fill('#nl','Keyboard demo');
   await page.locator('[data-a=newlist]').click();
-  const card=page.locator('[data-a=open]').last();
+  await page.locator('#nav [data-a=home]').click();
+  const card=page.locator('.home-lists [data-a=open]').last();
   await expect(card).toHaveAttribute('role','button');
   await expect(card).toHaveAttribute('tabindex','0');
   await card.focus();
