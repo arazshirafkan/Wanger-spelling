@@ -139,7 +139,7 @@ nav#nav button.on{background:color-mix(in srgb,var(--primary) 10%,var(--surface)
 
 /* WANGER SIGNATURE UI — editorial learning workspace */
 :root{
-  --bg:#f4f6fb;--surface:#ffffff;--surface-2:#f7f8fc;--text:#17213a;--muted:#758099;
+  --bg:#f4f6fb;--surface:#ffffff;--surface-2:#f7f8fc;--text:#17213a;--muted:#65718a;
   --primary:#5747e8;--primary-strong:#4433c8;--accent:#16b8a6;--success:#138b68;
   --border:#e6e9f2;--shadow:0 10px 34px rgba(27,35,74,.055);--shadow-hover:0 22px 56px rgba(27,35,74,.12);
   --radius:22px;--sidebar:264px;
@@ -150,7 +150,7 @@ nav#nav button.on{background:color-mix(in srgb,var(--primary) 10%,var(--surface)
   --border:#26334a;--shadow:0 12px 34px rgba(0,0,0,.24);--shadow-hover:0 22px 56px rgba(0,0,0,.34);
 }
 :root[data-theme=light]{
-  --bg:#f4f6fb;--surface:#fff;--surface-2:#f7f8fc;--text:#17213a;--muted:#758099;
+  --bg:#f4f6fb;--surface:#fff;--surface-2:#f7f8fc;--text:#17213a;--muted:#65718a;
   --primary:#5747e8;--primary-strong:#4433c8;--accent:#16b8a6;--success:#138b68;
   --border:#e6e9f2;--shadow:0 10px 34px rgba(27,35,74,.055);--shadow-hover:0 22px 56px rgba(27,35,74,.12);
 }
