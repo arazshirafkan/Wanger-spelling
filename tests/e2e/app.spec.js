@@ -131,3 +131,37 @@ test('local learning data survives a full page reload',async({page})=>{
   await page.locator('.home-lists [data-a=open]').last().click();
   await expect(page.locator('body')).toContainText('cat');
 });
+
+test('signature motion is present and respects reduced-motion accessibility',async({page})=>{
+  const motion=await page.locator('#app').evaluate(el=>({
+    workspace:getComputedStyle(el).animationName,
+    hero:getComputedStyle(el.querySelector('.hero')).animationName,
+    ambient:getComputedStyle(el.querySelector('.hero'),'::before').animationName
+  }));
+  expect(motion.workspace).not.toBe('none');
+  expect(motion.hero).toBe('hero-arrive');
+  expect(motion.ambient).toBe('hero-breathe');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const reduced=await page.locator('#app').evaluate(el=>({
+    workspace:getComputedStyle(el).animationName,
+    hero:getComputedStyle(el.querySelector('.hero')).animationName,
+    ambient:getComputedStyle(el.querySelector('.hero'),'::before').animationName
+  }));
+  expect(reduced.workspace).toBe('none');
+  expect(reduced.hero).toBe('none');
+  expect(reduced.ambient).toBe('none');
+});
+
+test('premium workspace remains readable in dark and AMOLED themes',async({page})=>{
+  const root=page.locator('html');
+  await root.evaluate(el=>el.dataset.theme='dark');
+  const dark=await root.evaluate(el=>getComputedStyle(el).getPropertyValue('--bg').trim());
+  expect(dark).toBe('#090d18');
+  await root.evaluate(el=>el.dataset.theme='black');
+  const black=await root.evaluate(el=>getComputedStyle(el).getPropertyValue('--bg').trim());
+  expect(black).toBe('#05070c');
+  await root.evaluate(el=>delete el.dataset.theme);
+  await page.setViewportSize({width:375,height:812});
+  await expect(page.locator('#nav button')).toHaveCount(5);
+  await expect(page.locator('.hero')).toBeVisible();
+});
