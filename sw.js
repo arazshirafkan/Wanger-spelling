@@ -1,4 +1,4 @@
-const C='sp-v20',F=['./','index.html','manifest.json','icon.svg','icon-192.png','words.txt','style.css','app.js','i18n.js','data.js','studio.js','src/domain/fsrs.js','src/domain/quiz.js','src/domain/statistics.js','src/core/state.js','src/data/local-storage.js','src/data/indexed-db.js','src/data/recording-store.js'];
+const C='sp-v21',F=['./','index.html','manifest.json','icon.svg','words.txt','style.css','app.js','i18n.js','data.js','studio.js','src/domain/fsrs.js','src/domain/quiz.js','src/domain/statistics.js','src/core/state.js','src/data/local-storage.js','src/data/indexed-db.js','src/data/recording-store.js'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(F.map(u=>c.add(u).catch(()=>{})))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
