@@ -54,3 +54,8 @@ nav#nav button{flex:1;background:none;color:var(--mut);border-radius:10px;paddin
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 :root[data-theme=black]{--bg:#000;--card:#0c0c10;--tx:#eceef6;--mut:#9aa1b5;--pri:#8b93ff;--pri2:#a78bfa;--bd:#22252f;--sh:none}
+
+/* Studio layout */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{text-align:center;margin:0}
+.slide{padding:28px 20px;min-height:260px;display:flex;flex-direction:column;justify-content:center}

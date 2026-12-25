@@ -7,6 +7,7 @@ import {createUiState, resetSearchState} from './src/core/state.js';
 import {loadNamespace, namespaceStorageKey, readSelectedProfile, removeNamespace, saveNamespace, writeSelectedProfile} from './src/data/local-storage.js';
 import {openDatabase as openIndexedDatabase, getValue as indexedDbGet, putValue as indexedDbPut, getAllValues as indexedDbGetAll, getAllKeys as indexedDbGetAllKeys, deleteValue as indexedDbDelete} from './src/data/indexed-db.js';
 import {createRecordingStore} from './src/data/recording-store.js';
+import {initStudio} from './studio.js';
 const UI_STATE=createUiState();
 // ===== Paste your Firebase web config here to enable Google sign-in + sync (see README) =====
 const FIREBASE_CONFIG = {
@@ -92,33 +93,43 @@ function migrate(){ // v1 -> v2 (same browser)
 // ===== Dictionary (free API): British audio, definition, example =====
 const dc=JSON.parse(localStorage.getItem('sp_dict')||'{}'),pend=new Set();
 function info(w){
-  w=w.toLowerCase();if(w.includes(' '))return null;if(w in dc){if(dc[w]&&dc[w].a&&aud[w]===undefined)mk(w,dc[w].a);return dc[w]}
+  w=w.toLowerCase();if(w.includes(' '))return null;
+  if(w in dc&&dc[w]&&dc[w].u===undefined&&!RF.has(w)){RF.add(w);delete dc[w]}
+  if(w in dc){if(dc[w]&&dc[w].a&&aud[w]===undefined)mk(w,dc[w].a);if(dc[w]&&dc[w].u&&aud[w+'|us']===undefined)mk(w+'|us',dc[w].u);return dc[w]}
   if(!pend.has(w)){pend.add(w);
     fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(w)).then(r=>r.ok?r.json():null).then(j=>{
-      let a=null,x=null,d=null;
-      if(j&&j[0]){const ph=j.flatMap(e=>e.phonetics||[]).filter(p=>p.audio);a=(ph.find(p=>/-uk\./.test(p.audio))||{}).audio||null;
+      let a=null,x=null,d=null,u=null;
+      if(j&&j[0]){const ph=j.flatMap(e=>e.phonetics||[]).filter(p=>p.audio);a=(ph.find(p=>/-uk\./.test(p.audio))||{}).audio||null;u=(ph.find(p=>/-us\./.test(p.audio))||{}).audio||null;
         const df=j.flatMap(e=>e.meanings||[]).flatMap(m=>m.definitions||[]);x=(df.find(z=>z.example)||{}).example||null;d=df[0]?.definition||null}
-      dc[w]={a,x,d};pend.delete(w);if(a)mk(w,a);localStorage.setItem('sp_dict',JSON.stringify(dc))
+      dc[w]={a,x,d,u};pend.delete(w);if(a)mk(w,a);if(u)mk(w+'|us',u);localStorage.setItem('sp_dict',JSON.stringify(dc))
     }).catch(()=>pend.delete(w))}
 }
-const aud={};let voiceEn=null,AC;
+const aud={},RF=new Set();let voiceEn=null,AC;
 function mk(w,a){const o=new Audio(a.startsWith('//')?'https:'+a:a);o.preload='auto';o.onerror=()=>{aud[w]=null};aud[w]=o}
 function pickVoice(){const v=speechSynthesis.getVoices(),pv=cfg().voice;voiceEn=(pv&&v.find(x=>x.voiceURI===pv))||v.find(x=>x.lang.replace('_','-')==='en-GB')||v.find(x=>x.lang.startsWith('en'))||null}
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-function tts(t,r){
+function tts(t,r,vu){
   if(!('speechSynthesis' in window)){toast('مرورگر شما پخش صدا را پشتیبانی نمی‌کند');return}
-  const go=()=>{const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=r||cfg().rate;if(voiceEn)u.voice=voiceEn;
+  const go=()=>{const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=r||cfg().rate;{const vv=vu&&speechSynthesis.getVoices().find(x=>x.voiceURI===vu);if(vv){u.voice=vv;u.lang=vv.lang}else if(voiceEn)u.voice=voiceEn}
     u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')toast('صدا پخش نشد؛ صدای دستگاه و کلید بی‌صدا را بررسی کن')};
     speechSynthesis.resume();speechSynthesis.speak(u)};
   if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(go,120)}else go();
 }
-function say(w){
+function wordMeta(w){ // the same word can live in several lists: prefer the list being practised, then the open list
+  const k=String(w).toLowerCase(),f=l=>l&&l.words.find(x=>x.t.toLowerCase()===k);let o=null;
+  if(view==='quiz'&&Q&&Q.listId){o=f(getL(Q.listId==='*'?(Q.map||{})[w]:Q.listId));if(o)return o}
+  o=f(getL(lid));if(o)return o;
+  for(const l of lists()){o=f(l);if(o)return o}return null}
+// pv: 'auto' | 'uk' | 'us' | 'dev' (device voice) | 'rec' (my recording); ps = respelling spoken by the device voice; vu = chosen device voice
+function speakWord(w,pv,ps,vu){
   if(cur){cur.pause();cur=null}
-  const rr=recs[String(w).toLowerCase()];if(rr){cur=new Audio(rr);cur.play().catch(()=>tts(w));return}
-  const a=aud[String(w).toLowerCase()];
-  if(a&&a.readyState>=3){if('speechSynthesis' in window)speechSynthesis.cancel();a.currentTime=0;cur=a;a.play().catch(()=>tts(w));return}
-  tts(w);
+  const k=String(w).toLowerCase(),text=ps||w;
+  if((pv==='rec'||pv==='auto')&&recs[k]){cur=new Audio(recs[k]);cur.play().catch(()=>tts(text,undefined,vu));return}
+  const A=pv==='us'?aud[k+'|us']:(pv==='uk'||pv==='auto')?aud[k]:null;
+  if(A&&A.readyState>=3){if('speechSynthesis' in window)speechSynthesis.cancel();A.currentTime=0;cur=A;A.play().catch(()=>tts(text,undefined,vu));return}
+  tts(text,undefined,vu);
 }
+function say(w){const m=wordMeta(w)||{};let pv=m.pv||cfg().pron||'auto',vu;if(pv.startsWith('v:')){vu=pv.slice(2);pv='dev'}if(m.ps&&pv==='auto')pv='dev';speakWord(w,pv,m.ps,vu)}
 
 // ===== Cloud sync: one Firestore doc per item (free tier friendly) =====
 async function initCloud(){
@@ -199,7 +210,7 @@ function listView(){
   <div class=row><button data-a=addwords>افزودن</button><button class=sec data-a=share data-v="${l.id}">🔗 لینک اشتراک</button><button class=sec data-a=wsearch data-v="${l.id}">🔎 جدول کلمات</button><button class=sec data-a=hw data-v="${l.id}">📌 تکلیف</button>${l.words.length&&l.words.every(w=>w.box>=cfg().ms)?`<button class=sec data-a=cert data-v="${l.id}">🏅 گواهی</button>`:''}<button class=sec data-a=sheet data-v="${l.id}">🖨 برگه‌ی تمرین</button><button class=sec data-a=copy data-v="${l.id}">📤 کپی به پروفایل</button><button class=sec data-a=automean data-v="${l.id}">🌐 معنی خودکار</button><button class=sec data-a=csv>📄 وارد کردن CSV</button><button class=sec data-a=ocr>📷 از عکس</button><input type=file id=of accept="image/*" hidden><input type=file id=cf accept=".csv,.txt,.tsv" hidden></div>
   <h2>کلمات (${l.words.length})</h2>
   <div class=row style="flex-wrap:nowrap;margin:0 0 6px"><input id=wq placeholder="جست‌وجو در کلمات این لیست"><select id=wsort style="width:auto"><option value="" ${UI_STATE.sort===''?'selected':''}>به ترتیب افزودن</option><option value=az ${UI_STATE.sort==='az'?'selected':''}>الفبایی</option><option value=hard ${UI_STATE.sort==='hard'?'selected':''}>سخت‌ترین‌ها اول</option></select></div><div id=wl>
-  ${sortedIdx(l).map(i=>{const w=l.words[i];return `<div class=w data-t="${esc(w.t.toLowerCase())}"><span dir=ltr>${esc(w.t)}${w.miss>=2?' 🔥':''}${w.tr?` <small dir=rtl>${U(w.tr)}</small>`:''}</span><span style="white-space:nowrap"><small dir=ltr>${esc(w.h||'')} ${w.miss?w.miss+'×':''}</small><button class=link data-a=sayw data-v="${i}" aria-label="پخش صدا">🔊</button><button class=link data-a=editword data-v="${i}">✏️</button><button class=link data-a=delword data-v="${i}" aria-label="حذف">✕</button></span></div>`}).join('')}</div>
+  ${sortedIdx(l).map(i=>{const w=l.words[i];return `<div class=w data-t="${esc(w.t.toLowerCase())}"><span dir=ltr>${esc(w.t)}${w.miss>=2?' 🔥':''}${w.tr?` <small dir=rtl>${U(w.tr)}</small>`:''}</span><span style="white-space:nowrap"><small dir=ltr>${esc(w.h||'')} ${w.miss?w.miss+'×':''}</small><button class=link data-a=sayw data-v="${i}" aria-label="پخش صدا">🔊</button><button class=link data-a=pron data-v="${i}" aria-label="گزینه‌های تلفظ">🗣</button><button class=link data-a=editword data-v="${i}">✏️</button><button class=link data-a=delword data-v="${i}" aria-label="حذف">✕</button></span></div>`}).join('')}</div>
   <div class=row><button class=sec data-a=del data-v="${l.id}">حذف کل لیست</button></div>`;
 }
 function quizView(){
@@ -244,6 +255,19 @@ function loadWL(){return WLP||(WLP=(async()=>{WL=null;
   try{const r=await fetch('words.txt');if(!r.ok)throw 0;mergeWL([...(await r.text()).split('\n'),...Object.keys(UKUS)])}catch(e){mergeWL(LOCAL())}
   try{const x=await dbGet('xwords');if(x&&x.length){XW=x;mergeWL(x)}}catch(e){}
   return WL})())}
+const DICT_URL='https://raw.githubusercontent.com/dwyl/english-words/master/words_alpha.txt';
+async function downloadDict(){
+  if(localStorage.getItem('sp_dl')==='1'){toast('دیکشنری کامل قبلاً دانلود شده است');return}
+  toast('در حال دانلود دیکشنری…');
+  try{
+    const r=await fetch(DICT_URL);if(!r.ok)throw new Error('HTTP '+r.status);
+    const tx=await r.text();await loadWL();
+    const seen=new Set(WL),fresh=[...new Set(tx.split(/\r?\n/).map(x=>x.trim().toLowerCase()).filter(x=>/^[a-z]{3,25}$/.test(x)&&/[aeiouy]/.test(x)&&!seen.has(x)))];
+    mergeWL(fresh);XW=[...new Set([...XW,...fresh])];
+    await dbSet('xwords',XW);
+    localStorage.setItem('sp_dl','1');toast('✓ '+fresh.length+' کلمه اضافه شد');render();refreshRes();
+  }catch(e){toast('دانلود یا ذخیره‌ی دیکشنری انجام نشد؛ فضای دستگاه و اتصال اینترنت را بررسی کن')}
+}
 async function onlineSearch(q){
   q=q.trim().toLowerCase();if(q.length<2){AS.on=[];return}
   try{const r=await fetch('https://api.datamuse.com/words?max=300&sp='+encodeURIComponent(q+'*'));if(!r.ok)return;
@@ -282,10 +306,31 @@ async function suggest(){
   try{AS.sug=(await dm(l.name)).slice(0,40)}catch(e){const ps=l.name.toLowerCase().split(/\s+/).filter(p=>p.length>2);AS.sug=LOCAL().filter(w=>ps.some(p=>w.includes(p))).slice(0,30)}
   AS.busy=false;refreshRes();
 }
+const enVoices=()=>window.speechSynthesis?speechSynthesis.getVoices().filter(v=>v.lang.replace('_','-').startsWith('en')):[];
+const pvOpts=sel=>[['auto','خودکار'],['uk','دیکشنری بریتانیایی'],['us','دیکشنری آمریکایی'],['dev','صدای دستگاه']].map(([k,t])=>`<option value=${k} ${sel===k?'selected':''}>${t}</option>`).join('')+enVoices().map(v=>`<option value="v:${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');
+let PRONW='';
+const pronWord=()=>{const l=getL(lid);return l&&l.words.find(x=>x.t===PRONW)};
+function showPron(t){
+  const l=getL(lid),o=l&&l.words.find(x=>x.t.toLowerCase()===String(t).toLowerCase());if(!o)return;PRONW=o.t;
+  let e=$('#sheet');if(!e){e=document.createElement('div');e.id='sheet';e.dataset.a='closesheet';document.body.appendChild(e)}
+  const i=info(o.t)||{},cur=o.pv||'auto',k=o.t.toLowerCase(),
+    opt=(v,label,ok)=>`<div class=w><span class="${ok?'':'mut'}">${label}</span><span style="white-space:nowrap">${cur===v?'✓ ':''}<button class=link data-a=pront data-v="${v}" ${ok?'':'disabled'} aria-label="پخش صدا">▶</button><button class=sec data-a=pronset data-v="${v}" ${ok?'':'disabled'}>انتخاب</button></span></div>`;
+  e.innerHTML=tr(`<div class=sh data-a=noop><div class=row style="justify-content:space-between;margin:0"><button class=link data-a=closesheet aria-label="بستن">✕</button></div><h1 dir=ltr>${esc(o.t)}</h1><p class=mut><small>اگر تلفظ بد است، یکی از گزینه‌ها را انتخاب کن.</small></p>
+  ${opt('auto','خودکار',true)}${opt('uk','🇬🇧 دیکشنری بریتانیایی',!!(i.a||aud[k]))}${opt('us','🇺🇸 دیکشنری آمریکایی',!!(i.u||aud[k+'|us']))}${opt('dev','📱 صدای دستگاه',true)}${opt('rec','🎙 ضبط خودم',!!recs[k])}
+  <label>صدای دستگاه</label><div class=row style="flex-wrap:nowrap;margin:0"><select id=pvv>${enVoices().map(v=>`<option value="${esc(v.voiceURI)}" ${cur==='v:'+v.voiceURI?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select><button class=sec data-a=pronvoice>انتخاب</button></div>
+  <label>املای تلفظ</label><div class=row style="flex-wrap:nowrap;margin:0"><input id=pps dir=ltr value="${esc(o.ps||'')}" placeholder="koo-ber-NET-eez"><button class=sec data-a=pronps>ذخیره</button></div></div>`);e.hidden=false}
 function addView(){
   const l=getL(lid);
   return `<div class=stk style="position:sticky;top:0;z-index:4;background:var(--bg);padding:6px 0"><div class=row style="justify-content:space-between;margin:0 0 6px"><button class=link data-a=open data-v="${l.id}">← ${U(l.name)}</button><button data-a=open data-v="${l.id}">پایان</button></div>
-  <div class=row style="flex-wrap:nowrap;margin:0"><input id=sq dir=ltr type=search placeholder="در فرهنگ لغت جست‌وجو کن…" value="${esc(AS.q)}" autocomplete=off autocapitalize=none spellcheck=false><button class=sec data-a=vsearch aria-label="جست‌وجوی صوتی">🎤</button></div></div><div id=sr>${addRes()}</div>`;
+  <div class=row style="flex-wrap:nowrap;margin:0"><input id=sq dir=ltr type=search placeholder="در فرهنگ لغت جست‌وجو کن…" value="${esc(AS.q)}" autocomplete=off autocapitalize=none spellcheck=false><button class=sec data-a=vsearch aria-label="جست‌وجوی صوتی">🎤</button></div></div><details class=card id=cw><summary>✍️ افزودن کلمه‌ی دلخواه (حتی اگر در دیکشنری نباشد)</summary>
+  <label>کلمه یا عبارت انگلیسی</label><input id=cw_t dir=ltr autocapitalize=none autocomplete=off placeholder="Kubernetes">
+  <label>معنی (اختیاری)</label><input id=cw_m>
+  <label>جمله‌ی مثال (اختیاری)</label><input id=cw_x dir=ltr>
+  <label>ترفند حافظه (اختیاری)</label><input id=cw_n>
+  <label>املای تلفظ (اختیاری؛ وقتی صدا کلمه را بد می‌خواند، مثلاً koo-ber-NET-eez)</label><input id=cw_p dir=ltr>
+  <label>منبع صدا</label><select id=cw_v>${pvOpts('auto')}</select>
+  <div class=row><button class=sec data-a=cwtest>🔊 آزمایش تلفظ</button><button data-a=cwadd>افزودن به لیست</button></div></details>
+  <div id=sr>${addRes()}</div>`;
 }
 async function mm(w,to){
   const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(w)+'&langpair=en|'+to),j=await r.json(),t=((j.responseData||{}).translatedText||'').trim();
@@ -299,7 +344,7 @@ async function autoTr(id,ws){
 async function showDef(w){
   let e=$('#sheet');if(!e){e=document.createElement('div');e.id='sheet';e.dataset.a='closesheet';document.body.appendChild(e)}
   const l=getL(lid),o=l&&l.words.find(x=>x.t.toLowerCase()===w.toLowerCase()),has=!!o,mp=morph(w),wst=(o?`<p class=mut dir=ltr>📈 ${esc(o.h||'—')} · ⏱ ${o.ms?(o.ms/1000).toFixed(1)+'s':'—'} · 🔁 ${o.due>Date.now()?new Date(o.due).toLocaleDateString(LOC[lang]):'—'}</p>`:'')+(mp.length?`<p dir=ltr class=mut>🧩 ${esc(mp.join(' + '))}</p>`:'');
-  const draw=x=>{e.innerHTML=tr(`<div class=sh data-a=noop><div class=row style="justify-content:space-between;margin:0"><button class=link data-a=closesheet aria-label="بستن">✕</button><button class=sec data-a=sayx data-v="${esc(w)}" aria-label="پخش صدا">🔊</button></div><h1 dir=ltr>${esc(w)}</h1>${x}${l&&!has?`<button class=cta data-a=addone data-v="${esc(w)}">افزودن</button>`:''}</div>`);e.hidden=false};
+  const draw=x=>{e.innerHTML=tr(`<div class=sh data-a=noop><div class=row style="justify-content:space-between;margin:0"><button class=link data-a=closesheet aria-label="بستن">✕</button><button class=sec data-a=sayx data-v="${esc(w)}" aria-label="پخش صدا">🔊</button></div><h1 dir=ltr>${esc(w)}</h1>${x}${has?`<button class="cta sec" data-a=pronsheet data-v="${esc(w)}">🗣 گزینه‌های تلفظ</button>`:''}${l&&!has?`<button class=cta data-a=addone data-v="${esc(w)}">افزودن</button>`:''}</div>`);e.hidden=false};
   draw('<p class=mut>…</p>');
   try{const j=await (await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(w))).json();
     const ms=(j[0]&&j[0].meanings||[]).slice(0,3).map(m=>{const d=m.definitions[0];return `<p dir=ltr><b>${esc(m.partOfSpeech)}</b> — ${esc(d.definition)}${d.example?`<br><small>“${esc(d.example)}”</small>`:''}</p>`}).join('');
@@ -314,7 +359,8 @@ function histView(){
    +(ss.map(s=>`<div class=card><b>${new Date(s.d).toLocaleString(LOC[lang])}</b> <small>${s.mode==='practise'?'تمرین':'آزمون'}</small><br>${s.score} / ${s.total} (${Math.round(s.score/s.total*100)}٪)${s.wr&&s.wr.length?`<br><small class=bad dir=ltr>${esc(s.wr.join(', '))}</small>`:''}</div>`).join('')||'<p class=mut>هنوز آزمونی ندادی.</p>');
 }
 function navHTML(){
-  const T=[['home','🏠','خانه'],['plan','📅','امروز'],['stats','📊','گزارش'],['settings','⚙️','تنظیمات']],cur={home:'home',menu:'home',add:'home',hist:'home',rec:'home',list:'home',stats:'stats',settings:'settings'}[view];
+  const T=[['home','🏠','خانه'],['studio','🎨','استودیو'],['plan','📅','امروز'],['stats','📊','گزارش'],['settings','⚙️','تنظیمات']];
+  const cur=view==='studio'||view.startsWith('st_')?'studio':({home:'home',menu:'home',add:'home',hist:'home',rec:'home',list:'home',stats:'stats',settings:'settings'}[view]||'home');
   return T.map(([a,i,l])=>`<button data-a=${a} class="${cur===a?'on':''}" aria-label="${l}"><b>${i}</b>${l}</button>`).join('');
 }
 function chPost(q,score){
@@ -374,12 +420,15 @@ function settingsView(){
   <label>نام نمایشی (حداکثر ۲۴ حرف)</label><input type=text maxlength=24 value="${esc(c.lbn)}" data-s=lbn>
   <label>قفل والد (PIN، خالی = بدون قفل)</label><input type=text inputmode=numeric placeholder="${c.pin?'••••':''}" data-s=pin>
   <label>صدای خوانش</label><select data-s=voice><option value="">پیش‌فرض دستگاه</option>${(window.speechSynthesis?speechSynthesis.getVoices().filter(v=>v.lang.startsWith('en')):[]).map(v=>`<option value="${esc(v.voiceURI)}" ${c.voice===v.voiceURI?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select><div class=row style="margin-top:6px"><button class=sec data-a=vtest>آزمایش صدا</button></div>
+  <label>منبع تلفظ</label><select data-s=pron>${[['auto','خودکار (ضبط خودم ← دیکشنری بریتانیایی ← صدای دستگاه)'],['uk','دیکشنری بریتانیایی'],['us','دیکشنری آمریکایی'],['dev','فقط صدای دستگاه']].map(o=>`<option value=${o[0]} ${(c.pron||'auto')===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select><p class=mut><small>اگر تلفظ بد است: صدای دیگری انتخاب کن، یا برای هر کلمه «گزینه‌های تلفظ» (🗣) را باز کن و «املای تلفظ» بنویس.</small></p>
   <label>زبان معنی کلمات</label><select data-s=mlang>${[['auto','مثل زبان رابط'],['fa','فارسی'],['ru','Русский'],['zh','中文'],['en','بدون معنی']].map(o=>`<option value=${o[0]} ${(c.mlang||'auto')===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
   <label>یادآوری روزانه (آزمایشی)</label><div class=row style="margin-top:0"><button class=sec data-a=remind>فعال‌سازی</button></div>
   <label>املا</label><select data-s=spell><option value=uk ${c.spell==='uk'?'selected':''}>فقط بریتانیایی</option><option value=any ${c.spell==='any'?'selected':''}>بریتانیایی و آمریکایی</option></select>
   <label>زمان هر کلمه به ثانیه (۰ = بدون زمان)</label><input type=number min=0 data-s=t value="${c.t}">
   <label><input type=checkbox style="width:auto" ${c.cs?'checked':''} data-s=cs> حساس به حروف بزرگ و کوچک</label></div>
   <div class=card><b>پشتیبان</b><div class=row><button data-a=export>دانلود پشتیبان</button><button class=sec data-a=imp>بازیابی از فایل</button></div><input type=file id=fi accept=".json" hidden></div>
+  <div class=card><b>دیکشنری کامل</b><p class=mut><small>حدود ۴۶۰ هزار واژه‌ی انگلیسی از پروژه‌ی dwyl/english-words. پس از دانلود، روی همین دستگاه آفلاین در دسترس می‌ماند. واژه‌های نادر و قدیمی هم ممکن است داشته باشد.</small></p><div class=row><button class=sec data-a=dictdl>دانلود دیکشنری کامل</button></div></div>
+  <div class=card><b>✨ هوش مصنوعی استودیو (اختیاری)</b><p class=mut><small>کلید Gemini فقط روی همین دستگاه ذخیره می‌شود و به حساب یا پشتیبان منتقل نمی‌شود. هنگام استفاده، متن و واژه‌های انتخاب‌شده برای پردازش به Google فرستاده می‌شوند. بدون کلید، ابزارهای آفلاین استودیو همچنان کار می‌کنند.</small></p><label>کلید Gemini</label><input id=gk type=password autocomplete=off placeholder="${localStorage.getItem('sp_gk')?'••••••••':''}"><label>نام مدل (خالی = انتخاب خودکار)</label><input id=gm dir=ltr value="${esc(localStorage.getItem('sp_gm')||'')}"></div>
   <div class=card><b>دیکشنری اضافی</b> <small>${XW.length?XW.length+' کلمه':''}</small><p class=mut><small>یک فایل متنی (هر کلمه در یک خط) را وارد کن تا به دیکشنری آفلاین اضافه شود؛ مثلاً یک فهرست کامل کلمات انگلیسی.</small></p><div class=row><button class=sec data-a=dictimp>وارد کردن فایل دیکشنری</button><button class=link data-a=dictclr>پاک‌کردن</button></div><input type=file id=dfi accept=".txt" hidden></div>
   <div class=card><b>یادآوری روزانه</b><div class=row><input type=time id=rt value="18:00" style="width:auto"><button data-a=ics>افزودن به تقویم</button></div><small>یک فایل تقویم دانلود می‌شود؛ با بازکردنش یادآوری روزانه در تقویم دستگاه ثبت می‌شود.</small></div>`;
 }
@@ -512,10 +561,24 @@ function finish(){
   put(k,[{d:Date.now(),mode:q.mode,wr:q.res.filter(r=>!r.ok).map(r=>r.w),listId:q.listId,name:q.listId==='*'?'تمرین هدفمند':getL(q.listId)?.name||'',score,total:q.res.length,kinds:q.res.filter(r=>!r.ok&&r.k).map(r=>r.k)}]);
   put('P',null);flush();view='result';render();pubBoard();chPost(q,score);if(q.res.length&&q.res.filter(r=>r.ok).length/q.res.length>=.9)confetti();
 }
-function addTo(l,t,tr,sx,nt){t=String(t||'').trim().slice(0,200);if(t&&!l.words.some(w=>w.t.toLowerCase()===t.toLowerCase()))l.words.push({t,tr:(tr||'').trim(),sx,nt:(nt||'').trim()||undefined,miss:0,pend:false,box:0,due:0})}
+function addTo(l,t,tr,sx,nt){t=String(t||'').trim().slice(0,200);if(!t||l.words.some(w=>w.t.toLowerCase()===t.toLowerCase()))return null;const o={t,tr:(tr||'').trim(),sx,nt:(nt||'').trim()||undefined,miss:0,pend:false,box:0,due:0};l.words.push(o);return o}
 const H={
   home(){view='home';render()},
+  pron(v){const l=getL(lid);if(l&&l.words[+v])showPron(l.words[+v].t)},pronsheet(v){showPron(v)},
+  sayx(v){say(v)},
+  pront(v){const o=pronWord();if(!o)return;const pv=(v==='auto'&&o.ps)?'dev':v;speakWord(o.t,pv,(pv==='dev')?o.ps:undefined)},
+  pronset(v){const o=pronWord(),l=getL(lid);if(!o)return;if(v==='auto')delete o.pv;else o.pv=v;put('L_'+l.id,l);showPron(o.t);H.pront(v)},
+  pronvoice(){const o=pronWord(),l=getL(lid),u=(($('#pvv')||{}).value)||'';if(!o||!u)return;o.pv='v:'+u;put('L_'+l.id,l);showPron(o.t);speakWord(o.t,'dev',o.ps,u)},
+  pronps(){const o=pronWord(),l=getL(lid);if(!o)return;const p=((($('#pps')||{}).value)||'').trim().slice(0,80);if(p)o.ps=p;else delete o.ps;put('L_'+l.id,l);showPron(o.t);speakWord(o.t,'dev',o.ps)},
+  cwtest(){const g=id=>((($(id)||{}).value)||'').trim(),t=g('#cw_t'),pv=g('#cw_v')||'auto',ps=g('#cw_p');if(!t)return;let m=pv,vu;if(pv.startsWith('v:')){vu=pv.slice(2);m='dev'}speakWord(t,(ps&&m==='auto')?'dev':m,ps||undefined,vu)},
+  cwadd(){const l=getL(lid),g=id=>((($(id)||{}).value)||'').trim(),t=g('#cw_t').replace(/’/g,"'");if(!l)return;
+    if(!/^[A-Za-z][A-Za-z' .-]{0,59}$/.test(t)){toast('فقط حروف انگلیسی (حداکثر ۶۰ حرف)');return}
+    const o=addTo(l,t,g('#cw_m'),g('#cw_x')||undefined,g('#cw_n'));if(!o){toast('این کلمه از قبل در لیست هست');return}
+    const pv=g('#cw_v'),ps=g('#cw_p');if(pv&&pv!=='auto')o.pv=pv;if(ps)o.ps=ps.slice(0,80);
+    put('L_'+l.id,l);if(!t.includes(' ')){mergeWL([t]);XW=[...new Set([...XW,t])];dbSet('xwords',XW).catch(()=>{})}
+    if(!g('#cw_m'))autoTr(l.id,[t]);['#cw_t','#cw_m','#cw_x','#cw_n','#cw_p'].forEach(x=>{const e=$(x);if(e)e.value=''});toast('✓ '+t);refreshRes()},
   dictimp(){$('#dfi').click()},
+  dictdl(){downloadDict()},
   async dictclr(){XW=[];try{await dbSet('xwords',[])}catch(e){}WLP=null;WL=null;WLD={};await loadWL();toast('دیکشنری اضافی پاک شد');render()},
   challenge(v){if(!cloud||!user){alert('ابتدا با Google وارد شو');return}
     const l=getL(v),ws=l.words.map(w=>w.t).sort(()=>Math.random()-.5).slice(0,10);if(!ws.length)return;
@@ -638,6 +701,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ans'&
   if(view==='quiz'&&e.altKey&&Q){if(e.code==='KeyR'){e.preventDefault();H.say()}if(e.code==='KeyS'){e.preventDefault();H.slow()}}});
 document.addEventListener('change',e=>{
   const t=e.target;
+  if(t.id==='stsrc'){H.stsrc(t.value);return}
+  if(t.id==='gk'){const v=t.value.trim();if(v)localStorage.setItem('sp_gk',v);else localStorage.removeItem('sp_gk');localStorage.removeItem('sp_gm');t.value='';toast('✓');render();return}
+  if(t.id==='gm'){const v=t.value.trim();if(v)localStorage.setItem('sp_gm',v);else localStorage.removeItem('sp_gm');return}
   if(t.id==='wsort'){UI_STATE.sort=t.value;render();return}
   if(t.id==='lng'){lang=t.value;localStorage.setItem('sp_lang',lang);render();return}
   if(t.id==='pfs'){writeSelectedProfile(localStorage,t.value);view='home';render();return}
@@ -686,4 +752,5 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js');
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)$('#upd').hidden=false});
 }
+const STU=initStudio({H,views,render,esc,U,tr,toast,lists,getL,put,cfg,info,say,tts,sessions,morph,syl,sched,mlang,LOC,getLang:()=>lang,setView:v=>{view=v},day,DAY,streak,inWL,enVoice:()=>voiceEn,KL,LOCAL,loadWL});
 loadNS('guest');if('speechSynthesis' in window)pickVoice();migrate();{const sp=new URLSearchParams(location.search||''),st=[sp.get('title'),sp.get('text'),sp.get('url')].filter(Boolean).join('\n');if(location.hash.startsWith('#c=')){PCH=location.hash.slice(3);history.replaceState(null,'',location.pathname)}else if(st){history.replaceState(null,'',location.pathname);setTimeout(()=>handleShareText(st),200)}}checkShare();render();if(!localStorage.getItem('sp_seen')&&!lists().length)drawIntro();if(location.hash==='#plan'){history.replaceState(null,'',location.pathname);H.plan()}recLoad();initCloud().catch(()=>{});

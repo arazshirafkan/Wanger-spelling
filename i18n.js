@@ -281,4 +281,108 @@ FSRS (پیشنهادی)|FSRS (recommended)|FSRS (рекомендуется)|FSR
 این لینک را کپی کن|Copy this link|Скопируйте эту ссылку|请复制此链接
 فایل نامعتبر است|Invalid file|Недопустимый файл|文件无效
 لیست «|List «|Список «|列表 «
-کلمه) اضافه شود؟|words) — add it to your lists?|слов) — добавить в ваши списки?|个单词）— 添加到你的列表吗？`;
+کلمه) اضافه شود؟|words) — add it to your lists?|слов) — добавить в ваши списки?|个单词）— 添加到你的列表吗？
+دانلود دیکشنری کامل|Download full dictionary|Скачать полный словарь|下载完整词典
+دیکشنری کامل: حدود ۴۶۰ هزار کلمه (چند مگابایت) از پروژه‌ی dwyl/english-words در GitHub؛ کلمه‌های نادر و قدیمی هم دارد. فقط یک بار لازم است و بعدش آفلاین کار می‌کند.|Full dictionary: about 460,000 words (a few MB) from the dwyl/english-words project on GitHub; it also includes rare and old words. You only need it once, then it works offline.|Полный словарь: около 460 000 слов (несколько МБ) из проекта dwyl/english-words на GitHub; включает редкие и устаревшие слова. Нужно один раз, затем работает офлайн.|完整词典：约46万个单词（几MB），来自 GitHub 上的 dwyl/english-words 项目；也包含生僻和古旧词。只需下载一次，之后可离线使用。
+یا یک فایل متنی (هر کلمه در یک خط) را وارد کن تا به دیکشنری آفلاین اضافه شود؛ مثلاً یک فهرست کامل کلمات انگلیسی.|Or import a text file (one word per line) to add it to the offline dictionary.|Или импортируйте текстовый файл (по слову в строке), чтобы добавить его в офлайн-словарь.|或导入文本文件（每行一个单词），加入离线词典。
+دیکشنری کامل‌تر را یک بار دانلود کن تا آفلاین هم کار کند.|Download the fuller dictionary once so it also works offline.|Скачайте расширенный словарь один раз, чтобы он работал и офлайн.|下载一次更完整的词典，离线也能使用。
+دانلود|Download|Скачать|下载
+بعداً|Later|Позже|稍后
+در حال دانلود دیکشنری…|Downloading the dictionary…|Загрузка словаря…|正在下载词典…
+دانلود انجام نشد؛ اینترنت را بررسی کن|Download failed; check your internet connection|Не удалось скачать; проверьте интернет|下载失败；请检查网络
+استودیو|Studio|Студия|工作室
+منبع|Source|Источник|来源
+همه‌ی لیست‌ها|All lists|Все списки|所有列表
+هوش مصنوعی Gemini فعال است|Gemini AI is on|ИИ Gemini включён|Gemini 人工智能已开启
+بدون هوش مصنوعی؛ برای بهبود، کلید Gemini را در تنظیمات وارد کن.|No AI; enter a Gemini key in Settings to enhance results.|Без ИИ; введите ключ Gemini в настройках для улучшения.|未启用人工智能；在设置中输入 Gemini 密钥可增强效果。
+این منبع کلمه‌ای ندارد.|This source has no words.|В этом источнике нет слов.|此来源没有单词。
+درس صوتی|Audio lesson|Аудиоурок|音频课
+درس تصویری|Video lesson|Видеоурок|视频课
+نقشه‌ی ذهنی|Mind map|Ментальная карта|思维导图
+اسلاید|Slide deck|Слайды|幻灯片
+فلش‌کارت|Flash cards|Карточки|闪卡
+آزمون چندگزینه‌ای|Multiple-choice quiz|Тест с вариантами|选择题测验
+اینفوگرافیک|Infographic|Инфографика|信息图
+درس صوتی خودکار از کلمه‌های لیست: تلفظ، هجی‌کردن، معنی و مثال.|An automatic audio lesson from your list: pronunciation, spelling out, meaning and examples.|Автоматический аудиоурок по вашему списку: произношение, по буквам, значение и примеры.|根据列表自动生成的音频课：发音、拼读、释义和例句。
+قبلی|Previous|Назад|上一个
+پخش|Play|Воспроизвести|播放
+پادکست با هوش مصنوعی|AI podcast|Подкаст с ИИ|AI 播客
+متن درس|Transcript|Текст урока|课文文本
+درس تصویریِ خودکار با روایت صوتی. ذخیره‌ی فایل فقط تصویر است (صدای گوینده در فایل ضبط نمی‌شود).|An automatic visual lesson with spoken narration. The saved file contains the picture only (the narration is not recorded).|Автоматический видеоурок с озвучкой. В сохранённый файл попадает только изображение (озвучка не записывается).|自动生成的视频课，带语音讲解。保存的文件只有画面（不录入讲解声音）。
+از اول|From the start|С начала|从头开始
+ذخیره‌ی ویدیو|Save video|Сохранить видео|保存视频
+روایت با هوش مصنوعی|AI narration|Озвучка с ИИ|AI 旁白
+مرورگر شما ضبط ویدیو را پشتیبانی نمی‌کند|Your browser does not support video recording|Ваш браузер не поддерживает запись видео|你的浏览器不支持录制视频
+طول کلمه|Word length|Длина слова|单词长度
+وضعیت یادگیری|Learning status|Статус изучения|学习状态
+خانواده‌ی کلمه|Word family|Семейство слова|词族
+گروه‌بندی معنایی با هوش مصنوعی|AI semantic grouping|Смысловая группировка с ИИ|AI 语义分组
+یادگرفته‌شده|Mastered|Выучено|已掌握
+در حال یادگیری|Learning|Изучается|学习中
+کلمه‌های تازه|New words|Новые слова|新单词
+کلمه‌های سخت|Hard words|Трудные слова|难词
+بدون اشتباه|No mistakes|Без ошибок|无错误
+مثال و ترفند با هوش مصنوعی|AI examples and tips|Примеры и подсказки с ИИ|AI 例句和技巧
+کلمه ← معنی|Word → meaning|Слово → значение|单词 → 释义
+معنی ← کلمه|Meaning → word|Значение → слово|释义 → 单词
+صدا ← کلمه|Sound → word|Звук → слово|声音 → 单词
+برای دیدن پاسخ بزن|Tap to see the answer|Нажмите, чтобы увидеть ответ|点按查看答案
+❌ نمی‌دانم|❌ I don't know|❌ Не знаю|❌ 不会
+✅ می‌دانم|✅ I know|✅ Знаю|✅ 会
+دوباره|Again|Ещё раз|再来一次
+ساخت ترفند حافظه با هوش مصنوعی|Create memory tips with AI|Создать подсказки с ИИ|用 AI 生成记忆技巧
+کدام املا درست است؟|Which spelling is correct?|Какое написание верно?|哪个拼写是正确的？
+کدام کلمه با این معنی می‌خواند؟|Which word matches this meaning?|Какое слово подходит к этому значению?|哪个单词符合这个释义？
+معنی این کلمه چیست؟|What does this word mean?|Что означает это слово?|这个单词是什么意思？
+جای خالی را پر کن|Fill in the blank|Заполните пропуск|填空
+سؤال‌های متنوع با هوش مصنوعی|Varied questions with AI|Разные вопросы с ИИ|AI 多样化题目
+نکته‌های کلیدی با هوش مصنوعی|AI key insights|Ключевые выводы с ИИ|AI 关键提示
+پیشنهاد|Suggestions|Рекомендации|建议
+کلمه‌ها|Words|Слова|单词
+ترجمه|Translation|Перевод|翻译
+تحلیل و برنامه‌ی مطالعه با هوش مصنوعی|AI analysis and study plan|Анализ и план занятий с ИИ|AI 分析与学习计划
+میانگین نمره زیر ۷۰٪ است؛ پیش از آزمون، حالت «تمرین» را انجام بده.|Your average score is below 70%; use Practise mode before tests.|Средний балл ниже 70%; перед тестами используйте режим тренировки.|平均分低于70%；测试前请先用练习模式。
+کلمه برای مرور هوشمند آماده است.|words are ready for smart review.|слов готовы к умному повтору.|个单词可进行智能复习。
+روی این کلمه‌ها تمرکز کن:|Focus on these words:|Сосредоточьтесь на этих словах:|重点练习这些单词：
+بیشترین اشتباه:|Most frequent mistake:|Чаще всего ошибка:|最常见的错误：
+هنوز آزمونی نداده‌ای؛ با «آزمون کامل» شروع کن.|You haven't taken a test yet; start with "Test all".|Вы ещё не проходили тест; начните с «Тест всех слов».|你还没有做过测试；先从“完整测试”开始。
+همه‌ی کلمه‌ها یادگرفته‌شده‌اند 🎉|All words are mastered 🎉|Все слова выучены 🎉|所有单词都已掌握 🎉
+،|, |, |，
+کلید Gemini را در تنظیمات وارد کن|Enter your Gemini key in Settings|Введите ключ Gemini в настройках|请在设置中输入 Gemini 密钥
+هوش مصنوعی پاسخ نداد؛ نسخه‌ی آفلاین استفاده می‌شود|The AI did not respond; the offline version is used|ИИ не ответил; используется офлайн-версия|AI 没有响应；将使用离线版本
+✨ هوش مصنوعی استودیو (اختیاری)|✨ Studio AI (optional)|✨ ИИ студии (необязательно)|✨ 工作室 AI（可选）
+یک کلید رایگان Gemini از Google AI Studio بگیر و اینجا بگذار تا استودیو بتواند متن‌ها و آزمون‌ها را بهتر بسازد. کلید فقط روی همین دستگاه می‌ماند (همگام یا پشتیبان‌گیری نمی‌شود). با هر استفاده، کلمه‌های لیست به Google فرستاده می‌شوند.|Get a free Gemini key from Google AI Studio and paste it here so the Studio can write better texts and quizzes. The key stays on this device only (not synced or backed up). Each use sends the list's words to Google.|Получите бесплатный ключ Gemini в Google AI Studio и вставьте сюда, чтобы студия делала тексты и тесты лучше. Ключ хранится только на этом устройстве (не синхронизируется и не входит в резервную копию). При каждом использовании слова списка отправляются в Google.|在 Google AI Studio 获取免费的 Gemini 密钥并粘贴到此处，工作室就能生成更好的文本和测验。密钥只保存在本设备（不同步、不备份）。每次使用都会把列表中的单词发送给 Google。
+کلید Gemini|Gemini key|Ключ Gemini|Gemini 密钥
+نام مدل (خالی = خودکار)|Model name (empty = automatic)|Название модели (пусто = авто)|模型名称（留空=自动）
+حافظه‌ی دستگاه پر است؛ از تنظیمات پشتیبان بگیر و داده‌های اضافه را پاک کن.|Device storage is full; make a backup in Settings and clear extra data.|Память устройства заполнена; сделайте резервную копию в настройках и удалите лишние данные.|设备存储空间已满；请在设置中备份并清理多余数据。
+خطای غیرمنتظره؛ دوباره تلاش کن|Unexpected error; please try again|Непредвиденная ошибка; попробуйте ещё раз|发生意外错误；请重试
+گزینه‌های تلفظ|Pronunciation options|Варианты произношения|发音选项
+افزودن کلمه‌ی دلخواه (حتی اگر در دیکشنری نباشد)|Add a custom word (even if it's not in the dictionary)|Добавить своё слово (даже если его нет в словаре)|添加自定义单词（即使词典里没有）
+کلمه یا عبارت انگلیسی|English word or phrase|Английское слово или фраза|英文单词或短语
+معنی (اختیاری)|Meaning (optional)|Значение (необязательно)|释义（可选）
+جمله‌ی مثال (اختیاری)|Example sentence (optional)|Пример предложения (необязательно)|例句（可选）
+ترفند حافظه (اختیاری)|Memory tip (optional)|Подсказка для запоминания (необязательно)|记忆技巧（可选）
+املای تلفظ (اختیاری؛ وقتی صدا کلمه را بد می‌خواند، مثلاً koo-ber-NET-eez)|Pronunciation respelling (optional; use it when the voice mispronounces, e.g. koo-ber-NET-eez)|Транскрипция по слогам (необязательно; если голос читает неверно, напр. koo-ber-NET-eez)|发音拼写（可选；声音读错时使用，例如 koo-ber-NET-eez）
+منبع صدا|Voice source|Источник звука|声音来源
+آزمایش تلفظ|Test pronunciation|Проверить произношение|试听发音
+افزودن به لیست|Add to list|Добавить в список|添加到列表
+دیکشنری بریتانیایی|British dictionary|Британский словарь|英式词典
+دیکشنری آمریکایی|American dictionary|Американский словарь|美式词典
+صدای دستگاه|Device voice|Голос устройства|设备声音
+ضبط خودم|My recording|Моя запись|我的录音
+انتخاب|Choose|Выбрать|选择
+ذخیره|Save|Сохранить|保存
+املای تلفظ|Pronunciation respelling|Транскрипция по слогам|发音拼写
+اگر تلفظ بد است، یکی از گزینه‌ها را انتخاب کن.|If the pronunciation sounds wrong, choose one of the options.|Если произношение плохое, выберите один из вариантов.|如果发音不好，请选择其中一个选项。
+منبع تلفظ|Pronunciation source|Источник произношения|发音来源
+خودکار (ضبط خودم ← دیکشنری بریتانیایی ← صدای دستگاه)|Auto (my recording → British dictionary → device voice)|Авто (моя запись → британский словарь → голос устройства)|自动（我的录音 → 英式词典 → 设备声音）
+فقط صدای دستگاه|Device voice only|Только голос устройства|仅设备声音
+اگر تلفظ بد است: صدای دیگری انتخاب کن، یا برای هر کلمه «گزینه‌های تلفظ» (🗣) را باز کن و «املای تلفظ» بنویس.|If pronunciation is bad: pick another voice, or open "Pronunciation options" (🗣) for a word and enter a respelling.|Если произношение плохое: выберите другой голос или откройте «Варианты произношения» (🗣) для слова и введите транскрипцию.|如果发音不好：请换一个声音，或在单词的“发音选项”（🗣）中填写发音拼写。
+فقط حروف انگلیسی (حداکثر ۶۰ حرف)|English letters only (max 60 characters)|Только английские буквы (до 60 символов)|仅限英文字母（最多60个字符）
+این کلمه از قبل در لیست هست|This word is already in the list|Это слово уже есть в списке|该单词已在列表中
+دیکشنری کامل|Full dictionary|Полный словарь|完整词典
+حدود ۴۶۰ هزار واژه‌ی انگلیسی از پروژه‌ی dwyl/english-words. پس از دانلود، روی همین دستگاه آفلاین در دسترس می‌ماند. واژه‌های نادر و قدیمی هم ممکن است داشته باشد.|About 460,000 English words from dwyl/english-words. Once downloaded, they remain available offline on this device. The list may include rare and archaic words.|Около 460 000 английских слов из dwyl/english-words. После загрузки они будут доступны офлайн на этом устройстве. В списке могут быть редкие и устаревшие слова.|来自 dwyl/english-words 的约 46 万个英语词条。下载后可在此设备离线使用。词表也可能包含罕见和过时词汇。
+کلید Gemini فقط روی همین دستگاه ذخیره می‌شود و به حساب یا پشتیبان منتقل نمی‌شود. هنگام استفاده، متن و واژه‌های انتخاب‌شده برای پردازش به Google فرستاده می‌شوند. بدون کلید، ابزارهای آفلاین استودیو همچنان کار می‌کنند.|The Gemini key is stored only on this device and is not included in account sync or backups. When used, selected text and words are sent to Google for processing. Studio's offline tools continue to work without a key.|Ключ Gemini хранится только на этом устройстве и не включается в синхронизацию или резервные копии. При использовании выбранный текст и слова отправляются в Google для обработки. Офлайн-инструменты студии работают и без ключа.|Gemini 密钥仅保存在此设备上，不会同步到帐户或备份。使用时，所选文本和单词会发送到 Google 进行处理。没有密钥，工作室的离线工具仍可使用。
+نام مدل (خالی = انتخاب خودکار)|Model name (blank = automatic selection)|Название модели (пусто = автоматический выбор)|模型名称（留空 = 自动选择）
+دیکشنری کامل قبلاً دانلود شده است|The full dictionary has already been downloaded|Полный словарь уже загружен|完整词典已下载
+دانلود یا ذخیره‌ی دیکشنری انجام نشد؛ فضای دستگاه و اتصال اینترنت را بررسی کن|The dictionary could not be downloaded or saved. Check device storage and your internet connection.|Не удалось загрузить или сохранить словарь. Проверьте память устройства и подключение к интернету.|无法下载或保存词典。请检查设备存储空间和网络连接。`;

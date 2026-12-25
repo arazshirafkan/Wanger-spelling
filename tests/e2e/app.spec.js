@@ -3,6 +3,7 @@ const {test,expect}=require('@playwright/test');
 test.beforeEach(async({page})=>{
   // Keep browser tests deterministic and independent of public APIs and Firebase auth.
   await page.route('https://api.datamuse.com/**',route=>route.abort());
+  await page.route('https://api.dictionaryapi.dev/**',route=>route.abort());
   await page.route('https://api.mymemory.translated.net/**',route=>route.abort());
   await page.route('https://www.gstatic.com/firebasejs/**',route=>route.abort());
   await page.addInitScript(()=>{localStorage.clear();localStorage.setItem('sp_seen','1')});
@@ -47,4 +48,36 @@ test('test mode with wrong answers shows red correct spelling in results',async(
 test('language switch to English',async({page})=>{
   await page.selectOption('#lng','en');
   await expect(page.locator('body')).toContainText('Word lists');
+});
+
+test('studio opens and exposes offline learning tools',async({page})=>{
+  await page.evaluate(()=>localStorage.setItem('sp_seen','1'));
+  await page.reload();
+  await page.fill('#nl','Studio demo');
+  await page.locator('[data-a=newlist]').click();
+  await page.locator('#nav [data-a=studio]').click();
+  await expect(page.locator('#app h1')).toContainText('استودیو');
+  await expect(page.locator('[data-a=sttool][data-v=audio]')).toBeVisible();
+  await expect(page.locator('[data-a=sttool][data-v=cards]')).toBeVisible();
+  await expect(page.locator('[data-a=sttool][data-v=report]')).toBeVisible();
+});
+
+test('custom words and pronunciation preferences persist in a list',async({page})=>{
+  await page.fill('#nl','Pronunciation demo');
+  await page.locator('[data-a=newlist]').click();
+  await page.locator('#cw summary').click();
+  await page.fill('#cw_t','Kubernetes');
+  await page.fill('#cw_m','سامانه‌ی مدیریت خوشه‌ها');
+  await page.fill('#cw_p','koo-ber-NET-eez');
+  await expect(page.locator('#cw_p')).toHaveValue('koo-ber-NET-eez');
+  await page.locator('[data-a=cwadd]').click();
+  await page.locator('button[data-a=open]').last().click();
+  await page.locator('[data-a=edit]').click();
+  await expect(page.locator('#wl')).toContainText('Kubernetes');
+  await page.locator('#wl [data-a=pron]').first().click();
+  await expect(page.locator('#pps')).toBeVisible();
+  await expect(page.locator('#pps')).toHaveValue('koo-ber-NET-eez');
+  await page.fill('#pps','koo-ber-NET-eez');
+  await page.locator('[data-a=pronps]').click();
+  await expect(page.locator('#pps')).toHaveValue('koo-ber-NET-eez');
 });
