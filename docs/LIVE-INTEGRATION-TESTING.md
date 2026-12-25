@@ -34,3 +34,12 @@ Google's production OAuth consent and account login cannot be truthfully certifi
 12. In Studio, configure a dedicated Gemini API key and run the AI podcast action. Confirm a real response appears. Never use a personal production account or commit keys for this test.
 
 Record date, deployed commit, browser/device, and pass/fail for each step. Do not mark any step passed without observing it.
+
+## Latest verified CI run
+
+- Commit: `d4e2d8f08969588d40bbc948a14c10daaed5f5b1`
+- Unit/smoke suite: passed.
+- Firestore rules emulator suite: passed.
+- Firestore cloud integration suite: passed.
+- Browser E2E suite: passed (9 tests).
+- Gemini live API: **skipped**, because `GEMINI_API_KEY` was empty in the Actions environment. A green workflow does not mean Gemini was called.
