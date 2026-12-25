@@ -408,4 +408,6 @@ FSRS (پیشنهادی)|FSRS (recommended)|FSRS (рекомендуется)|FSR
 در|in|в|在
 کل|total|всего|总
 از کل واژه‌ها|of all words|из всех слов|所有单词
-ناوبری اصلی|Primary navigation|Основная навигация|主导航`;
+ناوبری اصلی|Primary navigation|Основная навигация|主导航
+پیشرفت آزمون|Quiz progress|Прогресс теста|测验进度
+املای کلمه را وارد کن|Type the spelling|Введите написание|输入拼写`;

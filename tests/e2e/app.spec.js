@@ -38,6 +38,20 @@ test('vocabulary cards are keyboard accessible',async({page})=>{
   await expect(page.locator('#app h1')).toContainText('Keyboard demo');
 });
 
+test('list actions are keyboard accessible',async({page})=>{
+  await page.fill('#nl','Accessible menu');
+  await page.locator('[data-a=newlist]').click();
+  await page.fill('#sq','cat');
+  await page.locator('[data-a=addone][data-v=cat]').click();
+  await page.locator('.add-page [data-a=open]').first().click();
+  const history=page.locator('.menu-page .mrow[data-a=hist]');
+  await expect(history).toHaveAttribute('role','button');
+  await expect(history).toHaveAttribute('tabindex','0');
+  await history.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#app')).toContainText('تاریخچه');
+});
+
 test('create a list, open dictionary search and add a word',async({page})=>{
   await page.fill('#nl','Demo');
   await page.click('[data-a=newlist]');
@@ -62,6 +76,8 @@ test('test mode with wrong answers shows red correct spelling in results',async(
   await expect(page.locator('#ans')).toBeVisible();
   await page.fill('#ans','zzz');
   await page.locator('[data-a=check]').click();
+  await expect(page.locator('.fbp')).toHaveAttribute('role','status');
+  await expect(page.locator('.fbp')).toHaveAttribute('aria-live','polite');
   await expect(page.locator('[data-a=next]')).toBeVisible();
   await page.locator('[data-a=next]').click();
   await expect(page.locator('.bad').first()).toContainText('cat');

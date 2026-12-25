@@ -217,7 +217,7 @@ function listView(){
 function quizView(){
   const q=Q,w=q.words[q.i],i=info(w),t=quizType(q,w),c=cfg(),pr=t==='practise',st=t==='lcwc'&&q.st&&!q.fb;
   const [A,B]=q.fb&&!q.ok?diff(w,q.val):['',''],tp=q.fb&&!q.ok?tip(w,q.k):'',hh=q.fb?homo(w):[],mp=q.fb?morph(w):[];
-  return `<div class=qtop><button class=link data-a=home aria-label="خانه">✕</button><div class=pg style="flex:1"><i style="width:${q.i/q.words.length*100}%"></i></div><span class=chip>${q.i+1}/${q.words.length}${c.t&&!q.fb?` ⏱ <span id=tm>${c.t}</span>`:''}</span></div>
+  return `<section class="quiz-page"><div class=qtop role="group" aria-label="پیشرفت آزمون"><button class=link data-a=home aria-label="خانه">✕</button><div class=pg style="flex:1"><i style="width:${q.i/q.words.length*100}%"></i></div><span class=chip aria-live="polite">${q.i+1}/${q.words.length}${c.t&&!q.fb?` ⏱ <span id=tm>${c.t}</span>`:''}</span></div>
   <div class="card qcard${q.fb&&!q.ok?' shake':''}"><p class=mut style="margin:0">${pr?'تمرین':'آزمون'} · واژه ${q.i+1} از ${q.words.length}</p>
    <button class=play data-a=say aria-label="دوباره بشنو">🔊</button>
    <div class=row style="justify-content:center;margin:4px 0 8px"><button class=sec data-a=slow aria-label="پخش آهسته">🐢</button>${!q.fb&&t==='listen'&&i&&i.x?`<button class=sec data-a=sent>💬 جمله</button>`:''}${!q.fb?`<button class=sec data-a=hint>💡 حرف اول</button>`:''}</div>
@@ -225,24 +225,24 @@ function quizView(){
    ${pr?`<div class=wd dir=ltr>${vow(w)}</div>${trOf(q,w)?`<p>${U(trOf(q,w))}</p>`:''}`:''}${t==='missing'?`<p dir=ltr style="font-size:30px;letter-spacing:4px">${esc(q.ms)}</p>`:''}
    ${st?`<div class="card wd" dir=ltr>${vow(w)}</div><button class=cta data-a=cover>پوشاندم؛ می‌نویسم</button>`:''}${t==='meaning'?`<p style="font-size:24px">${U(trOf(q,w))}</p>`:''}
    ${q.hint&&!q.fb?`<p dir=ltr class=mut>${esc(w[0])} …</p>`:''}
-   <input id=ans dir=ltr lang=en autocomplete=off autocapitalize=none autocorrect=off spellcheck=false placeholder="Type the word" ${st?'style="display:none"':''} ${q.fb?`readonly value="${esc(q.val)}"`:''}>
-   ${q.fb?`<div class="fbp ${q.ok?'ok':'bad'}"><b>${esc(q.ok?c.okm:c.badm)}</b>${q.ok?`<div class=wd dir=ltr>${esc(w)}</div>`:`<div class=wd dir=ltr>${A}</div><div dir=ltr class=mut>${B}</div>${q.am?'<small>این املای آمریکایی است؛ در حالت بریتانیایی غلط حساب می‌شود</small><br>':''}${q.kd?`<small>نوع اشتباه: ${q.kd}</small><br>`:''}<small dir=ltr>هجا (تقریبی): ${syl(w)}</small><br><canvas id=cv width=320 height=110 style="border:1.5px dashed var(--bd);border-radius:12px;touch-action:none;max-width:100%;margin-top:8px"></canvas><br><small>یک بار کلمه را با انگشت یا ماوس بنویس</small>`}${q.tr?`<p>${U(q.tr)}</p>`:''}${q.nt?`<p>📝 ${U(q.nt)}</p>`:''}${tp?`<p><small>💡 ${tp}</small></p>`:''}${hh.length?`<p><small>هم‌آوا: <span dir=ltr>${esc(hh.join(', '))}</span></small></p>`:''}${mp.length?`<p dir=ltr class=mut>🧩 ${esc(mp.join(' + '))}</p>`:''}${i&&i.d?`<small dir=ltr>${esc(i.d)}</small>`:''}</div>
-   <div class=row style="justify-content:center;margin:0"><button class=sec data-a=mic>🎤 تلفظ کن</button><span id=mic></span></div><button class=cta data-a=next>${q.i+1<q.words.length?'بعدی':'پایان'}</button>`:`<button class=cta data-a=check ${st?'style="display:none"':''}>بررسی</button>`}</div>`;
+   <input id=ans dir=ltr lang=en autocomplete=off autocapitalize=none autocorrect=off spellcheck=false placeholder="املای کلمه را وارد کن" aria-label="املای کلمه را وارد کن" ${st?'style="display:none"':''} ${q.fb?`readonly value="${esc(q.val)}"`:''}>
+   ${q.fb?`<div class="fbp ${q.ok?'ok':'bad'}" role="status" aria-live="polite"><b>${esc(q.ok?c.okm:c.badm)}</b>${q.ok?`<div class=wd dir=ltr>${esc(w)}</div>`:`<div class=wd dir=ltr>${A}</div><div dir=ltr class=mut>${B}</div>${q.am?'<small>این املای آمریکایی است؛ در حالت بریتانیایی غلط حساب می‌شود</small><br>':''}${q.kd?`<small>نوع اشتباه: ${q.kd}</small><br>`:''}<small dir=ltr>هجا (تقریبی): ${syl(w)}</small><br><canvas id=cv width=320 height=110 style="border:1.5px dashed var(--bd);border-radius:12px;touch-action:none;max-width:100%;margin-top:8px"></canvas><br><small>یک بار کلمه را با انگشت یا ماوس بنویس</small>`}${q.tr?`<p>${U(q.tr)}</p>`:''}${q.nt?`<p>📝 ${U(q.nt)}</p>`:''}${tp?`<p><small>💡 ${tp}</small></p>`:''}${hh.length?`<p><small>هم‌آوا: <span dir=ltr>${esc(hh.join(', '))}</span></small></p>`:''}${mp.length?`<p dir=ltr class=mut>🧩 ${esc(mp.join(' + '))}</p>`:''}${i&&i.d?`<small dir=ltr>${esc(i.d)}</small>`:''}</div>
+   <div class=row style="justify-content:center;margin:0"><button class=sec data-a=mic>🎤 تلفظ کن</button><span id=mic></span></div><button class=cta data-a=next>${q.i+1<q.words.length?'بعدی':'پایان'}</button>`:`<button class=cta data-a=check ${st?'style="display:none"':''}>بررسی</button>`}</div></section>`;
 }
 function resultView(){
   const q=Q,ok=q.res.filter(r=>r.ok).length,n=q.res.length||1,pc=Math.round(ok/n*100),bad=q.res.filter(r=>!r.ok);
-  return `<div class=hero style="flex-direction:column;text-align:center"><div style="position:relative">${ring(pc,120)}<b class=rc style="font-size:26px">${pc}٪</b></div><div style="font-size:22px;font-weight:800">${pc>=90?'🎉':pc>=60?'👍':'💪'} ${ok} از ${q.res.length}</div></div>
+  return `<section class="result-page"><div class=hero style="flex-direction:column;text-align:center"><div style="position:relative">${ring(pc,120)}<b class=rc style="font-size:26px">${pc}٪</b></div><div style="font-size:22px;font-weight:800">${pc>=90?'🎉':pc>=60?'👍':'💪'} ${ok} از ${q.res.length}</div></div>
   <h2>نتیجه</h2><div class=card style="padding:6px 16px">${q.res.map(r=>r.ok?`<div class=w><span dir=ltr>⭐ ${esc(r.w)}</span></div>`:`<div class=w><b dir=ltr class=bad>${esc(r.w)}</b><small dir=ltr><s>${esc(r.a)}</s></small></div>`).join('')}</div>
-  ${q.ch?'<h2>نتیجه‌ی چالش</h2><div class=card id=chx>…</div>':''}${bad.length?'':'<p class="center ok">همه درست بود! 🎉</p>'}${q.listId!=='*'&&getL(q.listId)?`<div class=card><div class=row style="flex-wrap:nowrap;margin:0"><input id=qa dir=ltr placeholder="افزودن کلمه به این لیست" autocapitalize=none><button data-a=qadd>افزودن</button></div></div>`:''}${bad.length?`<button class=cta data-a=retry>تمرین دوباره‌ی اشتباه‌ها</button>`:''}<button class="cta sec" data-a=home>خانه</button>`;
+  ${q.ch?'<h2>نتیجه‌ی چالش</h2><div class=card id=chx>…</div>':''}${bad.length?'':'<p class="center ok">همه درست بود! 🎉</p>'}${q.listId!=='*'&&getL(q.listId)?`<div class=card><div class=row style="flex-wrap:nowrap;margin:0"><input id=qa dir=ltr placeholder="افزودن کلمه به این لیست" autocapitalize=none><button data-a=qadd>افزودن</button></div></div>`:''}${bad.length?`<button class=cta data-a=retry>تمرین دوباره‌ی اشتباه‌ها</button>`:''}<button class="cta sec" data-a=home>خانه</button></section>`;
 }
 function menuView(){
   const l=getL(lid),c=cfg(),now=Date.now(),n=l.words.length,mast=l.words.filter(w=>w.box>=c.ms).length,du=l.words.filter(w=>w.due<=now).length,pe=l.words.filter(w=>w.pend).length,pc=n?Math.round(mast/n*100):0;
-  const row=(a,ic,t,m,dis)=>`<div class="mrow${dis?' dis':''}" ${dis?'':`data-a=${a} data-v="${l.id}" ${m?`data-m=${m}`:''}`}><span><b class=ic>${ic}</b>${t}</span><span class=mut>›</span></div>`;
-  return `<button class=link data-a=home>← لیست‌ها</button><h1 dir=auto style="margin-top:0">${U(l.name)}</h1>
+  const row=(a,ic,t,m,dis)=>`<div class="mrow${dis?' dis':''}" ${dis?'aria-disabled="true"':`role="button" tabindex="0" aria-label="${esc(t)}" data-a=${a} data-v="${l.id}" ${m?`data-m=${m}`:''}`}><span><b class=ic>${ic}</b>${t}</span><span class=mut>›</span></div>`;
+  return `<section class="menu-page"><button class=link data-a=home>← لیست‌ها</button><h1 dir=auto style="margin-top:0">${U(l.name)}</h1>
   <div class=row style="margin:0"><span class=chip>${n} کلمه</span><span class=chip>⭐ ${pc}٪</span>${du?`<span class=chip>⏰ ${du}</span>`:''}</div><div class=pg style="margin:10px 0 4px"><i style="width:${pc}%"></i></div>
   <div class=tb><button data-a=edit>ویرایش</button><button data-a=recv>ضبط صدا</button><button data-a=addw>افزودن کلمه</button></div>
   <div class=card style="padding:0;overflow:hidden">${row('quiz','📝','آزمون کامل…','test',!n)}${row('quiz','✏️','تمرین…','practise',!n)}${row('quiz','🔁','آزمون مجدد (غلط‌ها)…','wrong',!pe)}${row('quiz','🧠',`مرور هوشمند (${du})…`,'due',!du)}${row('hist','🕘','تاریخچه…')}${row('share','🔗','اشتراک‌گذاری…')}${row('sendto','📨','ارسال برای کاربر دیگر…')}${row('challenge','⚔️','چالش دوستانه…')}${row('anki','🗂','خروجی Anki (TXT)…')}${row('exp','📤','خروجی گرفتن…')}</div>
-  <h2>کلمات (${n})</h2><div class=card style="padding:4px 16px">${l.words.slice(0,MN).map(w=>`<div class=w><span class=dw dir=ltr data-a=def data-v="${esc(w.t)}">${w.box>=c.ms?'⭐ ':''}${esc(w.t)}</span><small>${U(w.tr||'')}</small></div>`).join('')||'<p class=mut>—</p>'}</div>${l.words.length>MN?`<button class="cta sec" data-a=mmore>نمایش بیشتر</button>`:''}`;
+  <h2>کلمات (${n})</h2><div class=card style="padding:4px 16px">${l.words.slice(0,MN).map(w=>`<div class=w><span class=dw role="button" tabindex="0" aria-label="باز کردن ${U(w.t)}" dir=ltr data-a=def data-v="${esc(w.t)}">${w.box>=c.ms?'⭐ ':''}${esc(w.t)}</span><small>${U(w.tr||'')}</small></div>`).join('')||'<p class=mut>—</p>'}</div>${l.words.length>MN?`<button class="cta sec" data-a=mmore>نمایش بیشتر</button>`:''}</section>`;
 }
 const AS=UI_STATE.search;
 const LOCAL=()=>[...new Set([...Object.values(PACKS).flatMap(p=>p[1]).map(x=>(Array.isArray(x)?x[0]:x.split('=')[0]).toLowerCase()).filter(x=>/^[a-z][a-z'-]*$/.test(x)),...Object.keys(UKUS),...Object.values(UKUS)])];
@@ -322,7 +322,7 @@ function showPron(t){
   <label>املای تلفظ</label><div class=row style="flex-wrap:nowrap;margin:0"><input id=pps dir=ltr value="${esc(o.ps||'')}" placeholder="koo-ber-NET-eez"><button class=sec data-a=pronps>ذخیره</button></div></div>`);e.hidden=false}
 function addView(){
   const l=getL(lid);
-  return `<div class=stk style="position:sticky;top:0;z-index:4;background:var(--bg);padding:6px 0"><div class=row style="justify-content:space-between;margin:0 0 6px"><button class=link data-a=open data-v="${l.id}">← ${U(l.name)}</button><button data-a=open data-v="${l.id}">پایان</button></div>
+  return `<section class="add-page"><div class=stk style="position:sticky;top:0;z-index:4;background:var(--bg);padding:6px 0"><div class=row style="justify-content:space-between;margin:0 0 6px"><button class=link data-a=open data-v="${l.id}">← ${U(l.name)}</button><button data-a=open data-v="${l.id}">پایان</button></div>
   <div class=row style="flex-wrap:nowrap;margin:0"><input id=sq dir=ltr type=search placeholder="در فرهنگ لغت جست‌وجو کن…" value="${esc(AS.q)}" autocomplete=off autocapitalize=none spellcheck=false><button class=sec data-a=vsearch aria-label="جست‌وجوی صوتی">🎤</button></div></div><details class=card id=cw><summary>✍️ افزودن کلمه‌ی دلخواه (حتی اگر در دیکشنری نباشد)</summary>
   <label>کلمه یا عبارت انگلیسی</label><input id=cw_t dir=ltr autocapitalize=none autocomplete=off placeholder="Kubernetes">
   <label>معنی (اختیاری)</label><input id=cw_m>
@@ -331,7 +331,7 @@ function addView(){
   <label>املای تلفظ (اختیاری؛ وقتی صدا کلمه را بد می‌خواند، مثلاً koo-ber-NET-eez)</label><input id=cw_p dir=ltr>
   <label>منبع صدا</label><select id=cw_v>${pvOpts('auto')}</select>
   <div class=row><button class=sec data-a=cwtest>🔊 آزمایش تلفظ</button><button data-a=cwadd>افزودن به لیست</button></div></details>
-  <div id=sr>${addRes()}</div>`;
+  <div id=sr>${addRes()}</div></section>`;
 }
 async function mm(w,to){
   const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(w)+'&langpair=en|'+to),j=await r.json(),t=((j.responseData||{}).translatedText||'').trim();
@@ -388,7 +388,7 @@ function statsView(){
   const st=streak(),bd=getAchievements(ss,st);
   const slow=collectSlowWords(lists()),hard=collectHardWords(lists());
   const per=lists().map(l=>{const summary=summarizeListSessions(ss,l,cfg().ms);return {s:spark(summary.sessions.slice(-8).map(s=>s.score/s.total)),n:l.name,c:summary.count,p:summary.accuracy,known:summary.learned,all:summary.all}});
-  return `<button class=link data-a=home>← بازگشت</button><h1>گزارش پیشرفت</h1><div class=row><button class=sec data-a=report>📋 گزارش هفتگی (ارسال)</button></div>
+  return `<section class="stats-page"><button class=link data-a=home>← بازگشت</button><h1>گزارش پیشرفت</h1><div class=row><button class=sec data-a=report>📋 گزارش هفتگی (ارسال)</button></div>
   <div class=card>🔥 ${streak()} روز پیاپی<br><b>امروز:</b> ${todayWords()} کلمه · <b>۷ روز اخیر:</b> ${rows.reduce((a,r)=>a+r.n,0)} آزمون</div>
   <div class=card>${rows.map(r=>`<div class=d><span style="width:70px;direction:ltr">${r.k.slice(5)}</span><div class=b><i style="width:${r.p}%"></i></div><span style="width:70px">${r.n?r.p+'٪ ('+r.n+')':'—'}</span></div>`).join('')}</div>
   ${lb}<h2>پیشرفت ۱۲ هفته</h2><div class=card><div class=wk>${wkc.map(x=>`<div><div class=bx><i style="height:${x.t/mx*100}%;opacity:${.35+x.p*.65}"></i></div><small>${x.t?Math.round(x.p*100)+'٪':''}</small></div>`).join('')}</div></div>
@@ -396,11 +396,11 @@ function statsView(){
   <h2>هر لیست</h2><div class=card>${per.map(x=>`<div class=w><span>${esc(x.n)}</span><small><span dir=ltr>${x.s}</span> ${x.c} آزمون · میانگین ${x.p===null?'—':x.p+'٪'} · یادگرفته ${x.known}/${x.all}</small></div>`).join('')||'<span class=mut>—</span>'}</div>
   <h2>نقاط ضعف در املا</h2><div class=card>${wk||'<span class=mut>هنوز داده‌ای نیست.</span>'}</div><h2>مدال‌ها</h2><div class=card>${bd.join(' · ')||'<span class=mut>هنوز مدالی نیست.</span>'}</div><h2>🏆 جدول امتیاز جهانی</h2><div class=card id=lbx><button class=sec data-a=board>نمایش</button> <small>(فقط کسانی که خودشان فعال کرده‌اند)</small></div>
   <h2>کلمات کند ⏱</h2><div class=card>${slow.slice(0,8).map(x=>`<div class=w><span dir=ltr>${esc(x.t)}</span><small>${(x.m/1000).toFixed(1)}s</small></div>`).join('')||'<span class=mut>فعلاً چیزی نیست.</span>'}</div>
-  <h2>کلمات دشوار 🔥</h2><div class=card>${hard.map(h=>`<div class=w><span dir=ltr>${esc(h.t)}</span><small>${h.m}× اشتباه · ${esc(h.l)}</small></div>`).join('')||'<span class=mut>فعلاً چیزی نیست.</span>'}</div>`;
+  <h2>کلمات دشوار 🔥</h2><div class=card>${hard.map(h=>`<div class=w><span dir=ltr>${esc(h.t)}</span><small>${h.m}× اشتباه · ${esc(h.l)}</small></div>`).join('')||'<span class=mut>فعلاً چیزی نیست.</span>'}</div></section>`;
 }
 function settingsView(){
   const c=cfg();
-  return `<button class=link data-a=home>← بازگشت</button><h1>تنظیمات</h1><div class=card>
+  return `<section class="settings-page"><button class=link data-a=home>← بازگشت</button><h1>تنظیمات</h1><div class=card>
   <label>سرعت صدا (${c.rate})</label><input type=range min=.5 max=1.2 step=.05 value="${c.rate}" data-s=rate>
   <label>تعداد کلمه در هر آزمون (۰ = همه)</label><input type=number min=0 value="${c.n}" data-s=n>
   <label>هدف روزانه (کلمه)</label><input type=number min=1 value="${c.goal}" data-s=goal>
@@ -431,7 +431,7 @@ function settingsView(){
   <div class=card><b>دیکشنری کامل</b><p class=mut><small>حدود ۴۶۰ هزار واژه‌ی انگلیسی از پروژه‌ی dwyl/english-words. پس از دانلود، روی همین دستگاه آفلاین در دسترس می‌ماند. واژه‌های نادر و قدیمی هم ممکن است داشته باشد.</small></p><div class=row><button class=sec data-a=dictdl>دانلود دیکشنری کامل</button></div></div>
   <div class=card><b>✨ هوش مصنوعی استودیو (اختیاری)</b><p class=mut><small>کلید Gemini فقط روی همین دستگاه ذخیره می‌شود و به حساب یا پشتیبان منتقل نمی‌شود. هنگام استفاده، متن و واژه‌های انتخاب‌شده برای پردازش به Google فرستاده می‌شوند. بدون کلید، ابزارهای آفلاین استودیو همچنان کار می‌کنند.</small></p><label>کلید Gemini</label><input id=gk type=password autocomplete=off placeholder="${localStorage.getItem('sp_gk')?'••••••••':''}"><label>نام مدل (خالی = انتخاب خودکار)</label><input id=gm dir=ltr value="${esc(localStorage.getItem('sp_gm')||'')}"></div>
   <div class=card><b>دیکشنری اضافی</b> <small>${XW.length?XW.length+' کلمه':''}</small><p class=mut><small>یک فایل متنی (هر کلمه در یک خط) را وارد کن تا به دیکشنری آفلاین اضافه شود؛ مثلاً یک فهرست کامل کلمات انگلیسی.</small></p><div class=row><button class=sec data-a=dictimp>وارد کردن فایل دیکشنری</button><button class=link data-a=dictclr>پاک‌کردن</button></div><input type=file id=dfi accept=".txt" hidden></div>
-  <div class=card><b>یادآوری روزانه</b><div class=row><input type=time id=rt value="18:00" style="width:auto"><button data-a=ics>افزودن به تقویم</button></div><small>یک فایل تقویم دانلود می‌شود؛ با بازکردنش یادآوری روزانه در تقویم دستگاه ثبت می‌شود.</small></div>`;
+  <div class=card><b>یادآوری روزانه</b><div class=row><input type=time id=rt value="18:00" style="width:auto"><button data-a=ics>افزودن به تقویم</button></div><small>یک فایل تقویم دانلود می‌شود؛ با بازکردنش یادآوری روزانه در تقویم دستگاه ثبت می‌شود.</small></div></section>`;
 }
 const views={rec:recView,menu:menuView,add:addView,hist:histView,home,list:listView,quiz:quizView,result:resultView,stats:statsView,settings:settingsView};
 function render(fromPop){
