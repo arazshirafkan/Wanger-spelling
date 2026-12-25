@@ -561,7 +561,7 @@ function finish(){
   put(k,[{d:Date.now(),mode:q.mode,wr:q.res.filter(r=>!r.ok).map(r=>r.w),listId:q.listId,name:q.listId==='*'?'تمرین هدفمند':getL(q.listId)?.name||'',score,total:q.res.length,kinds:q.res.filter(r=>!r.ok&&r.k).map(r=>r.k)}]);
   put('P',null);flush();view='result';render();pubBoard();chPost(q,score);if(q.res.length&&q.res.filter(r=>r.ok).length/q.res.length>=.9)confetti();
 }
-function addTo(l,t,tr,sx,nt){t=String(t||'').trim().slice(0,200);if(t&&!l.words.some(w=>w.t.toLowerCase()===t.toLowerCase()))l.words.push({t,tr:(tr||'').trim(),sx,nt:(nt||'').trim()||undefined,miss:0,pend:false,box:0,due:0})}
+function addTo(l,t,tr,sx,nt){t=String(t||'').trim().slice(0,200);if(!t||l.words.some(w=>w.t.toLowerCase()===t.toLowerCase()))return null;const o={t,tr:(tr||'').trim(),sx,nt:(nt||'').trim()||undefined,miss:0,pend:false,box:0,due:0};l.words.push(o);return o}
 const H={
   home(){view='home';render()},
   pron(v){const l=getL(lid);if(l&&l.words[+v])showPron(l.words[+v].t)},pronsheet(v){showPron(v)},
