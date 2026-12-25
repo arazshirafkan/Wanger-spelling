@@ -10,7 +10,10 @@
     "test:quiz": "node tests/quiz.test.js",
     "test:statistics": "node tests/statistics.test.js",
     "test:state": "node tests/state.test.js",
-    "test:storage": "node tests/storage.test.js"
+    "test:storage": "node tests/storage.test.js",
+    "test:cloud-integration": "firebase emulators:exec --project spelling-integration-test --only firestore \"node tests/cloud.integration.test.js\"",
+    "test:gemini": "node tests/gemini.integration.test.js",
+    "test:integration": "npm run test:cloud-integration && npm run test:gemini"
   },
   "devDependencies": {
     "@playwright/test": "^1.48.0",
