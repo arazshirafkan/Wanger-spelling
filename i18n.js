@@ -18,7 +18,7 @@ export const TXT=`← بازگشت|← Back|← Назад|← 返回
 اشتباه|mistakes|ошибок|个错误
 برنامه‌ی امروز|Today's plan|План на сегодня|今日计划
 چالش روز|Daily challenge|Задание дня|每日挑战
-روز پیاپی|day streak|дней подряд|天连续
+روز پیاپی|day streak|дней подряд|连续天数
 سطح|Level|Уровень|等级
 امتیاز|points|очков|分
 امروز|Today|Сегодня|今天
@@ -75,7 +75,7 @@ export const TXT=`← بازگشت|← Back|← Назад|← 返回
 هم‌آوا|Homophones|Омофоны|同音词
 تلفظ کن|Say it|Произнеси|朗读
 پوشاندم؛ می‌نویسم|Covered — I'll write it|Закрыл — пишу|已遮住，我来写
-Type the word|Type the word|Введите слово|输入单词
+کلمه را بنویس|Type the word|Введите слово|输入单词
 نتیجه|Result|Результат|结果
 همه درست بود!|All correct!|Всё верно!|全部正确！
 هر کلمه در یک خط، یا با کاما جدا کن.|One word per line, or separate with commas.|Одно слово в строке или через запятую.|每行一个单词，或用逗号分隔。
@@ -89,7 +89,7 @@ Type the word|Type the word|Введите слово|输入单词
 ۷ روز اخیر|Last 7 days|Последние 7 дней|最近7天
 میانگین|average|среднее|平均
 یادگرفته|learned|выучено|已掌握
-هر لیست|Each list|По спискам|每个列表
+هر لیست|Each list|Каждый список|每个列表
 نقاط ضعف در املا|Spelling weak spots|Слабые места|拼写薄弱点
 مدال‌ها|Badges|Награды|徽章
 تقویم فعالیت|Activity calendar|Календарь активности|活动日历
@@ -137,7 +137,7 @@ Type the word|Type the word|Введите слово|输入单词
 کلمات هم‌آوا|Homophones|Омофоны|同音词
 هم‌آوا در جمله (۲۶ مورد)|Homophones in sentences (26)|Омофоны в предложениях (26)|句中同音词（26个）
 املای جمله کامل (۱۲ جمله)|Full sentence dictation (12)|Диктант предложений (12)|整句听写（12句）
-روزهای هفته|Days of the week|Дни недели|星期
+روزهای هفته|Days of the week|Дни недели|一周七天
 ماه‌های میلادی|Months|Месяцы|月份
 رنگ‌ها (املای بریتانیایی)|Colours (British spelling)|Цвета (британское написание)|颜色（英式拼写）
 خانواده|Family|Семья|家庭
@@ -224,7 +224,7 @@ FSRS (پیشنهادی)|FSRS (recommended)|FSRS (рекомендуется)|FSR
 نصب|Install|Установить|安装
 ٪|%|%|%
  از عکس| From photo| Из фото| 从照片
-برای معنی فارسی: apple = سیب|For a meaning: apple = a fruit|Со значением: apple = яблоко|带释义：apple = 苹果
+برای معنی فارسی: apple = سیب|For a Persian meaning: apple = سیب|Для перевода на персидский: apple = سیب|波斯语释义示例：apple = سیب
 (با رسیدن به تعداد جان‌ها تمام می‌شود)|(ends when you run out of lives)|(заканчивается, когда кончатся жизни)|（生命用完即结束）
 تعداد جان‌ها|Number of lives|Количество жизней|生命数
 تعداد پاسخ درست پیاپی برای «یادگرفته‌شده»|Correct answers in a row to count as "learned"|Правильных ответов подряд, чтобы слово считалось «выученным»|连续答对多少次算“已掌握”
@@ -362,7 +362,7 @@ FSRS (پیشنهادی)|FSRS (recommended)|FSRS (рекомендуется)|FSR
 معنی (اختیاری)|Meaning (optional)|Значение (необязательно)|释义（可选）
 جمله‌ی مثال (اختیاری)|Example sentence (optional)|Пример предложения (необязательно)|例句（可选）
 ترفند حافظه (اختیاری)|Memory tip (optional)|Подсказка для запоминания (необязательно)|记忆技巧（可选）
-املای تلفظ (اختیاری؛ وقتی صدا کلمه را بد می‌خواند، مثلاً koo-ber-NET-eez)|Pronunciation respelling (optional; use it when the voice mispronounces, e.g. koo-ber-NET-eez)|Транскрипция по слогам (необязательно; если голос читает неверно, напр. koo-ber-NET-eez)|发音拼写（可选；声音读错时使用，例如 koo-ber-NET-eez）
+املای تلفظ (اختیاری؛ وقتی صدا کلمه را بد می‌خواند، مثلاً koo-ber-NET-eez)|Pronunciation respelling (optional; use it when the voice mispronounces, e.g. koo-ber-NET-eez)|Фонетическая запись произношения (необязательно; если голос произносит слово неверно, например koo-ber-NET-eez)|发音拼写（可选；声音读错时使用，例如 koo-ber-NET-eez）
 منبع صدا|Voice source|Источник звука|声音来源
 آزمایش تلفظ|Test pronunciation|Проверить произношение|试听发音
 افزودن به لیست|Add to list|Добавить в список|添加到列表
@@ -372,7 +372,7 @@ FSRS (پیشنهادی)|FSRS (recommended)|FSRS (рекомендуется)|FSR
 ضبط خودم|My recording|Моя запись|我的录音
 انتخاب|Choose|Выбрать|选择
 ذخیره|Save|Сохранить|保存
-املای تلفظ|Pronunciation respelling|Транскрипция по слогам|发音拼写
+املای تلفظ|Pronunciation respelling|Фонетическая запись произношения|发音拼写
 اگر تلفظ بد است، یکی از گزینه‌ها را انتخاب کن.|If the pronunciation sounds wrong, choose one of the options.|Если произношение плохое, выберите один из вариантов.|如果发音不好，请选择其中一个选项。
 منبع تلفظ|Pronunciation source|Источник произношения|发音来源
 خودکار (ضبط خودم ← دیکشنری بریتانیایی ← صدای دستگاه)|Auto (my recording → British dictionary → device voice)|Авто (моя запись → британский словарь → голос устройства)|自动（我的录音 → 英式词典 → 设备声音）
