@@ -10,7 +10,7 @@ The catalog was reviewed for meaning, UI context, consistency, natural phrasing,
 - Russian "Each list": corrected `По спискам` to `Каждый список`.
 - Simplified Chinese "Days of the week": clarified as `一周七天`.
 - Corrected the Russian term for pronunciation respelling to `Фонетическая запись произношения`, rather than a literal "syllabic transcription".
-- Corrected the English/Russian/Chinese explanatory example so it explicitly describes a Persian meaning and preserves the Persian example `سیب`.
+- Corrected the English/Russian/Chinese explanatory example so it explains that the user should enter the equivalent Persian meaning without leaking a Persian-only example into those translated interfaces.
 - Replaced an untranslated English source key with the Persian source text `کلمه را بنویس`.
 - Standardized duplicate source-key translations so the runtime dictionary does not silently overwrite one variant with another.
 
