@@ -128,5 +128,6 @@ test('local learning data survives a full page reload',async({page})=>{
   await expect(page.locator('body')).toContainText('cat');
   await page.reload();
   await expect(page.locator('body')).toContainText('Persistent vocabulary');
+  await page.locator('.home-lists [data-a=open]').last().click();
   await expect(page.locator('body')).toContainText('cat');
 });
