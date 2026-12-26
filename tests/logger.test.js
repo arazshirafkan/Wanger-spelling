@@ -1,0 +1,15 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { createLogger } = require('../src/core/logger');
+const seen = [];
+const logger = createLogger({ maxEntries: 2, sink: { info: x => seen.push(x), warn: x => seen.push(x), error: x => seen.push(x) }, now: () => 123 });
+logger.info('session.start', { mode: 'review', email: 'private@example.com', apiKey: 'secret', safe: 'ok' });
+logger.warn('network.slow', { durationMs: 1200 });
+logger.error('network.failed', Object.assign(new Error('contains sensitive response'), { code: 'unavailable' }), { prompt: 'private text' });
+const entries = logger.entries();
+assert.equal(entries.length, 2);
+assert.equal(entries[0].event, 'network.slow');
+assert.equal(entries[1].context.errorCode, 'unavailable');
+assert.equal(entries[1].context.prompt, '[redacted]');
+assert.equal(seen.length, 3);
+console.log('Privacy-safe logger tests passed');
