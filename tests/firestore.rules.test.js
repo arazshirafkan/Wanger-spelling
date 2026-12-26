@@ -79,7 +79,13 @@ async function run() {
     await assertFails(setDoc(doc(alice, 'boards/alice'), {
       name: 'Alice', w7: 120, xp: 900, at: Date.now(),
     }));
-    await assertFails(setDoc(doc(alice, 'challenges/challenge-forged'), {
+    await assertSucceeds(setDoc(doc(alice, 'challenges/challenge-forged'), {
+      fromUid: 'alice', fromName: 'Alice', words: ['cat'], scores: {}, at: Date.now(),
+    }));
+    await assertFails(updateDoc(doc(alice, 'challenges/challenge-forged'), {
+      'scores.alice': { name: 'Alice', score: 1, total: 1, at: Date.now() },
+    }));
+    await assertFails(setDoc(doc(bob, 'challenges/challenge-forged-by-bob'), {
       fromUid: 'alice', fromName: 'Alice', words: ['cat'], scores: {}, at: Date.now(),
     }));
     await assertFails(setDoc(doc(alice, 'users/alice/notifications/fake'), {
