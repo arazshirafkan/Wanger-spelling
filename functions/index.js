@@ -98,10 +98,9 @@ exports.setLeaderboardOptIn = callable(async request => {
   const profileRef = db.doc('profiles/' + uid);
   const boardRef = db.doc('boards/' + uid);
   await db.runTransaction(async tx => {
-    const profile = await tx.get(profileRef);
+    const [profile, board] = await Promise.all([tx.get(profileRef), tx.get(boardRef)]);
     tx.set(profileRef, { displayName: name, leaderboardOptIn: enabled, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
     if (enabled) {
-      const board = await tx.get(boardRef);
       if (!board.exists) tx.set(boardRef, { name, w7: 0, xp: 0, weekKey: weekKey(Date.now()), at: Date.now() });
       else tx.set(boardRef, { name }, { merge: true });
     } else {
@@ -170,9 +169,9 @@ exports.respondFriendRequest = callable(async request => {
     const snap = await tx.get(requestRef);
     if (!snap.exists || snap.data().toUid !== uid || snap.data().status !== 'pending') throw new HttpsError('not-found', 'Friend request not found.');
     const data = snap.data();
+    const [meSnap, themSnap] = accept ? await Promise.all([tx.get(db.doc('profiles/' + uid)), tx.get(db.doc('profiles/' + data.fromUid))]) : [null, null];
     tx.update(requestRef, { status: accept ? 'accepted' : 'declined', respondedAt: FieldValue.serverTimestamp() });
     if (accept) {
-      const [meSnap, themSnap] = await Promise.all([tx.get(db.doc('profiles/' + uid)), tx.get(db.doc('profiles/' + data.fromUid))]);
       const me = meSnap.exists ? meSnap.data() : {}, them = themSnap.exists ? themSnap.data() : {};
       tx.set(db.doc('friendships/' + uid + '/friends/' + data.fromUid), { uid: data.fromUid, username: them.username || '', displayName: sanitizeDisplayName(them.displayName), since: FieldValue.serverTimestamp() });
       tx.set(db.doc('friendships/' + data.fromUid + '/friends/' + uid), { uid, username: me.username || '', displayName: sanitizeDisplayName(me.displayName), since: FieldValue.serverTimestamp() });
