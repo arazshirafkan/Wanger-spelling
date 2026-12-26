@@ -57,6 +57,11 @@ service cloud.firestore {
         && request.resource.data.read is bool;
     }
 
+    // Rate limits are maintained only by trusted server functions.
+    match /rateLimits/{uid} {
+      allow read, write: if false;
+    }
+
     // Reports contain private moderation data and are accessible only to trusted server code.
     match /reports/{reportId} {
       allow read, write: if false;
