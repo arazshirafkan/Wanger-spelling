@@ -28,11 +28,13 @@ exports.startChallenge = callable(async request => {
   const ref = db.doc('challenges/' + id);
   const attemptId = randomUUID();
   await db.runTransaction(async tx => {
-    const snap = await tx.get(ref);
+    const attemptsQuery = ref.collection('attempts').where('uid', '==', uid).limit(3);
+    const [snap, priorAttempts] = await Promise.all([tx.get(ref), tx.get(attemptsQuery)]);
     if (!snap.exists) throw new HttpsError('not-found', 'Challenge not found.');
     const data = snap.data();
     if (!Array.isArray(data.words) || data.words.length < 1 || data.words.length > 20 || !data.words.every(word => typeof word === 'string' && word.trim().length > 0 && word.length <= 120)) throw new HttpsError('failed-precondition', 'Challenge data is invalid.');
     if (data.scores?.[uid]) throw new HttpsError('already-exists', 'You have already submitted this challenge.');
+    if (priorAttempts.size >= 3) throw new HttpsError('resource-exhausted', 'Too many challenge attempts.');
     if (Number(data.at || 0) > Date.now() + 5 * 60 * 1000) throw new HttpsError('failed-precondition', 'Challenge timestamp is invalid.');
     if (Date.now() - Number(data.at || 0) > 30 * 864e5) throw new HttpsError('deadline-exceeded', 'This challenge has expired.');
     tx.create(ref.collection('attempts').doc(attemptId), {
