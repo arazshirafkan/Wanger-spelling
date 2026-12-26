@@ -1,0 +1,12 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { normalizeAnswer, validateChallengeSubmission, validateUsername, sanitizeDisplayName } = require('../src/domain');
+assert.equal(normalizeAnswer('  Don’t, STOP! '), "don't stop");
+assert.deepEqual(validateChallengeSubmission(['cat','New York','colour'], ['CAT','new york!','color']), {valid:true,score:2,total:3});
+assert.equal(validateChallengeSubmission(['cat','dog'], ['cat']).valid, false);
+assert.equal(validateChallengeSubmission(['cat'], [42]).valid, false);
+assert.equal(validateUsername('Wanger_Learner'), 'wanger_learner');
+assert.equal(validateUsername('a'), null);
+assert.equal(validateUsername('bad name'), null);
+assert.equal(sanitizeDisplayName('<b>Alex</b>'), 'bAlex/b');
+console.log('Cloud Functions domain tests passed');
