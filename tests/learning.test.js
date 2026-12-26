@@ -5,8 +5,8 @@ global.document = { addEventListener() {} };
 (async () => {
   const { initLearning } = await import('../src/learning/learning.js');
   const words = [
-    { t: 'apple', tr: 'سیب', miss: 0, box: 0, due: 0 },
-    { t: 'because', tr: 'زیرا', miss: 3, pend: true, box: 0, due: 0 },
+    { t: 'apple', tr: 'سیب', miss: 0, box: 1, s: 3, l: Date.now() - 864e5, due: 0 },
+    { t: 'because', tr: 'زیرا', miss: 3, pend: true, box: 1, s: 3, l: Date.now() - 864e5, due: 0 },
     { t: 'window', tr: 'پنجره', miss: 1, box: 2, due: Date.now() + 864e5 },
     { t: 'memory', tr: 'حافظه', miss: 0, box: 3, s: 10, l: Date.now() - 30 * 864e5, due: Date.now() + 864e5 }
   ];
