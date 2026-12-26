@@ -218,12 +218,13 @@ exports.reportUser = callable(async request => {
 exports.listOpenReports = callable(async request => {
   requireUser(request);
   if (request.auth.token.moderator !== true) throw new HttpsError('permission-denied', 'Moderator access required.');
-  const snapshot = await db.collection('reports').where('status', '==', 'open')
-    .orderBy('createdAt', 'asc').limit(50).get();
-  return { reports: snapshot.docs.map(doc => {
+  const snapshot = await db.collection('reports').where('status', '==', 'open').limit(50).get();
+  const reports = snapshot.docs.map(doc => {
     const data = doc.data();
     return { id: doc.id, targetUid: data.targetUid, category: data.category, detail: data.detail, createdAt: data.createdAt?.toMillis?.() || 0 };
-  }) };
+  });
+  reports.sort((a, b) => a.createdAt - b.createdAt);
+  return { reports };
 });
 
 exports.resolveReport = callable(async request => {
