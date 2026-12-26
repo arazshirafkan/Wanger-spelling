@@ -162,7 +162,7 @@ async function initCloud(){
     reportUser:social.reportUser,
     markNotificationRead:social.markNotificationRead,
     socialLoad:social.load,
-    push:(k,d)=>F.setDoc(F.doc(db,'users',user.uid,'items',k),{v:JSON.stringify(d.v),u:d.u}).then(()=>{SYNC.last=Date.now();SYNC.err=false}).catch(e=>{SYNC.err=true;console.error(e)})
+    push:(k,d)=>F.setDoc(F.doc(db,'users',user.uid,'items',k),{v:JSON.stringify(d.v),u:d.u}).then(()=>{SYNC.last=Date.now();SYNC.err=false}).catch(e=>{SYNC.err=true;logger.error('cloud.sync.write',e)})
   };
   A.getRedirectResult(auth).catch(()=>{});
   A.onAuthStateChanged(auth,u=>{
@@ -739,7 +739,7 @@ const H={
   export(){localStorage.setItem('sp_bk',Date.now());const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='spelling-backup-'+day(Date.now())+'.json';a.click()},
   imp(){$('#fi').click()},csv(){$('#cf').click()}
 };
-const LEARN=initLearning({get,put,lists,getL,sessions,begin,info,say,tts,sched,retrievability,esc,U,tr,toast,lang:()=>lang,render,setView:v=>{view=v}});
+const LEARN=initLearning({get,put,lists,getL,sessions,begin,info,say,tts,sched,retrievability,esc,U,tr,toast,lang:()=>lang,logger,render,setView:v=>{view=v}});
 Object.assign(views,LEARN.views);
 Object.assign(H,LEARN.actions);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&H[b.dataset.a])H[b.dataset.a](b.dataset.v,b.dataset.m)});
