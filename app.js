@@ -614,10 +614,10 @@ const H={
   qadd(){const l=getL(Q.listId),i=$('#qa'),v=((i&&i.value)||'').trim();if(l&&v){addTo(l,v);put('L_'+l.id,l);autoTr(l.id,[v]);i.value='';toast('✓ '+v)}},
   board(){if(!cloud||!user){alert('ابتدا با Google وارد شو');return}const target=$('#community-board')||$('#lbx');if(!target)return;target.innerHTML='<p class=community-empty>در حال دریافت رتبه‌بندی…</p>';cloud.board().then(sn=>{const docs=sn.docs.slice().sort((x,y)=>(y.data().w7||0)-(x.data().w7||0));target.innerHTML=tr(docs.map((d,i)=>{const x=d.data();return `<div class=community-rank><b class=community-rank-no>${['🥇','🥈','🥉'][i]||i+1}</b><span class=community-rank-name>${U(x.name||'Learner')}</span><span class=community-rank-score>${Number(x.w7)||0} واژه <small>⭐ ${Number(x.xp)||0} XP</small></span></div>`}).join('')||'<p class=community-empty>هنوز کسی در جدول ثبت‌نام نکرده است.</p>')}).catch(()=>{target.innerHTML='<p class=community-empty>دریافت جدول ممکن نشد. اتصال را بررسی کن.</p>'})},
   'community-board'(){H.board()},
-  'community-challenge'(){const id=$('#community-list')?.value;if(id)H.challenge(id);else toast('ابتدا یک فهرست بساز')},
+  'community-challenge'(){const id=$('#community-list')?.value;if(id)H.challenge(id);else toast('برای ساخت چالش، ابتدا یک فهرست واژه بساز.')},
   'community-settings'(){view='settings';render()},
   'community-login'(){H.login()},
-  'community-sendto'(){const id=$('#community-list')?.value;if(id)H.sendto(id);else if(lists()[0])H.sendto(lists()[0].id);else toast('ابتدا یک فهرست بساز')},
+  'community-sendto'(){const id=$('#community-list')?.value;if(id)H.sendto(id);else if(lists()[0])H.sendto(lists()[0].id);else toast('برای ساخت چالش، ابتدا یک فهرست واژه بساز.')},
   accept(v){const x=INBOX.find(i=>i.id===v);if(!x)return;const id=uid(),l={id,name:String(x.name||'').slice(0,80),c:Date.now(),words:[]};(x.words||[]).slice(0,500).forEach(w=>addTo(l,String(w.t||'').slice(0,200),String(w.tr||'').slice(0,200)));put('L_'+id,l);cloud&&cloud.drop(v);INBOX=INBOX.filter(i=>i.id!==v);render()},
   decline(v){if(confirm('این لیست رد شود؟')){cloud&&cloud.drop(v);INBOX=INBOX.filter(i=>i.id!==v);render()}},
   sendto(v){if(!cloud||!user){alert('ابتدا با Google وارد شو');return}
