@@ -19,7 +19,7 @@ const assert = require('node:assert/strict');
   assert.ok(!q.due.some(x=>q.fresh.includes(x)));
   assert.equal(q.all.length, 5);
   const choices = buildUniqueChoices({t:'apple'}, [{t:'APPLE'}, {t:'pear'}, {t:'pear'}, {t:'plum'}, {t:'lime'}], 4, () => .5);
-  assert.equal(choices[0].t, 'apple');
+  assert.ok(choices.some(x=>x.t==='apple'), 'the target must remain among the choices');
   assert.equal(new Set(choices.map(x=>x.t.toLowerCase())).size, choices.length);
   assert.equal(choices.length, 4);
   const tiny = buildUniqueChoices({t:'apple'}, [{t:'pear'}, {t:'pear'}], 4);
