@@ -294,8 +294,8 @@ async function testDictionaryIndexedDB() {
     UKUS: { color: 'colour' }
   });
   const fallbackSource = vm.runInContext(
-    indexedDbModule + '\\nconst openIndexedDatabase=openDatabase,indexedDbGet=getValue,indexedDbPut=putValue,indexedDbGetAll=getAllValues,indexedDbGetAllKeys=getAllKeys,indexedDbDelete=deleteValue;\\nlet WL=null;\\n' + source +
-    "\\n({ loadWL, getWords:()=>WL })",
+    indexedDbModule + '\nconst openIndexedDatabase=openDatabase,indexedDbGet=getValue,indexedDbPut=putValue,indexedDbGetAll=getAllValues,indexedDbGetAllKeys=getAllKeys,indexedDbDelete=deleteValue;\nlet WL=null;\n' + source +
+    "\n({ loadWL, getWords:()=>WL })",
     fallbackContext
   );
   const fallbackWords = Array.from(await fallbackSource.loadWL());
