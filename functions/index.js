@@ -167,7 +167,7 @@ exports.sendFriendRequest = callable(async request => {
     tx.set(requestRef, { fromUid: uid, toUid: targetUid, fromName: sanitizeDisplayName(sender.displayName), username: sender.username, status: 'pending', createdAt: FieldValue.serverTimestamp() });
     tx.set(notificationRef, { type: 'friend-request', fromUid: uid, displayName: sanitizeDisplayName(sender.displayName), username: sender.username || '', requestId, createdAt: FieldValue.serverTimestamp(), read: false });
   });
-  logger.info('social.friend_request.sent', { fromUid: uid, toUid: targetUid });
+  logger.info('social.friend_request.sent', { event: 'request_created' });
   return { sent: true };
 });
 
@@ -190,7 +190,7 @@ exports.respondFriendRequest = callable(async request => {
       tx.set(notificationRef, { type: 'friend-accepted', fromUid: uid, displayName: sanitizeDisplayName(me.displayName), createdAt: FieldValue.serverTimestamp(), read: false });
     }
   });
-  logger.info('social.friend_request.responded', { uid, requestId, accepted: accept });
+  logger.info('social.friend_request.responded', { event: 'request_responded', accepted: accept });
   return { accepted: accept };
 });
 
@@ -209,6 +209,6 @@ exports.reportUser = callable(async request => {
     tx.set(rateRef, { reportDay: today, reportCount: count + 1 }, { merge: true });
     tx.create(ref, { reporterUid: uid, targetUid, category, detail, status: 'open', createdAt: FieldValue.serverTimestamp() });
   });
-  logger.warn('social.report.created', { reporterUid: uid, targetUid, category, reportId: ref.id });
+  logger.warn('social.report.created', { category, reportId: ref.id });
   return { reported: true };
 });
