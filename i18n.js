@@ -478,4 +478,6 @@ Gemini پاسخ نداد|Gemini did not respond|Gemini не ответил|Gemin
 پیش‌بینی بر اساس FSRS|FSRS-based prediction|Прогноз на основе FSRS|基于 FSRS 的预测
 واژه‌های در معرض فراموشی|Words at risk of forgetting|Слова под угрозой забывания|有遗忘风险的单词
 واژه با احتمال یادآوری کمتر از ۸۰٪|Words with under 80% recall probability|Слова с вероятностью воспоминания ниже 80%|回忆概率低于 80% 的单词
-گویش تشخیص گفتار|Speech recognition accent|Акцент распознавания речи|语音识别口音`;
+گویش تشخیص گفتار|Speech recognition accent|Акцент распознавания речи|语音识别口音
+آزمون شنیداری|Listening dictation|Диктант на слух|听写测试
+گوش کن و املای واژه را بنویس|Listen and type the word|Прослушайте и напишите слово|听写单词`;
