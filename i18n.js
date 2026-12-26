@@ -480,4 +480,6 @@ Gemini پاسخ نداد|Gemini did not respond|Gemini не ответил|Gemin
 واژه با احتمال یادآوری کمتر از ۸۰٪|Words with under 80% recall probability|Слова с вероятностью воспоминания ниже 80%|回忆概率低于 80% 的单词
 گویش تشخیص گفتار|Speech recognition accent|Акцент распознавания речи|语音识别口音
 آزمون شنیداری|Listening dictation|Диктант на слух|听写测试
-گوش کن و املای واژه را بنویس|Listen and type the word|Прослушайте и напишите слово|听写单词`;
+گوش کن و املای واژه را بنویس|Listen and type the word|Прослушайте и напишите слово|听写单词
+اول یک فهرست واژه بساز.|Create a vocabulary list first.|Сначала создайте список слов.|请先创建一个词汇列表。
+تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود.|Speech recognition is not supported in this browser.|Этот браузер не поддерживает распознавание речи.|此浏览器不支持语音识别。`;
