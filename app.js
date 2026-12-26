@@ -613,6 +613,7 @@ const H={
   col(v){const l=getL(lid);l.col=v;put('L_'+l.id,l);render()},ico(v){const l=getL(lid);l.ic=v;put('L_'+l.id,l);render()},
   qadd(){const l=getL(Q.listId),i=$('#qa'),v=((i&&i.value)||'').trim();if(l&&v){addTo(l,v);put('L_'+l.id,l);autoTr(l.id,[v]);i.value='';toast('✓ '+v)}},
   board(){if(!cloud||!user){alert('ابتدا با Google وارد شو');return}const target=$('#community-board')||$('#lbx');if(!target)return;target.innerHTML='<p class=community-empty>در حال دریافت رتبه‌بندی…</p>';cloud.board().then(sn=>{const docs=sn.docs.slice().sort((x,y)=>(y.data().w7||0)-(x.data().w7||0));target.innerHTML=tr(docs.map((d,i)=>{const x=d.data();return `<div class=community-rank><b class=community-rank-no>${['🥇','🥈','🥉'][i]||i+1}</b><span class=community-rank-name>${U(x.name||'Learner')}</span><span class=community-rank-score>${Number(x.w7)||0} واژه <small>⭐ ${Number(x.xp)||0} XP</small></span></div>`}).join('')||'<p class=community-empty>هنوز کسی در جدول ثبت‌نام نکرده است.</p>')}).catch(()=>{target.innerHTML='<p class=community-empty>دریافت جدول ممکن نشد. اتصال را بررسی کن.</p>'})},
+  community(){view='community';render()},
   'community-board'(){H.board()},
   'community-challenge'(){const id=$('#community-list')?.value;if(id)H.challenge(id);else toast('برای ساخت چالش، ابتدا یک فهرست واژه بساز.')},
   'community-settings'(){view='settings';render()},
