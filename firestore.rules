@@ -89,7 +89,8 @@ service cloud.firestore {
         && request.resource.data.words.size() <= 20
         && request.resource.data.scores is map
         && request.resource.data.scores.keys().size() == 0
-        && request.resource.data.at is number;
+        && request.resource.data.at is number
+        && request.resource.data.at <= request.time.toMillis();
       allow update, delete: if false;
       match /attempts/{attemptId} {
         allow read, write: if false;
