@@ -49,5 +49,18 @@ const wait = () => new Promise(resolve => setTimeout(resolve, 0));
   failing['social-search'](); await wait();
   assert.ok(errors.some(x=>x[0]==='log'&&x[1]==='social.profile.search'));
   assert.ok(errors.some(x=>x[0]==='toast'));
+  const moderatorCalls = [];
+  const moderatorActions = createSocialActions({
+    getCloud:()=>({...cloud,listReports:async()=>({reports:[{id:'r1',category:'spam'}]}),resolveReport:async payload=>moderatorCalls.push(payload)}),
+    getUser:()=>({uid:'mod'}),getSocial:()=>state,setSocial:value=>{state=value},
+    setView:()=>{},render:()=>{},toast:message=>moderatorCalls.push(message),
+    query:selector=>elements[selector],promptUser:()=>'',isModerator:()=>true
+  });
+  await moderatorActions['social-moderation-refresh']();
+  await wait();
+  assert.ok(state.reports?.some(report=>report.id==='r1'));
+  moderatorActions['social-moderation-resolve']('r1','dismissed');
+  await wait();
+  assert.ok(moderatorCalls.some(item=>item?.reportId==='r1'&&item?.status==='dismissed'));
   console.log('Social actions tests passed');
 })().catch(error=>{console.error(error);process.exitCode=1});
