@@ -561,4 +561,6 @@ Gemini پاسخ نداد|Gemini did not respond|Gemini не ответил|Gemin
 ثبت پاسخ انجام نشد.|Could not save your response.|Не удалось сохранить ответ.|无法保存回复。
 ارسال گزارش انجام نشد.|Could not submit report.|Не удалось отправить жалобу.|无法提交举报。
 دریافت اطلاعات اجتماعی ممکن نشد.|Could not load social data.|Не удалось загрузить социальные данные.|无法加载社交信息。
+امتیازهای جدول از چالش‌های اعتبارسنجی‌شده سمت سرور محاسبه می‌شوند؛ بااین‌حال برای جایزه یا رقابت مالی پرریسک، ضدتقلب حرفه‌ای محسوب نمی‌شوند.|Leaderboard scores are calculated from server-validated challenges; however, this is not professional anti-cheat for prizes or high-stakes financial competition.|Результаты рейтинга рассчитываются по проверенным сервером испытаниям, но это не профессиональная защита от мошенничества для денежных призов или соревнований с высокими ставками.|排行榜分数根据服务器验证的挑战计算；但这并非适用于奖金或高风险竞赛的专业反作弊系统。
+حذف رکورد رتبه‌بندی انجام نشد.|Could not remove leaderboard entry.|Не удалось удалить запись рейтинга.|无法删除排行榜记录。
 `;
