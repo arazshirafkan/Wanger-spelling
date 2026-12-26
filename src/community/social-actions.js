@@ -1,4 +1,4 @@
-export function createSocialActions({ getCloud, getUser, getSocial, setSocial, setView, render, toast, query, promptUser, logger, translate }) {
+export function createSocialActions({ getCloud, getUser, getSocial, setSocial, setView, render, toast, query, promptUser, logger, translate = value => value }) {
   const available = () => !!getCloud() && !!getUser();
   const fail = (event, error, fallback) => {
     logger?.error(event, error);
