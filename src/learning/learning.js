@@ -1,12 +1,13 @@
 // Adaptive language-learning workspace. Uses the app's existing profile-aware storage and FSRS scheduler.
 export function initLearning(X) {
-  const { get, put, lists, getL, sessions, begin, info, say, tts, sched, esc, U, tr, toast, lang } = X;
+  const { get, put, lists, getL, sessions, begin, info, say, tts, sched, retrievability, esc, U, tr, toast, lang } = X;
   const $ = (s) => document.querySelector(s);
   const DAY = 864e5;
   const meta = () => ({ goal: 15, level: 'auto', accent: 'en-GB', ...((get('LEARN_META') || {})) });
   const allWords = () => lists().flatMap(list => (list.words || []).map(word => ({ ...word, listId: list.id, listName: list.name })));
   const dueWords = (now = Date.now()) => allWords().filter(w => !w.due || w.due <= now).sort((a,b) => (a.due||0)-(b.due||0));
   const hardWords = () => allWords().filter(w => (w.miss||0) >= 2 || (w.pend && w.miss)).sort((a,b)=>(b.miss||0)-(a.miss||0));
+  const forgottenWords = (now=Date.now()) => allWords().filter(w=>w.s&&w.l&&retrievability&&retrievability(Math.max(0,(now-w.l)/DAY),w.s)<0.8).sort((a,b)=>retrievability(Math.max(0,(now-a.l)/DAY),a.s)-retrievability(Math.max(0,(now-b.l)/DAY),b.s));
   const newWords = () => allWords().filter(w => !w.l && !w.s && !w.box);
   const accuracy = () => { const ss=sessions().filter(s=>s.total>0); const n=ss.reduce((a,s)=>a+s.total,0), ok=ss.reduce((a,s)=>a+s.score,0); return n?Math.round(ok/n*100):0; };
   const level = () => { const n=allWords().length, a=accuracy(); if(n<20)return 'A1'; if(n<80)return a>=80?'A2':'A1'; if(n<180)return a>=85?'B1':'A2'; if(n<400)return a>=88?'B2':'B1'; return a>=90?'C1':'B2'; };
@@ -20,7 +21,7 @@ export function initLearning(X) {
   const pick = (a) => a[Math.floor(Math.random()*a.length)];
   const shuffle = (a) => a.slice().sort(()=>Math.random()-.5);
   const startReview = (source='due') => {
-    const pool = source==='hard' ? hardWords() : source==='new' ? newWords() : dueWords();
+    const pool = source==='hard' ? hardWords() : source==='new' ? newWords() : source==='forgotten' ? forgottenWords() : dueWords();
     const selected = pool.slice(0, Math.max(1, meta().goal));
     if (!selected.length) { toast(source==='due'?'امروز واژه‌ی سررسیدشده‌ای نداری.':'برای این تمرین واژه‌ای پیدا نشد.'); return; }
     const map = Object.fromEntries(selected.map(w=>[w.t,w.listId]));
@@ -57,7 +58,7 @@ export function initLearning(X) {
     return practice;
   };
   const dashboard = () => {
-    const all=allWords(), due=dueWords(), hard=hardWords(), fresh=newWords(), m=meta(), acc=accuracy();
+    const all=allWords(), due=dueWords(), hard=hardWords(), forgotten=forgottenWords(), fresh=newWords(), m=meta(), acc=accuracy();
     const pct=Math.min(100,Math.round(reviewedToday()/Math.max(1,m.goal)*100));
     const weakest=hard.slice(0,5);
     return `<section class="learning-page">
@@ -66,13 +67,13 @@ export function initLearning(X) {
         <article class="learning-stat"><span>مرورهای امروز</span><strong>${reviewedToday()} / ${m.goal}</strong><div class="learning-track"><i style="width:${pct}%"></i></div></article>
         <article class="learning-stat"><span>واژه‌های سررسیدشده</span><strong>${due.length}</strong><small>بر اساس مرور فاصله‌دار</small></article>
         <article class="learning-stat"><span>دقت کلی</span><strong>${acc}%</strong><small>از آزمون‌های ثبت‌شده</small></article>
-        <article class="learning-stat"><span>واژه‌های دشوار</span><strong>${hard.length}</strong><small>نیازمند تمرین دوباره</small></article>
+        <article class="learning-stat"><span>واژه‌های دشوار</span><strong>${hard.length}</strong><small>نیازمند تمرین دوباره</small></article><article class="learning-stat"><span>در معرض فراموشی</span><strong>${forgotten.length}</strong><small>پیش‌بینی بر اساس FSRS</small></article>
       </div>
       <div class="learning-section-head"><div><span class="learning-eyebrow">YOUR DAILY ROUTINE</span><h2>برنامه‌ی امروز</h2></div><span class="learning-chip">${Math.max(0,m.goal-reviewedToday())} باقی‌مانده</span></div>
       <div class="learning-routine">
         <button class="learning-task" data-a="learnreview"><span class="learning-task-icon">◷</span><span><b>مرور فاصله‌دار</b><small>${due.length} واژه آماده‌ی مرور</small></span><i>←</i></button>
         <button class="learning-task" data-a="learnhard"><span class="learning-task-icon">↗</span><span><b>تقویت نقاط ضعف</b><small>${hard.length} واژه با خطای تکراری</small></span><i>←</i></button>
-        <button class="learning-task" data-a="learnnew"><span class="learning-task-icon">✦</span><span><b>یادگیری واژه‌های تازه</b><small>${fresh.length} واژه هنوز مرور نشده</small></span><i>←</i></button>
+        <button class="learning-task" data-a="learnnew"><span class="learning-task-icon">✦</span><span><b>یادگیری واژه‌های تازه</b><small>${fresh.length} واژه هنوز مرور نشده</small></span><i>←</i></button><button class="learning-task" data-a="learnforgotten"><span class="learning-task-icon">⌛</span><span><b>واژه‌های در معرض فراموشی</b><small>${forgotten.length} واژه با احتمال یادآوری کمتر از ۸۰٪</small></span><i>←</i></button>
       </div>
       <div class="learning-section-head"><div><span class="learning-eyebrow">PERSONAL INSIGHTS</span><h2>چیزی که باید تقویت کنی</h2></div></div>
       <div class="learning-card">${weakest.length?weakest.map(w=>`<div class="learning-word"><b dir="ltr">${esc(w.t)}</b><span>${w.miss||0} خطا · ${esc(w.listName)}</span><button class="learning-icon-btn" data-a="learnsay" data-v="${esc(w.t)}" aria-label="شنیدن واژه">🔊</button></div>`).join(''):'<p>هنوز داده‌ی کافی برای تشخیص نقاط ضعف وجود ندارد. چند تمرین انجام بده تا برنامه الگوی یادگیری‌ات را بشناسد.</p>'}</div>
@@ -95,7 +96,7 @@ export function initLearning(X) {
   const views = { learning:dashboard, learnpractice:practiceView, learnpron:pronunciationView, learntutor:tutorView };
   const actions = {
     learning(){ practice=null; X.setView('learning'); X.render(); },
-    learnreview(){startReview('due');}, learnhard(){startReview('hard');}, learnnew(){startReview('new');},
+    learnreview(){startReview('due');}, learnhard(){startReview('hard');}, learnnew(){startReview('new');}, learnforgotten(){startReview('forgotten');},
     learnpractice(){practice=buildPractice();X.setView('learnpractice');X.render();},
     learnpron(){heard='';pronunciationResult='';pronunciationWord=pick(allWords());X.setView('learnpron');X.render();},
     learntutor(){X.setView('learntutor');X.render();},
