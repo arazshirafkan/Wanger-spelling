@@ -115,8 +115,9 @@ function info(w){
 }
 const aud={},RF=new Set();let voiceEn=null,AC;
 function mk(w,a){const o=new Audio(a.startsWith('//')?'https:'+a:a);o.preload='auto';o.onerror=()=>{aud[w]=null};aud[w]=o}
-function pickVoice(){const v=speechSynthesis.getVoices(),pv=cfg().voice;voiceEn=(pv&&v.find(x=>x.voiceURI===pv))||v.find(x=>x.lang.replace('_','-')==='en-GB')||v.find(x=>x.lang.startsWith('en'))||null}
-if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function availableEnglishVoices(){if(!('speechSynthesis' in window))return [];const seen=new Set();return speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.replace('_','-').toLowerCase().startsWith('en')&&v.voiceURI&&!seen.has(v.voiceURI)&&seen.add(v.voiceURI)).sort((a,b)=>a.lang.localeCompare(b.lang)||a.name.localeCompare(b.name))}
+function pickVoice(){const v=availableEnglishVoices(),pv=cfg().voice;voiceEn=(pv&&v.find(x=>x.voiceURI===pv))||v.find(x=>x.lang.replace('_','-').toLowerCase()==='en-gb')||v.find(x=>x.lang.replace('_','-').toLowerCase()==='en-us')||v[0]||null}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=()=>{pickVoice();if(view==='settings')render()}}
 function tts(t,r,vu){
   if(!('speechSynthesis' in window)){toast('مرورگر شما پخش صدا را پشتیبانی نمی‌کند');return}
   const go=()=>{const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=r||cfg().rate;{const vv=vu&&speechSynthesis.getVoices().find(x=>x.voiceURI===vu);if(vv){u.voice=vv;u.lang=vv.lang}else if(voiceEn)u.voice=voiceEn}
@@ -442,7 +443,7 @@ function settingsView(){
   <label><input type=checkbox style="width:auto" ${c.lb?'checked':''} data-s=lb> نمایش من در جدول امتیاز جهانی</label>
   <label>نام نمایشی (حداکثر ۲۴ حرف)</label><input type=text maxlength=24 value="${esc(c.lbn)}" data-s=lbn>
   <label>قفل والد (PIN، خالی = بدون قفل)</label><input type=text inputmode=numeric placeholder="${c.pin?'••••':''}" data-s=pin>
-  <label>صدای خوانش</label><select data-s=voice><option value="">پیش‌فرض دستگاه</option>${(window.speechSynthesis?speechSynthesis.getVoices().filter(v=>v.lang.startsWith('en')):[]).map(v=>`<option value="${esc(v.voiceURI)}" ${c.voice===v.voiceURI?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select><div class=row style="margin-top:6px"><button class=sec data-a=vtest>آزمایش صدا</button></div>
+  <label for=voice-choice>صدای انگلیسی</label><select id=voice-choice data-s=voice aria-describedby=voice-help><option value="">انتخاب خودکار (اولویت بریتانیایی)</option>${availableEnglishVoices().map(v=>`<option value="${esc(v.voiceURI)}" ${c.voice===v.voiceURI?'selected':''}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('')}${!availableEnglishVoices().length?'<option value="" disabled>هیچ صدای انگلیسی نصب‌شده‌ای در این دستگاه پیدا نشد</option>':''}</select><p id=voice-help class=mut><small>گزینه‌ها از صداهای نصب‌شده در دستگاه و مرورگر می‌آیند؛ نام و تنوع صدا در iPhone، Android، Windows و macOS متفاوت است. انتخابت ذخیره می‌شود.</small></p><div class=row style="margin-top:6px"><button class=sec data-a=vtest>پیش‌شنوی صدای انتخاب‌شده</button></div>
   <label>منبع تلفظ</label><select data-s=pron>${[['auto','خودکار (ضبط خودم ← دیکشنری بریتانیایی ← صدای دستگاه)'],['uk','دیکشنری بریتانیایی'],['us','دیکشنری آمریکایی'],['dev','فقط صدای دستگاه']].map(o=>`<option value=${o[0]} ${(c.pron||'auto')===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select><p class=mut><small>اگر تلفظ بد است: صدای دیگری انتخاب کن، یا برای هر کلمه «گزینه‌های تلفظ» (🗣) را باز کن و «املای تلفظ» بنویس.</small></p>
   <label>زبان معنی کلمات</label><select data-s=mlang>${[['auto','مثل زبان رابط'],['fa','فارسی'],['ru','Русский'],['zh','中文'],['en','بدون معنی']].map(o=>`<option value=${o[0]} ${(c.mlang||'auto')===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
   <label>یادآوری روزانه (آزمایشی)</label><div class=row style="margin-top:0"><button class=sec data-a=remind>فعال‌سازی</button></div>
@@ -613,7 +614,7 @@ const H={
   chstart(id){if(!cloud||!user){PCH=id;toast('ابتدا با Google وارد شو تا چالش باز شود');return}
     cloud.chGet(id).then(async sn=>{if(!sn.exists()){toast('چالش پیدا نشد');return}const attempt=await cloud.chStart(id);begin('*',(sn.data().words||[]).slice(0,20),0,[],{},'test');Q.ch=id;Q.attemptId=attempt.attemptId}).catch(()=>toast('چالش پیدا نشد یا امکان شروع امن آن نبود'))},
   mmore(){MN+=100;render()},
-  vtest(){say('colour')},
+  vtest(){tts('Hello! This is your selected Wanger Spelling voice.',cfg().rate,cfg().voice||undefined)},
   async remind(){try{const p=await Notification.requestPermission();if(p!=='granted'){toast('اجازه‌ی اعلان داده نشد');return}
     const reg=await navigator.serviceWorker.ready;if('periodicSync' in reg){await reg.periodicSync.register('daily-practice',{minInterval:864e5});toast('یادآوری فعال شد (زمان دقیق تضمین‌شده نیست)')}else toast('مرورگر شما از یادآوری پس‌زمینه پشتیبانی نمی‌کند')}catch(e){toast('یادآوری فعال نشد')}},
   shpick(v){let l;if(v==='new'){const id=uid();l={id,name:'Shared',c:Date.now(),words:[]}}else l=getL(v);if(!l)return;
