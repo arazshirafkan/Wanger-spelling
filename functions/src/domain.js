@@ -7,7 +7,7 @@ function validateChallengeSubmission(words, answers) {
   }
   let score = 0;
   for (let i = 0; i < words.length; i += 1) {
-    if (typeof words[i] !== 'string' || typeof answers[i] !== 'string' || answers[i].length > 120) {
+    if (typeof words[i] !== 'string' || !words[i].trim() || words[i].length > 120 || typeof answers[i] !== 'string' || answers[i].length > 120) {
       return { valid: false, score: 0, total: words.length };
     }
     if (normalizeAnswer(words[i]) && normalizeAnswer(words[i]) === normalizeAnswer(answers[i])) score += 1;
