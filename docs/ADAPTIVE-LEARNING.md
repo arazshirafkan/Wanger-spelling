@@ -42,3 +42,11 @@ Vocabulary details, recall/usage evidence and mastery flags are stored inside th
 - The sentence step is learner-confirmed, not a grammar checker. A future tutor-backed assessment must be optional, privacy-disclosed and never silently mark a word mastered.
 - The initial reading library is deliberately small. Expand it with licensed/original content and CEFR-reviewed metadata before presenting it as a full reading curriculum.
 - Run npm test and the Playwright suite on the PR head. Manually check the new flows at mobile widths and in offline mode.
+
+## Voice selection
+
+- Learners can choose among English voices exposed by the current browser and operating system. British English is preferred by default, followed by US English and then another available English voice.
+- The selected `voiceURI` is saved in the existing profile settings and used by browser speech synthesis. The settings screen refreshes when the browser finishes loading its voice list.
+- The preview button speaks a dedicated sample through the selected voice, bypassing dictionary audio so the selected system voice can be heard.
+- Voice availability, accent labels and quality depend on the device and browser. The app does not download or bundle proprietary voices. If no English system voice is installed, an explicit empty state is shown.
+- Voice playback must still be checked on real iOS and Android devices because the operating system supplies the available voices.
