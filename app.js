@@ -70,7 +70,7 @@ function drawShare(){let e=$('#sheet');if(!e){e=document.createElement('div');e.
 function handleShareText(txt){const ws=[...new Set((String(txt||'').match(/[A-Za-z][A-Za-z'-]+/g)||[]).map(x=>x.toLowerCase()))].slice(0,200);if(!ws.length)return false;SHW=ws;drawShare();return true}
 function undoToast(m,fn){toast(m);const e=document.getElementById('toast'),b=document.createElement('button');b.textContent=tr('بازگردانی');b.style.cssText='padding:4px 12px;min-height:30px;background:#fff;color:#222';b.onclick=()=>{fn();e.hidden=true};e.appendChild(b);clearTimeout(toast.t);toast.t=setTimeout(()=>{e.hidden=true},8000)}
 // ===== Data: key -> {v, u}. Keys: L_<id> list, S_<date> sessions, P progress, C settings =====
-let ns='guest',D={},view='home',lid=null,Q=null,user=null,cloud=null,cur=null,tmr=null,INBOX=[],SOCIAL={profile:null,search:null,friends:[],notifications:[],requests:[]};
+let ns='guest',D={},view='home',lid=null,Q=null,user=null,cloud=null,cur=null,tmr=null,INBOX=[],SOCIAL={profile:null,search:null,friends:[],notifications:[],requests:[],reports:[]},moderator=false;
 const K=namespaceStorageKey;
 function loadNS(n){ns=n;D=loadNamespace(localStorage,n)}
 const persist=()=>saveNamespace(localStorage,ns,D);
@@ -163,6 +163,8 @@ async function initCloud(){
     sendFriend:social.sendFriend,
     respondFriend:social.respondFriend,
     reportUser:social.reportUser,
+    listReports:social.listReports,
+    resolveReport:social.resolveReport,
     markNotificationRead:social.markNotificationRead,
     socialLoad:social.load,
     push:(k,d)=>F.setDoc(F.doc(db,'users',user.uid,'items',k),{v:JSON.stringify(d.v),u:d.u}).then(()=>{SYNC.last=Date.now();SYNC.err=false}).catch(e=>{SYNC.err=true;logger.error('cloud.sync.write',e)})
@@ -172,7 +174,7 @@ async function initCloud(){
     if(unsub){unsub();unsub=null}
     if(unsubIn){unsubIn();unsubIn=null}
     if(u){
-      const guest=ns==='guest'?D:{};user=u;loadNS(u.uid);
+      const guest=ns==='guest'?D:{};user=u;u.getIdTokenResult().then(token=>{moderator=token.claims?.moderator===true;if(view==='community')render()}).catch(()=>{moderator=false});loadNS(u.uid);
       for(const k in guest)if(!D[k]||D[k].u<guest[k].u)D[k]=guest[k];
       persist();removeNamespace(localStorage,'guest');
       if(cfg().lb)pubBoard();else cloud.unpub();
@@ -185,7 +187,7 @@ async function initCloud(){
         for(const k in D)if(seen[k]===undefined||D[k].u>seen[k])push(k);
         if(ch){persist();if(view!=='quiz')render()}
       });
-    }else{user=null;Q=null;INBOX=[];view='home';loadNS('guest')}
+    }else{user=null;moderator=false;Q=null;INBOX=[];view='home';loadNS('guest')}
     if(view!=='quiz')render();
   });
 }
@@ -417,7 +419,7 @@ function statsView(){
   <h2>کلمات کند ⏱</h2><div class=card>${slow.slice(0,8).map(x=>`<div class=w><span dir=ltr>${esc(x.t)}</span><small>${(x.m/1000).toFixed(1)}s</small></div>`).join('')||'<span class=mut>فعلاً چیزی نیست.</span>'}</div>
   <h2>کلمات دشوار 🔥</h2><div class=card>${hard.map(h=>`<div class=w><span dir=ltr>${esc(h.t)}</span><small>${h.m}× اشتباه · ${esc(h.l)}</small></div>`).join('')||'<span class=mut>فعلاً چیزی نیست.</span>'}</div></section>`;
 }
-const communityView=createCommunityView({cfg,lists,sessions,streak,getUser:()=>user,getSocial:()=>SOCIAL,esc,U,DAY,translate:tr});
+const communityView=createCommunityView({cfg,lists,sessions,streak,getUser:()=>user,getSocial:()=>SOCIAL,esc,U,DAY,translate:tr,isModerator:()=>moderator});
 function settingsView(){
   const c=cfg();
   return `<section class="settings-page"><button class=link data-a=home>← بازگشت</button><h1>تنظیمات</h1><div class=card>
@@ -726,7 +728,7 @@ const H={
 const LEARN=initLearning({get,put,lists,getL,sessions,begin,info,say,tts,sched,retrievability,esc,U,tr,toast,lang:()=>lang,logger,render,setView:v=>{view=v}});
 Object.assign(views,LEARN.views);
 Object.assign(H,LEARN.actions);
-Object.assign(H,createSocialActions({getCloud:()=>cloud,getUser:()=>user,getSocial:()=>SOCIAL,setSocial:value=>{SOCIAL=value},setView:value=>{view=value},render,toast,query:s=>$(s),promptUser:(message,initial)=>prompt(message,initial),logger,translate:tr}));
+Object.assign(H,createSocialActions({getCloud:()=>cloud,getUser:()=>user,getSocial:()=>SOCIAL,setSocial:value=>{SOCIAL=value},setView:value=>{view=value},render,toast,query:s=>$(s),promptUser:(message,initial)=>prompt(message,initial),logger,translate:tr,isModerator:()=>moderator}));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&H[b.dataset.a])H[b.dataset.a](b.dataset.v,b.dataset.m)});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('[data-a]')&&!['BUTTON','INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)){const b=e.target.closest('[data-a]');if(b&&H[b.dataset.a]){e.preventDefault();H[b.dataset.a](b.dataset.v,b.dataset.m)}}if(e.key==='Enter'&&e.target.id==='ans'&&Q){Q.fb?H.next():H.check()}
   if(view==='quiz'&&e.altKey&&Q){if(e.code==='KeyR'){e.preventDefault();H.say()}if(e.code==='KeyS'){e.preventDefault();H.slow()}}});
