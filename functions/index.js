@@ -70,6 +70,7 @@ exports.submitChallengeScore = callable(async request => {
     const checked = validateChallengeSubmission(challenge.words, answers);
     if (!checked.valid) throw new HttpsError('invalid-argument', 'Answers do not match the challenge.');
     if (challenge.scores?.[uid]) throw new HttpsError('already-exists', 'A score has already been submitted.');
+    if (Object.keys(challenge.scores || {}).length >= 100) throw new HttpsError('resource-exhausted', 'This challenge has reached its participant limit.');
     const now = Date.now();
     result = { score: checked.score, total: checked.total, at: now };
     tx.update(challengeRef, { scores: { ...(challenge.scores || {}), [uid]: { name: displayName, ...result } } });
@@ -92,7 +93,7 @@ exports.submitChallengeScore = callable(async request => {
       }, { merge: true });
     }
   });
-  logger.info('challenge.score.validated', { uid, challengeId, score: result.score, total: result.total });
+  logger.info('challenge.score.validated', { challengeId, score: result.score, total: result.total });
   return result;
 });
 
@@ -135,20 +136,27 @@ exports.setPublicProfile = callable(async request => {
 });
 
 exports.searchPublicProfile = callable(async request => {
-  requireUser(request);
+  const uid = requireUser(request);
   const username = validateUsername(request.data?.username);
   if (!username) throw new HttpsError('invalid-argument', 'Enter a valid username.');
-  const snap = await db.doc('handles/' + username).get();
-  if (!snap.exists) return { found: false };
-  const handle = snap.data();
-  if (handle.uid === request.auth.uid) return { found: false };
+  const handleRef = db.doc('handles/' + username), rateRef = db.doc('rateLimits/' + uid);
+  let handle = null;
+  await db.runTransaction(async tx => {
+    const [snap, rate] = await Promise.all([tx.get(handleRef), tx.get(rateRef)]);
+    const today = new Date().toISOString().slice(0, 10), current = rate.exists ? rate.data() : {};
+    const count = current.searchDay === today ? Number(current.searchCount || 0) : 0;
+    if (count >= 100) throw new HttpsError('resource-exhausted', 'Daily profile search limit reached.');
+    tx.set(rateRef, { searchDay: today, searchCount: count + 1 }, { merge: true });
+    handle = snap.exists ? snap.data() : null;
+  });
+  if (!handle || handle.uid === uid) return { found: false };
   return { found: true, uid: handle.uid, username: handle.username, displayName: handle.displayName };
 });
 
 exports.sendFriendRequest = callable(async request => {
   const uid = requireUser(request);
   const targetUid = String(request.data?.targetUid || '');
-  if (!targetUid || targetUid === uid || targetUid.length > 128) throw new HttpsError('invalid-argument', 'Invalid friend.');
+  if (!targetUid || targetUid.includes('/') || targetUid === uid || targetUid.length > 128) throw new HttpsError('invalid-argument', 'Invalid friend.');
   const [senderSnap, targetSnap] = await Promise.all([db.doc('profiles/' + uid).get(), db.doc('profiles/' + targetUid).get()]);
   if (!targetSnap.exists) throw new HttpsError('not-found', 'Profile not found.');
   if (!senderSnap.exists || !senderSnap.data().username) throw new HttpsError('failed-precondition', 'Create your public profile before adding friends.');
@@ -201,7 +209,7 @@ exports.reportUser = callable(async request => {
   const targetUid = String(request.data?.targetUid || '');
   const category = String(request.data?.category || '');
   const detail = String(request.data?.detail || '').trim().slice(0, 500);
-  if (!targetUid || targetUid === uid || targetUid.length > 128 || !['spam','harassment','impersonation','other'].includes(category)) throw new HttpsError('invalid-argument', 'Invalid report.');
+  if (!targetUid || targetUid.includes('/') || targetUid === uid || targetUid.length > 128 || !['spam','harassment','impersonation','other'].includes(category)) throw new HttpsError('invalid-argument', 'Invalid report.');
   if (!(await db.doc('profiles/' + targetUid).get()).exists) throw new HttpsError('not-found', 'Profile not found.');
   const ref = db.collection('reports').doc(), rateRef = db.doc('rateLimits/' + uid);
   await db.runTransaction(async tx => {
