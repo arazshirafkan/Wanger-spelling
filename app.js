@@ -7,6 +7,7 @@ import {createUiState, resetSearchState} from './src/core/state.js';
 import {createLogger} from './src/core/logger.js';
 import {createSocialClient} from './src/services/social-client.js';
 import {createCommunityView} from './src/community/community-view.js';
+import {fisherYates} from './src/domain/learning-queues.js';
 import {createSocialActions} from './src/community/social-actions.js';
 import {loadNamespace, namespaceStorageKey, readSelectedProfile, removeNamespace, saveNamespace, writeSelectedProfile} from './src/data/local-storage.js';
 import {openDatabase as openIndexedDatabase, getValue as indexedDbGet, putValue as indexedDbPut, getAllValues as indexedDbGetAll, getAllKeys as indexedDbGetAllKeys, deleteValue as indexedDbDelete} from './src/data/indexed-db.js';
@@ -602,7 +603,7 @@ const H={
   dictdl(){downloadDict()},
   async dictclr(){XW=[];try{await dbSet('xwords',[])}catch(e){}WLP=null;WL=null;WLD={};await loadWL();toast('دیکشنری اضافی پاک شد');render()},
   challenge(v){if(!cloud||!user){alert('ابتدا با Google وارد شو');return}
-    const l=getL(v),ws=l.words.map(w=>w.t).sort(()=>Math.random()-.5).slice(0,10);if(!ws.length)return;
+    const l=getL(v),ws=fisherYates(l.words.map(w=>w.t)).slice(0,10);if(!ws.length)return;
     cloud.chNew({fromUid:user.uid,fromName:(cfg().lbn||user.displayName||'').slice(0,24),words:ws,scores:{},at:Date.now()}).then(async r=>{
       const attempt=await cloud.chStart(r.id);const url=location.origin+location.pathname+'#c='+r.id;
       (navigator.share?navigator.share({text:url}):navigator.clipboard.writeText(url).then(()=>toast('لینک چالش کپی شد؛ برای دوستت بفرست'))).catch(()=>prompt('لینک چالش',url));
@@ -665,7 +666,7 @@ const H={
     const x=window.open('','_blank');if(!x){alert('پنجره‌ی جدید مسدود شد');return}x.document.write(tr(h).replace('dir=rtl',lang==='fa'?'dir=rtl':'dir=ltr'));x.document.close()},
   addpf(){const n=prompt('نام پروفایل');if(n&&n.trim()){const id=uid();put('PF',[...(get('PF',1)||[]),{id,name:n.trim()}],1);writeSelectedProfile(localStorage,id);render()}},
   delpf(){if(pinOK()&&confirm('این پروفایل و همه‌ی داده‌هایش حذف شود؟')){const p=pf;Object.keys(D).filter(k=>k.startsWith(p+'.')).forEach(k=>put(k,null,1));put('PF',(get('PF',1)||[]).filter(x=>x.id!==p),1);writeSelectedProfile(localStorage,'');render()}},
-  kq(k){const m={},c=cfg();let ws=[];lists().forEach(l=>l.words.forEach(w=>{if(w.k===k&&w.miss>0){m[w.t]=l.id;ws.push(w.t)}}));ws=ws.sort(()=>Math.random()-.5);if(c.n)ws=ws.slice(0,c.n);if(!ws.length){alert('کلمه‌ای با این نوع اشتباه نیست');return}begin('*',ws,0,[],m)},
+  kq(k){const m={},c=cfg();let ws=[];lists().forEach(l=>l.words.forEach(w=>{if(w.k===k&&w.miss>0){m[w.t]=l.id;ws.push(w.t)}}));ws=fisherYates(ws);if(c.n)ws=ws.slice(0,c.n);if(!ws.length){alert('کلمه‌ای با این نوع اشتباه نیست');return}begin('*',ws,0,[],m)},
   ics(){const [h,m]=($('#rt').value||'18:00').split(':'),d=new Date(),p=n=>String(n).padStart(2,'0'),ds=d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'T'+h+m+'00';
     const t=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Spelling//EN','BEGIN:VEVENT','UID:spelling-daily@app','DTSTAMP:'+ds,'DTSTART:'+ds,'DURATION:PT15M','RRULE:FREQ=DAILY','SUMMARY:Spelling practice','BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:Spelling practice','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/calendar'}));a.download='spelling.ics';a.click()},login(){cloud&&cloud.login()},logout(){cloud&&cloud.logout();toast('داده‌های تو روی حساب Google باقی می‌ماند')},
@@ -694,7 +695,7 @@ const H={
   quiz(v,m){
     const l=getL(v),c=cfg(),now=Date.now();
     let ws=l.words.filter(w=>m==='wrong'?w.pend:m==='due'?w.due<=now:true);
-    ws=m==='due'?ws.sort((a,b)=>a.due-b.due):ws.sort(()=>Math.random()-.5);
+    ws=m==='due'?ws.sort((a,b)=>a.due-b.due):fisherYates(ws);
     if(c.n)ws=ws.slice(0,c.n);
     if(!ws.length){alert('کلمه‌ای برای این حالت نیست');return}
     begin(v,ws.map(w=>w.t),0,[],undefined,m==='practise'?'practise':'test');
