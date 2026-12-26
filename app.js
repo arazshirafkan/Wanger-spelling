@@ -14,6 +14,7 @@ import {openDatabase as openIndexedDatabase, getValue as indexedDbGet, putValue 
 import {createRecordingStore} from './src/data/recording-store.js';
 import {initStudio} from './studio.js';
 import {initLearning} from './src/learning/learning.js';
+import {listEnglishVoices, selectPreferredEnglishVoice} from './src/speech/voice-selection.js';
 const UI_STATE=createUiState();
 const logger=createLogger();
 globalThis.addEventListener?.('error', event=>logger.error('window.error',event.error));
@@ -115,8 +116,8 @@ function info(w){
 }
 const aud={},RF=new Set();let voiceEn=null,AC;
 function mk(w,a){const o=new Audio(a.startsWith('//')?'https:'+a:a);o.preload='auto';o.onerror=()=>{aud[w]=null};aud[w]=o}
-function availableEnglishVoices(){if(!('speechSynthesis' in window))return [];const seen=new Set();return speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.replace('_','-').toLowerCase().startsWith('en')&&v.voiceURI&&!seen.has(v.voiceURI)&&seen.add(v.voiceURI)).sort((a,b)=>a.lang.localeCompare(b.lang)||a.name.localeCompare(b.name))}
-function pickVoice(){const v=availableEnglishVoices(),pv=cfg().voice;voiceEn=(pv&&v.find(x=>x.voiceURI===pv))||v.find(x=>x.lang.replace('_','-').toLowerCase()==='en-gb')||v.find(x=>x.lang.replace('_','-').toLowerCase()==='en-us')||v[0]||null}
+function availableEnglishVoices(){return 'speechSynthesis' in window?listEnglishVoices(speechSynthesis.getVoices()):[]}
+function pickVoice(){voiceEn=selectPreferredEnglishVoice(availableEnglishVoices(),cfg().voice)}
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=()=>{pickVoice();if(view==='settings')render()}}
 function tts(t,r,vu){
   if(!('speechSynthesis' in window)){toast('مرورگر شما پخش صدا را پشتیبانی نمی‌کند');return}
