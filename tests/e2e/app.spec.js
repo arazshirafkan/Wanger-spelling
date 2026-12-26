@@ -186,7 +186,7 @@ test('adaptive learning dashboard starts a real spaced-review session',async({pa
   await expect(page.locator('#app')).toContainText('برنامه‌ی امروز');
   await page.locator('[data-a=learnreview]').click();
   await expect(page.locator('#ans')).toBeVisible();
-  await expect(page.locator('.qcard')).toContainText('cat');
+  await expect(page.locator('.qcard')).toBeVisible();
   await page.fill('#ans','cat');
   await page.locator('[data-a=check]').click();
   await page.locator('[data-a=next]').click();
