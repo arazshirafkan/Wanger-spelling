@@ -70,6 +70,14 @@ global.document = {
   const easyWord = listValues()[0].words.find(item => item.t === 'approach');
   assert.equal(easyWord.mastery.recall, true);
   assert.deepEqual(ratings.at(-1), {ok:true, fast:true}, 'Easy uses the scheduler fast interval');
+  global.fetch = async () => ({ok:true,json:async()=>[{phonetic:'/ˈθɔːt.fəl/',meanings:[{definitions:[{definition:'Showing careful consideration for the needs of others.',example:'That was a thoughtful gesture.'}]}]}]});
+  await api.actions.vocabLookup('thoughtful');
+  api.actions['vocab-add']('thoughtful');
+  const savedLookup = listValues()[0].words.find(item => item.t === 'thoughtful');
+  assert.equal(savedLookup.definition, 'Showing careful consideration for the needs of others.', 'dictionary definitions are persisted with saved words');
+  const reloadedApi = initVocabulary({get:key=>data[key],put:(key,value)=>{data[key]=value;},lists:listValues,getL:id=>data['L_'+id],info:()=>null,say(){},sched(word,ok,now=Date.now(),fast=false){word.due=now+(ok?(fast?48:24)*3600000:0);},esc:value=>String(value).replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c])),toast(){},setView:value=>{currentView=value;},render(){}});
+  reloadedApi.actions['vocab-open']('thoughtful');
+  assert.match(reloadedApi.views.worddetail(), /Showing careful consideration/, 'saved dictionary definitions remain available after reinitialising the learning module');
   api.actions['vocab-sentence']('reluctant');
   api.actions['vocab-sentence-save']();
   api.actions['vocab-usage-submit']();
