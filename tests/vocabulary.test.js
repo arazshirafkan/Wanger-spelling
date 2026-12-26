@@ -7,6 +7,7 @@ global.document = {
 (async () => {
   const { initVocabulary } = await import('../src/learning/vocabulary.js');
   const data = {};
+  const ratings = [];
   let currentView = '';
   const listValues = () => Object.keys(data).filter(k => k.startsWith('L_')).map(k => data[k]);
   global.elements = {
@@ -22,7 +23,7 @@ global.document = {
     getL: id => data['L_'+id],
     info: () => null,
     say() {},
-    sched(word, ok) { word.due = Date.now() + (ok ? 86400000 : 0); },
+    sched(word, ok, now = Date.now(), fast = false) { ratings.push({ok, fast}); word.due = now + (ok ? (fast ? 48 : 24) * 3600000 : 0); },
     esc: value => String(value).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),
     toast() {},
     setView: value => { currentView = value; },
@@ -47,6 +48,28 @@ global.document = {
   api.actions['vocab-rate']('good');
   word = listValues()[0].words[0];
   assert.equal(word.mastery.recall, true);
+  api.actions['vocab-recall']('consistent');
+  api.actions['vocab-reveal']();
+  api.actions['vocab-rate']('hard');
+  let hardWord = listValues()[0].words.find(item => item.t === 'consistent');
+  assert.equal(hardWord.mastery.recall, true, 'Hard is a successful but difficult recall');
+  assert.equal(hardWord.miss || 0, 0, 'Hard does not count as a failed recall');
+  assert.ok(hardWord.due > Date.now() && hardWord.due < Date.now() + 86400000, 'Hard schedules an earlier review than Good');
+  assert.deepEqual(ratings.at(-1), {ok:true, fast:false});
+  api.actions['vocab-recall']('consistent');
+  api.actions['vocab-reveal']();
+  api.actions['vocab-rate']('again');
+  hardWord = listValues()[0].words.find(item => item.t === 'consistent');
+  assert.equal(hardWord.mastery.recall, false, 'Again does not pass recall');
+  assert.equal(hardWord.miss, 1, 'Again increments the failed-recall counter');
+  assert.equal(hardWord.due <= Date.now(), true, 'Again makes the word due immediately');
+  assert.deepEqual(ratings.at(-1), {ok:false, fast:false});
+  api.actions['vocab-recall']('approach');
+  api.actions['vocab-reveal']();
+  api.actions['vocab-rate']('easy');
+  const easyWord = listValues()[0].words.find(item => item.t === 'approach');
+  assert.equal(easyWord.mastery.recall, true);
+  assert.deepEqual(ratings.at(-1), {ok:true, fast:true}, 'Easy uses the scheduler fast interval');
   api.actions['vocab-sentence']('reluctant');
   api.actions['vocab-sentence-save']();
   api.actions['vocab-usage-submit']();
