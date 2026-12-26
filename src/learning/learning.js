@@ -1,6 +1,7 @@
 // Adaptive language-learning workspace. Uses the app's existing profile-aware storage and FSRS scheduler.
 import { buildLearningQueues, buildUniqueChoices, fisherYates, normalizeSpeechTranscript, evaluateSpeechTranscript } from '../domain/learning-queues.js';
 import { buildGeminiContents } from '../domain/conversation.js';
+import { initVocabulary } from './vocabulary.js';
 export function initLearning(X) {
   const { get, put, lists, getL, sessions, begin, info, say, tts, sched, retrievability, esc, U, tr, toast, lang, logger } = X;
   const $ = (s) => document.querySelector(s);
@@ -121,5 +122,6 @@ export function initLearning(X) {
   };
   document.addEventListener('change',e=>{if(e.target.id==='learn-goal')actions.learnGoal(e.target.value);if(e.target.id==='learn-accent')actions.learnAccent(e.target.value);});
   document.addEventListener('submit',e=>{if(e.target.id==='learn-tutor-form'){e.preventDefault();const input=$('#learn-prompt'),value=input?.value||'';if(input)input.value='';actions.learnTutorSubmit(value);}});
-  return { views, actions };
+  const vocabulary = initVocabulary(X);
+  return { views: { ...views, ...vocabulary.views }, actions: { ...actions, ...vocabulary.actions } };
 }
