@@ -203,7 +203,7 @@ test('practice lab produces a multiple-choice exercise from saved words',async({
   await page.locator('#nav [data-a=learning]').click();
   await page.locator('[data-a=learnpractice]').click();
   await expect(page.locator('.learning-question')).toBeVisible();
-  await expect(page.locator('.learning-options button')).toHaveCount(1);
+  await expect(page.locator('.learning-options button')).toHaveCount(4);
   await page.locator('.learning-options button').first().click();
   await expect(page.locator('.learning-good, .learning-bad')).toBeVisible();
 });
