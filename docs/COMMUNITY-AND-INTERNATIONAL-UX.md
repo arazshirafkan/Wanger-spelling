@@ -5,10 +5,10 @@ The dedicated Community tab brings together friendly challenges from a selected 
 
 ## Privacy and account controls
 - Google sign-in is required for cloud challenges and the global leaderboard. Local learning remains available without signing in.
-- Leaderboard participation is opt-in. The app publishes only the chosen display name, seven-day practice count, and XP, not email addresses or vocabulary list contents.
-- Turning off leaderboard participation deletes the signed-in user's own leaderboard document. Firestore rules permit a user to delete only their own record.
-- On sign-in, the app reconciles the stored opt-in preference by republishing an opted-in entry or deleting an entry when participation is off.
-- Challenge documents can be fetched by a known shared ID; collection listing is denied. A participant can submit only one score under their own UID.
+- Leaderboard participation is opt-in. The app publishes only a display name and server-derived weekly challenge words/XP, not email addresses or vocabulary list contents.
+- Turning off leaderboard participation calls a trusted function that deletes the user's leaderboard entry. Clients cannot create, update, or delete leaderboard documents.
+- On sign-in, the app reconciles the stored opt-in preference through a trusted callable. Old client-reported XP is not imported into the server-owned leaderboard.
+- Challenge documents can be fetched by a known shared ID; collection listing is denied. A participant can submit only one server-validated score under their own UID; direct client writes are denied.
 
 ## Integrity limitations
 The global leaderboard is updated only by trusted Cloud Functions after challenge answers are checked against the canonical challenge words. Firestore rules deny client writes to scores and leaderboard documents. The server also enforces a minimum/maximum attempt duration and one submitted score per user. This raises the cost of score forgery but cannot prove that a human completed the test unaided; do not use it for cash prizes or high-stakes competition.
