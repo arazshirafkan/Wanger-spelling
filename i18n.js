@@ -584,4 +584,5 @@ This attempt is not available.|این تلاش معتبر یا در دسترس �
 گزارش بررسی شد|Report reviewed|Жалоба рассмотрена|举报已审核
 اقدام انجام شد|Action taken|Приняты меры|已采取措施
 بسته شد|Closed|Закрыто|已关闭
+نام نمایشی، تعداد واژه‌های چالشِ اعتبارسنجی‌شده در این هفته و XP منتشر می‌شود.|Your display name, server-validated challenge words this week, and XP are shared.|Публикуются имя, проверенные сервером слова из испытаний за неделю и XP.|将公开显示名称、本周经服务器验证的挑战词数和 XP。
 `;
