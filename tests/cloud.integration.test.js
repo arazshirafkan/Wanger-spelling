@@ -60,19 +60,16 @@ async function main() {
     }));
     const sharedChallenge = await assertSucceeds(getDoc(doc(bob, 'challenges/challenge-1')));
     if (!sharedChallenge.exists()) throw new Error('Challenge was not readable by its participant');
-    await assertSucceeds(updateDoc(doc(bob, 'challenges/challenge-1'), {
-      'scores.bob': { name: 'Bob', score: 2, total: 2, at: Date.now() },
-    }));
     await assertFails(updateDoc(doc(bob, 'challenges/challenge-1'), {
-      'scores.alice': { name: 'Alice', score: 2, total: 2, at: Date.now() },
+      'scores.bob': { name: 'Bob', score: 2, total: 2, at: Date.now() },
     }));
 
     // Public opt-in leaderboard: write and read the real collection.
-    await assertSucceeds(setDoc(doc(alice, 'boards/alice'), {
+    await assertFails(setDoc(doc(alice, 'boards/alice'), {
       name: 'Alice', w7: 42, xp: 120, at: Date.now(),
     }));
     const board = await assertSucceeds(getDocs(query(collection(bob, 'boards'))));
-    if (!board.docs.some(d => d.id === 'alice' && d.data().w7 === 42)) throw new Error('Leaderboard entry missing');
+    if (board.docs.some(d => d.id === 'alice')) throw new Error('A client forged a leaderboard entry');
     await assertFails(setDoc(doc(bob, 'boards/alice'), {
       name: 'Bob', w7: 1, xp: 1, at: Date.now(),
     }));
