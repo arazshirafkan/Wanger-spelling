@@ -30,6 +30,9 @@ global.document = {
   });
   assert.match(api.views.vocabdiscover(), /WORD DISCOVERY/);
   assert.match(api.views.vocabreading(), /VOCABULARY IN CONTEXT/);
+  api.actions.vocabreading();
+  assert.equal(currentView, 'vocabreading', 'the learning dashboard action opens contextual reading');
+  assert.match(api.views.vocabreading(), /A new project at work/);
   api.actions['vocab-open']('reluctant');
   assert.match(api.views.worddetail(), /reluctant/);
   api.actions['vocab-add']('reluctant');
