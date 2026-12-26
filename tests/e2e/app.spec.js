@@ -221,6 +221,11 @@ test('listening dictation launches the existing audio-first quiz flow',async({pa
 });
 
 test('community workspace exposes opt-in leaderboard and friendly challenge controls',async({page})=>{
+  await page.fill('#nl','Community test');
+  await page.locator('[data-a=newlist]').click();
+  await page.fill('#sq','cat');
+  await page.locator('[data-a=addone][data-v=cat]').click();
+  await page.locator('#nav [data-a=home]').click();
   await page.locator('#nav [data-a=community]').click();
   await expect(page.locator('.community-page')).toBeVisible();
   await expect(page.locator('.community-hero h1')).toContainText('رقابت سالم');
