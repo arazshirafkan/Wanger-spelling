@@ -16,7 +16,7 @@ const firestore = {
   orderBy: (...args) => ({ kind: 'orderBy', args }),
   limit: (...args) => ({ kind: 'limit', args }),
   getDoc: async ref => snapshots.profile,
-  getDocs: async ref => ref.args[0].args[0][1] === 'friendships' ? snapshots.friends : ref.args[0].args[0][1] === 'friendRequests' ? snapshots.requests : snapshots.notifications,
+  getDocs: async ref => ref.args[0].args[0] === 'friendships' ? snapshots.friends : ref.args[0].args[0] === 'friendRequests' ? snapshots.requests : snapshots.notifications,
   updateDoc: async (...args) => calls.push(['updateDoc', ...args])
 };
 const call = name => payload => { calls.push([name, payload]); return Promise.resolve({ data: { ok: true } }); };
@@ -30,6 +30,6 @@ const call = name => payload => { calls.push([name, payload]); return Promise.re
   await client.markNotificationRead('n1');
   assert.ok(calls.some(x => x[0] === 'setPublicProfile'));
   assert.ok(calls.some(x => x[0] === 'updateDoc'));
-  assert.throws(() => createSocialClient({ db: {}, firestore, call, getUid: () => null }).load(), /Authentication required/);
+  await assert.rejects(createSocialClient({ db: {}, firestore, call, getUid: () => null }).load(), /Authentication required/);
   console.log('Social client service tests passed');
 })().catch(error => { console.error(error); process.exitCode = 1; });
