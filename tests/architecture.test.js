@@ -17,6 +17,8 @@ const fsrs = read('src/domain/fsrs.js');
 const quiz = read('src/domain/quiz.js');
 const statistics = read('src/domain/statistics.js');
 const state = read('src/core/state.js');
+const logger = read('src/core/logger.js');
+const socialClient = read('src/services/social-client.js');
 const localStorageModule = read('src/data/local-storage.js');
 const indexedDbModule = read('src/data/indexed-db.js');
 const recordingStore = read('src/data/recording-store.js');
@@ -53,6 +55,10 @@ assert.ok(quiz.includes('export function isQuizAnswerCorrect('));
 assert.ok(app.includes("from './src/domain/statistics.js'"));
 assert.ok(statistics.includes('export function calculateStreak('));
 assert.ok(statistics.includes('export function buildDailyStats('));
+assert.ok(app.includes("from './src/core/logger.js'"));
+assert.ok(logger.includes('export function createLogger('));
+assert.ok(app.includes("from './src/services/social-client.js'"));
+assert.ok(socialClient.includes('export function createSocialClient('));
 assert.ok(app.includes("from './src/core/state.js'"));
 assert.ok(state.includes('export function createUiState('));
 assert.ok(state.includes('export function resetSearchState('));
@@ -70,6 +76,8 @@ for (const binding of ['namespaceStorageKey','loadNamespace','saveNamespace','re
 }
 assert.ok(stateTests.includes('reset must preserve the shared search-state object identity'));
 assert.ok(loader.includes('src/core/state.js'));
+assert.ok(loader.includes('src/core/logger.js'));
+assert.ok(loader.includes('src/services/social-client.js'));
 assert.ok(loader.includes('src/data/local-storage.js'));
 assert.ok(loader.includes('src/data/indexed-db.js'));
 assert.ok(loader.includes('src/domain/statistics.js'));
@@ -101,6 +109,8 @@ for (const file of [
   'tests/state.test.js',
   'tests/storage.test.js',
   'src/core/state.js',
+  'src/core/logger.js',
+  'src/services/social-client.js',
   'src/data/local-storage.js',
   'src/data/indexed-db.js',
   'src/data/recording-store.js',
