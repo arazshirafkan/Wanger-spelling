@@ -496,7 +496,6 @@ Gemini پاسخ نداد|Gemini did not respond|Gemini не ответил|Gemin
 فهرست واژه‌ها|Vocabulary list|Список слов|词汇表
 ساخت چالش و شروع آزمون|Create challenge and start test|Создать соревнование и начать тест|创建挑战并开始测试
 برای ساخت چالش، ابتدا یک فهرست واژه بساز.|Create a vocabulary list before starting a challenge.|Сначала создайте список слов.|请先创建词汇表再发起挑战。
-جدول امتیاز جهانی|Global leaderboard|Глобальная таблица лидеров|全球排行榜
 فقط کاربران داوطلب در رتبه‌بندی دیده می‌شوند.|Only people who opt in appear on the leaderboard.|В таблице отображаются только участники, давшие согласие.|只有主动加入的用户才会显示在排行榜中。
 نمایش در جدول فعال است|Leaderboard participation is on|Участие в рейтинге включено|已开启排行榜展示
 نام نمایشی، تعداد واژه‌های هفته و XP منتشر می‌شود.|Your display name, weekly word count and XP are shared.|Публикуются имя, число слов за неделю и XP.|将公开显示名称、本周词数和 XP。
@@ -516,6 +515,5 @@ Gemini پاسخ نداد|Gemini did not respond|Gemini не ответил|Gemin
 در حال دریافت رتبه‌بندی…|Loading leaderboard…|Загрузка рейтинга…|正在加载排行榜…
 هنوز کسی در جدول ثبت‌نام نکرده است.|No one has joined the leaderboard yet.|Пока никто не присоединился к рейтингу.|还没有人加入排行榜。
 دریافت جدول ممکن نشد. اتصال را بررسی کن.|Could not load the leaderboard. Check your connection.|Не удалось загрузить рейтинг. Проверьте подключение.|无法加载排行榜，请检查网络连接。
-
 رفتن به محتوا|Skip to content|Перейти к содержимому|跳至内容
 `;
