@@ -37,12 +37,12 @@ export function buildLearningQueues(words, now, getRetrievability) {
   return { all: unique, fresh, due, hard, forgotten };
 }
 
-export function buildUniqueChoices(target, candidates, limit = 4, random = Math.random) {
-  const targetKey = normalizeWord(target?.t);
+export function buildUniqueChoices(target, candidates, limit = 4, random = Math.random, keyFn = word => word?.t) {
+  const targetKey = normalizeWord(keyFn(target));
   if (!targetKey) return [];
   const unique = new Map();
   for (const candidate of candidates || []) {
-    const key = normalizeWord(candidate?.t);
+    const key = normalizeWord(keyFn(candidate));
     if (!key || key === targetKey || unique.has(key)) continue;
     unique.set(key, candidate);
   }
