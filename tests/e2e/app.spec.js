@@ -283,3 +283,40 @@ test('interface direction switches cleanly between RTL and LTR',async({page})=>{
   await page.selectOption('#lng','fa');
   await expect(page.locator('html')).toHaveAttribute('dir','rtl');
 });
+
+test('vocabulary discovery requires recall and productive use before mastery',async({page})=>{
+  await page.fill('#nl','Vocabulary mastery');
+  await page.locator('[data-a=newlist]').click();
+  await page.locator('#nav [data-a=learning]').click();
+  await page.locator('[data-a=vocabdiscover]').click();
+  await page.locator('[data-a=vocab-open][data-v=reluctant]').click();
+  await expect(page.locator('.vocab-detail h1')).toContainText('reluctant');
+  await page.locator('[data-a=vocab-add]').click();
+  await page.locator('[data-a=vocab-recall]').click();
+  await page.locator('[data-a=vocab-reveal]').click();
+  await page.locator('[data-a=vocab-rate][data-v=good]').click();
+  await page.locator('[data-a=vocab-sentence]').click();
+  await page.fill('#vocab-sentence','She was reluctant to accept the offer.');
+  await page.locator('[data-a=vocab-sentence-save]').click();
+  await page.locator('#vocab-usage-confirm').check();
+  await page.locator('[data-a=vocab-usage-submit]').click();
+  const mastery=await page.evaluate(()=>{
+    const key=Object.keys(localStorage).find(name=>name.startsWith('sp2_'));
+    const records=JSON.parse(localStorage.getItem(key)||'{}');
+    const list=Object.values(records).find(item=>item?.v?.words?.some(word=>word.t==='reluctant'));
+    return list?.v?.words?.find(word=>word.t==='reluctant')?.mastery;
+  });
+  expect(mastery).toMatchObject({recall:true,usage:true,mastered:true});
+});
+
+test('contextual reading opens tappable vocabulary profiles',async({page})=>{
+  await page.fill('#nl','Reading practice');
+  await page.locator('[data-a=newlist]').click();
+  await page.locator('#nav [data-a=learning]').click();
+  await page.locator('[data-a=vocabreading]').click();
+  await page.locator('[data-a=vocab-context][data-v=university]').click();
+  await expect(page.locator('.vocab-story')).toContainText('Preparing for an exam');
+  await page.locator('[data-a=vocab-context-word][data-v=approach]').click();
+  await expect(page.locator('.vocab-detail h1')).toContainText('approach');
+});
+
