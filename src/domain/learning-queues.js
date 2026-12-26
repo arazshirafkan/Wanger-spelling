@@ -19,7 +19,7 @@ export function buildLearningQueues(words, now, getRetrievability) {
     seen.add(key);
     unique.push(word);
   }
-  const fresh = unique.filter(w => !Number(w.l) && !Number(w.s) && !Number(w.box));
+  const fresh = unique.filter(w => !Number(w.l) && !Number(w.s) && !Number(w.box) && !Number(w.miss) && !w.pend);
   const reviewed = unique.filter(w => !fresh.includes(w));
   const due = reviewed.filter(w => Number.isFinite(Number(w.due)) && Number(w.due) <= now)
     .sort((a, b) => Number(a.due || 0) - Number(b.due || 0));
