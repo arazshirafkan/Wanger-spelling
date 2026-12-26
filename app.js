@@ -1,6 +1,6 @@
 import {TXT} from './i18n.js';
 import {SENT,DICT,MEAN} from './data.js';
-import {fsrs} from './src/domain/fsrs.js';
+import {fsrs, retrievability} from './src/domain/fsrs.js';
 import {isQuizAnswerCorrect, makeMissingPattern, scrambleWord} from './src/domain/quiz.js';
 import {calculateStreak, calculateXp, calculateLevel, countTodayWords, buildDailyStats, buildWeeklyStats, buildActivityCounts, countSessionKinds, getAchievements, collectSlowWords, collectHardWords, summarizeListSessions, buildFamilyLeaderboard} from './src/domain/statistics.js';
 import {createUiState, resetSearchState} from './src/core/state.js';
@@ -699,7 +699,7 @@ const H={
   export(){localStorage.setItem('sp_bk',Date.now());const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='spelling-backup-'+day(Date.now())+'.json';a.click()},
   imp(){$('#fi').click()},csv(){$('#cf').click()}
 };
-const LEARN=initLearning({get,put,lists,getL,sessions,begin,info,say,tts,sched,esc,U,tr,toast,lang:()=>lang,render,setView:v=>{view=v}});
+const LEARN=initLearning({get,put,lists,getL,sessions,begin,info,say,tts,sched,retrievability,esc,U,tr,toast,lang:()=>lang,render,setView:v=>{view=v}});
 Object.assign(views,LEARN.views);
 Object.assign(H,LEARN.actions);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&H[b.dataset.a])H[b.dataset.a](b.dataset.v,b.dataset.m)});
