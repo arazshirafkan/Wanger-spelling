@@ -16,7 +16,7 @@ const firestore = {
   orderBy: (...args) => ({ kind: 'orderBy', args }),
   limit: (...args) => ({ kind: 'limit', args }),
   getDoc: async ref => snapshots.profile,
-  getDocs: async ref => ref.args[0].args[0] === 'friendships' ? snapshots.friends : ref.args[0].args[0] === 'friendRequests' ? snapshots.requests : snapshots.notifications,
+  getDocs: async ref => ref.args[0].args[1] === 'friendships' ? snapshots.friends : ref.args[0].args[1] === 'friendRequests' ? snapshots.requests : snapshots.notifications,
   updateDoc: async (...args) => calls.push(['updateDoc', ...args])
 };
 const call = name => payload => { calls.push([name, payload]); return Promise.resolve({ data: { ok: true } }); };
