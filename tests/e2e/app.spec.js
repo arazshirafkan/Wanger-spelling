@@ -188,7 +188,7 @@ test('adaptive learning dashboard starts a real spaced-review session',async({pa
     if (!record) throw new Error('Could not locate seeded vocabulary list');
     const word = record.v.words.find(item => item.t === 'cat');
     word.l = Date.now() - 86400000;
-    word.s = 1;
+    word.s = 30;
     word.box = 1;
     word.due = 0;
     word.miss = 0;
