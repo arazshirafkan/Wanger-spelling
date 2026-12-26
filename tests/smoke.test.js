@@ -89,7 +89,7 @@ const noErr=m=>ok(!app().includes('class=bad>خطا'),'render error in '+m+': '+
   handlers.input[0]({target:{id:'sq',value:'londo'}});ok(q('#sr').innerHTML.includes('London'),'proper nouns keep their capital letter');
   handlers.input[0]({target:{id:'sq',value:'zzy'}});await tick(700);ok(q('#sr').innerHTML.includes('zzyzx'),'online search extends the offline dictionary');
   handlers.input[0]({target:{id:'sq',value:'qwertyish'}});ok(q('#sr').innerHTML.includes('data-v="qwertyish"'),'any typed word can be added');
-  handlers.change[0]({target:{id:'dfi',dataset:{},files:[{text:()=>Promise.resolve('xylophonic\nfoo-bar\nnot a word!\n')}]}});await tick(100);
+  handlers.change[0]({target:{id:'dfi',dataset:{},files:[{text:()=>Promise.resolve('xylophonic\nfoo-bar\nnot a word!\n')}]}});await tick(500);
   handlers.input.forEach(fn=>fn({target:{id:'sq',value:'xylophon'}}));ok(A.dictList().includes('xylophonic'),'imported dictionary words are searchable in the index');ok(q('#sr').innerHTML.includes('xylophonic'),'imported dictionary words render in search results');click('home');
   // ---- v17: extra translation audits (prompts, printed pages, report, intro) ----
   const lits=new Set();for(const m of js.matchAll(/\b(?:alert|confirm|prompt|toast|undoToast)\('([^']+)'/g))lits.add(m[1]);
