@@ -34,7 +34,7 @@ export function initLearning(X) {
     begin('*', selected.map(w=>w.t), 0, [], map, 'review');
   };
   const buildPractice = () => {
-    const candidates = hardWords().length ? hardWords() : dueWords().length ? dueWords() : allWords();
+    const candidates = forgottenWords().length ? forgottenWords() : hardWords().length ? hardWords() : dueWords().length ? dueWords() : newWords().length ? newWords() : allWords();
     const pool = shuffle([...new Map(candidates.map(w => [String(w.t).trim().toLowerCase(), w])).values()]).slice(0,30);
     if (!pool.length) { toast('اول یک فهرست واژه بساز.'); return; }
     const target = pick(pool), meaning = target.tr || info(target.t)?.d || '';
