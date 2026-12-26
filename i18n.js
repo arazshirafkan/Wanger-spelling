@@ -536,7 +536,7 @@ Gemini پاسخ نداد|Gemini did not respond|Gemini не ответил|Gemin
 جست‌وجو|Search|Поиск|搜索
 نتیجه‌ی جست‌وجو اینجا نمایش داده می‌شود.|Search results will appear here.|Результаты поиска появятся здесь.|搜索结果会显示在这里。
 افزودن دوست|Add friend|Добавить в друзья|添加好友
-گزارش|Report|Пожаловаться|举报
+گزارش تخلف|Report abuse|Пожаловаться на нарушение|举报违规行为
 دوستان من|My friends|Мои друзья|我的好友
 هنوز دوستی اضافه نکرده‌ای.|You have not added any friends yet.|Вы ещё не добавили друзей.|你还没有添加好友。
 درخواست‌های دوستی|Friend requests|Запросы в друзья|好友请求
@@ -546,7 +546,6 @@ Gemini پاسخ نداد|Gemini did not respond|Gemini не ответил|Gemin
 اعلان‌ها|Notifications|Уведомления|通知
 درخواست دوستی|Friend request|Запрос в друзья|好友请求
 درخواست پذیرفته شد|Friend request accepted|Запрос в друзья принят|好友请求已接受
-نتیجه‌ی چالش|Challenge result|Результат испытания|挑战结果
 اعلان تازه‌ای وجود ندارد.|There are no new notifications.|Новых уведомлений нет.|没有新通知。
 به‌روزرسانی اطلاعات اجتماعی|Refresh social data|Обновить социальные данные|刷新社交信息
 برای ساخت پروفایل و استفاده از دوستان، با Google وارد شو.|Sign in with Google to create a profile and use friends.|Войдите через Google, чтобы создать профиль и пользоваться друзьями.|使用 Google 登录以创建个人资料并使用好友功能。
