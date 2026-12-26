@@ -14,7 +14,7 @@ The dedicated Community tab brings together friendly challenges from a selected 
 The global leaderboard uses client-reported practice totals and XP. Firestore rules validate ownership, field types, and bounds, but cannot prove a reported score came from a genuine test session. This is a casual motivation feature, not a cheat-proof competitive ranking, and must not be used for prizes, cash, or high-stakes competition. Strong integrity would require trusted server-side scoring and server-owned progression records.
 
 ## International UX
-The Community workspace follows the app's four interface languages (Persian, English, Russian, and Simplified Chinese), root document language and direction, theme tokens, and responsive layout conventions. Seven-item mobile navigation uses horizontally scrollable, touch-sized destinations. Focus-visible states remain visible, and motion respects reduced-motion preferences.
+The Community workspace follows the app's four interface languages (Persian, English, Russian, and Simplified Chinese), root document language and direction, theme tokens, and responsive layout conventions. Seven-item mobile navigation uses horizontally scrollable, touch-sized destinations. A localized skip-to-content link is keyboard reachable; focus-visible states remain visible, and motion respects reduced-motion preferences.
 
 ## Verification
 The end-to-end suite covers the community route, opt-in state, list selection, sign-in affordance, and narrow-screen overflow. Firestore rules tests cover owner-only leaderboard deletion. CI remains the source of truth for verification.
