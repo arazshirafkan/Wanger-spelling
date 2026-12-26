@@ -585,4 +585,9 @@ This attempt is not available.|این تلاش معتبر یا در دسترس �
 اقدام انجام شد|Action taken|Приняты меры|已采取措施
 بسته شد|Closed|Закрыто|已关闭
 نام نمایشی، تعداد واژه‌های چالشِ اعتبارسنجی‌شده در این هفته و XP منتشر می‌شود.|Your display name, server-validated challenge words this week, and XP are shared.|Публикуются имя, проверенные сервером слова из испытаний за неделю и XP.|将公开显示名称、本周经服务器验证的挑战词数和 XP。
+ثبت نتیجه‌ی معتبر انجام نشد؛ آزمون را کامل و دوباره بررسی کن.|Could not submit a valid result. Complete the challenge and try again.|Не удалось отправить корректный результат. Завершите испытание и повторите попытку.|无法提交有效结果。请完成挑战后重试。
+ذخیره‌ی تنظیم رتبه‌بندی انجام نشد.|Could not save leaderboard preference.|Не удалось сохранить настройку рейтинга.|无法保存排行榜设置。
+ساخت چالش یا شروع امن آن انجام نشد.|Could not create the challenge or start a secure attempt.|Не удалось создать испытание или начать защищённую попытку.|无法创建挑战或启动安全尝试。
+چالش پیدا نشد یا امکان شروع امن آن نبود.|Challenge not found or a secure attempt could not be started.|Испытание не найдено или не удалось начать защищённую попытку.|未找到挑战或无法启动安全尝试。
+اتصال سرویس ابری برقرار نشد؛ حالت محلی همچنان فعال است.|Could not connect to cloud services. Local mode is still available.|Не удалось подключиться к облачным сервисам. Локальный режим доступен.|无法连接云服务，本地模式仍可使用。
 `;
