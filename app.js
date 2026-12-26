@@ -687,7 +687,7 @@ const H={
     put('L_'+l.id,l);render();
   },
   delword(v){const l=getL(lid),[x]=l.words.splice(+v,1);put('L_'+l.id,l);render();undoToast('کلمه حذف شد',()=>{const l2=getL(l.id);if(l2){l2.words.splice(+v,0,x);put('L_'+l.id,l2);render()}})},
-  editword(v){const l=getL(lid),w=l.words[+v],n=prompt('ویرایش (کلمه = معنی | ترفند حافظه)',w.t+(w.tr||w.nt?' = '+(w.tr||'')+(w.nt?' | '+w.nt:''):''));
+  editword(v){const l=getL(lid),w=l.words[+v],n=prompt('ویرایش (کلمه و معنی، ترفند حافظه)',w.t+(w.tr||w.nt?' = '+(w.tr||'')+(w.nt?' | '+w.nt:''):''));
     if(n&&n.trim()){const [a,...b]=n.split('='),[tr,nt]=b.join('=').split('|');w.t=a.trim();w.tr=(tr||'').trim();w.nt=(nt||'').trim()||undefined;put('L_'+l.id,l);render()}},
   share(v){const l=getL(v),j=btoa(unescape(encodeURIComponent(JSON.stringify({n:l.name,w:l.words.map(w=>[w.t,w.tr||''])})))),url=location.origin+location.pathname+'#s='+j;
     (navigator.clipboard?navigator.clipboard.writeText(url).then(()=>alert('لینک کپی شد')):Promise.reject()).catch(()=>prompt('این لینک را کپی کن',url))},
