@@ -24,15 +24,14 @@ export function createSocialClient({ db, firestore, call, getUid }) {
         firestore.getDocs(firestore.query(
           firestore.collection(db, 'friendRequests'),
           firestore.where('toUid', '==', current),
-          firestore.where('status', '==', 'pending'),
-          firestore.limit(20)
+          firestore.limit(50)
         ))
       ]);
       return {
         profile: profile.exists() ? profile.data() : null,
         friends: friends.docs.map(doc => ({ id: doc.id, ...doc.data() })),
         notifications: notifications.docs.map(doc => ({ id: doc.id, ...doc.data() })),
-        requests: requests.docs.map(doc => ({ id: doc.id, ...doc.data() }))
+        requests: requests.docs.map(doc => ({ id: doc.id, ...doc.data() })).filter(item => item.status === 'pending').slice(0, 20)
       };
     }
   };
