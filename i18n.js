@@ -473,4 +473,8 @@ Gemini پاسخ نداد|Gemini did not respond|Gemini не ответил|Gemin
 فهرست مدل‌های Gemini در دسترس نیست.|Gemini model list is unavailable.|Список моделей Gemini недоступен.|Gemini 模型列表不可用。
 مدل متنی Flash سازگار پیدا نشد.|No compatible Flash text model was found.|Совместимая текстовая модель Flash не найдена.|未找到兼容的 Flash 文本模型。
 کدام املای درست این واژه است؟|Which is the correct spelling of this word?|Как правильно пишется это слово?|这个单词的正确拼写是什么？
-کدام واژه با این معنی مطابقت دارد؟|Which word matches this meaning?|Какое слово соответствует этому значению?|哪个单词与此含义相符？`;
+کدام واژه با این معنی مطابقت دارد؟|Which word matches this meaning?|Какое слово соответствует этому значению?|哪个单词与此含义相符？
+در معرض فراموشی|At risk of forgetting|Под угрозой забывания|有遗忘风险
+پیش‌بینی بر اساس FSRS|FSRS-based prediction|Прогноз на основе FSRS|基于 FSRS 的预测
+واژه‌های در معرض فراموشی|Words at risk of forgetting|Слова под угрозой забывания|有遗忘风险的单词
+واژه با احتمال یادآوری کمتر از ۸۰٪|Words with under 80% recall probability|Слова с вероятностью воспоминания ниже 80%|回忆概率低于 80% 的单词`;
