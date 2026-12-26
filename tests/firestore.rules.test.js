@@ -94,6 +94,8 @@ async function run() {
       xp: 999999999,
       at: Date.now(),
     }));
+    await assertSucceeds(deleteDoc(doc(alice, 'boards/alice')));
+    await assertFails(deleteDoc(doc(bob, 'boards/alice')));
 
     // Challenges start with an empty score map and accept only one bounded
     // score under the authenticated participant's own UID.
