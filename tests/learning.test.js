@@ -50,6 +50,21 @@ global.document = { addEventListener() {} };
   assert.ok(calls.begin[1].includes('memory'), 'low-retrievability words are prioritized for forgetting-risk review');
   assert.equal(calls.begin[5], 'review');
 
+  const previousRandom = Math.random;
+  Math.random = () => 0;
+  global.window = { SpeechRecognition: class {
+    start() { this.onresult({ results: [[{ transcript: 'apple', confidence: 0.99 }]] }); this.onend?.(); }
+    abort() {}
+    stop() {}
+  }};
+  api.actions.learnpron();
+  api.actions.learnlisten();
+  assert.ok(Object.keys(data).some(key => key.includes('_speaking_')), 'speaking attempts are included in global daily analytics');
+  assert.equal(Object.values(data).find(value => value && typeof value === 'object' && 'reviewed' in value)?.reviewed, 2,
+    'speaking activity increments the daily learning counter');
+  delete global.window;
+  Math.random = previousRandom;
+
   api.actions.learnGoal('20');
   assert.equal(data.LEARN_META.goal, 20);
   api.actions.learnGoal('999');
