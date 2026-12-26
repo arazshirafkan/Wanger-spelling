@@ -53,7 +53,7 @@ async function main() {
     await assertFails(getDocs(query(collection(alice, 'shares'), where('to', '==', 'bob@example.com'))));
 
     // Online challenge: creator creates an unscored challenge; another UID can
-    // fetch the known ID and submit only its own bounded score exactly once.
+    // fetch the known ID, but only the trusted callable may write a validated score.
     const challenge = doc(alice, 'challenges/challenge-1');
     await assertSucceeds(setDoc(challenge, {
       fromUid: 'alice', fromName: 'Alice', words: ['cat', 'dog'], scores: {}, at: Date.now(),
