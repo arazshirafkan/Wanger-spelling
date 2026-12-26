@@ -39,9 +39,9 @@ global.document = { addEventListener() {} };
   assert.ok(calls.begin[1].includes('apple'));
   assert.ok(!calls.begin[1].includes('because'), 'repeated-error words are reserved for the hard queue');
   assert.ok(!calls.begin[1].includes('window'), 'future-due words are not included');
+  assert.equal(calls.begin[4].apple, list.id, 'multi-list review maps each word to its source list');
   api.actions.learnhard();
   assert.ok(calls.begin[1].includes('because'), 'repeated-error words are isolated in the hard queue');
-  assert.equal(calls.begin[4].apple, list.id, 'multi-list review maps each word to its source list');
 
   api.actions.learnpractice();
   assert.match(api.views.learnpractice(), /learning-options/);
