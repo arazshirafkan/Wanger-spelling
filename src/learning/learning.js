@@ -10,7 +10,7 @@ export function initLearning(X) {
   const newWords = () => allWords().filter(w => !w.l && !w.s && !w.box);
   const accuracy = () => { const ss=sessions().filter(s=>s.total>0); const n=ss.reduce((a,s)=>a+s.total,0), ok=ss.reduce((a,s)=>a+s.score,0); return n?Math.round(ok/n*100):0; };
   const level = () => { const n=allWords().length, a=accuracy(); if(n<20)return 'A1'; if(n<80)return a>=80?'A2':'A1'; if(n<180)return a>=85?'B1':'A2'; if(n<400)return a>=88?'B2':'B1'; return a>=90?'C1':'B2'; };
-  const todayKey = () => new Date().toISOString().slice(0,10);
+  const todayKey = () => new Date().toLocaleDateString('en-CA');
   const dayStats = () => (get('LEARN_DAY_'+todayKey()) || { reviewed:0, correct:0, minutes:0 });
   const saveDay = (patch) => put('LEARN_DAY_'+todayKey(), { ...dayStats(), ...patch });
   const reviewedToday = () => dayStats().reviewed || 0;
