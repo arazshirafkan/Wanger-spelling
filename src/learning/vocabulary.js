@@ -80,6 +80,7 @@ export function initVocabulary(X) {
   const views = { vocabdiscover:discoveryView, worddetail:detailView, vocabrecall:recallView, vocabsentence:sentenceView, vocabreading:readingView };
   const actions = {
     vocabdiscover(){query='';setView('vocabdiscover');render();},
+    vocabreading(){contextId='work';setView('vocabreading');render();},
     'vocab-search-submit'(){query=$('#vocab-search')?.value||'';render();},
     vocabOpen(term){selected=detail(term);setView('worddetail');render();},
     'vocab-open'(term){selected=detail(term);setView('worddetail');render();},
