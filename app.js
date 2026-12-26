@@ -159,6 +159,7 @@ async function initCloud(){
       const guest=ns==='guest'?D:{};user=u;loadNS(u.uid);
       for(const k in guest)if(!D[k]||D[k].u<guest[k].u)D[k]=guest[k];
       persist();removeNamespace(localStorage,'guest');
+      if(cfg().lb)pubBoard();else cloud.unpub();
       if(PCH){const id=PCH;PCH=null;setTimeout(()=>H.chstart(id),600)}
       unsubIn=F.onSnapshot(F.query(F.collection(db,'shares'),F.where('to','==',u.email)),sn=>{INBOX=sn.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status==='pending');if(view==='home')render()},()=>{});
       unsub=F.onSnapshot(F.collection(db,'users',u.uid,'items'),snap=>{
