@@ -99,6 +99,8 @@ export function initLearning(X) {
     learnreview(){startReview('due');}, learnhard(){startReview('hard');}, learnnew(){startReview('new');}, learnforgotten(){startReview('forgotten');},
     learnpractice(){practice=buildPractice();X.setView('learnpractice');X.render();},
     learnpron(){heard='';pronunciationResult='';pronunciationWord=pick(allWords());X.setView('learnpron');X.render();},
+    learndictation(){const seen=new Set(),entries=allWords().filter(w=>{const key=w.t.toLowerCase();if(seen.has(key))return false;seen.add(key);return true;}).slice(0,30);if(!entries.length){toast('اول یک فهرست واژه بساز.');return;}const map=Object.fromEntries(entries.map(w=>[w.t,w.listId]));begin('*',entries.map(w=>w.t),0,[],map,'test');},
+
     learntutor(){X.setView('learntutor');X.render();},
     learnchoice(v){if(!practice||practice.answered)return;practice.answer=practice.options[Number(v)];practice.answered=true;const ok=practice.answer===practice.target.t;const l=getL(practice.target.listId),w=l?.words.find(x=>x.t===practice.target.t);if(w){if(!ok){w.miss=(w.miss||0)+1;w.pend=true;w.box=0;}else{w.pend=false;w.box=Math.min((w.box||0)+1,5);}w.h=((w.h||'')+(ok?'✓':'✗')).slice(-6);sched(w,ok);put('L_'+l.id,l);}const now=Date.now();put('S_'+todayKey()+'_practice_'+Math.random().toString(36).slice(2,8),[{d:now,mode:'practice',wr:ok?[]:[practice.target.t],listId:practice.target.listId,name:practice.target.listName,score:ok?1:0,total:1,kinds:['meaning']}]);saveDay({reviewed:reviewedToday()+1,correct:(dayStats().correct||0)+(ok?1:0)});X.render();},
     learnsay(v){say(v);},
