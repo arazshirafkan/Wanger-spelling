@@ -39,6 +39,11 @@ global.document = { addEventListener() {} };
   assert.ok(!calls.begin[1].includes('window'), 'future-due words are not included');
   assert.equal(calls.begin[4].apple, list.id, 'multi-list review maps each word to its source list');
 
+  api.actions.learnpractice();
+  assert.match(api.views.learnpractice(), /learning-options/);
+  api.actions.learnchoice('0');
+  assert.ok(Object.keys(data).some(key => key.startsWith('S_') && key.includes('_practice_')), 'practice results are included in session analytics');
+
   api.actions.learnGoal('20');
   assert.equal(data.LEARN_META.goal, 20);
   api.actions.learnGoal('999');
