@@ -1,10 +1,12 @@
 {
   "name": "wanger-spelling-functions",
   "private": true,
-  "engines": { "node": "20" },
+  "engines": {
+    "node": "20"
+  },
   "main": "index.js",
   "scripts": {
-    "test": "node test/domain.test.js",
+    "test": "node --check index.js && node test/domain.test.js",
     "emulate": "firebase emulators:start --only functions,firestore"
   },
   "dependencies": {
