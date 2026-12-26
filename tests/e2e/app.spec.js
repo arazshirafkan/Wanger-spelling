@@ -181,6 +181,23 @@ test('adaptive learning dashboard starts a real spaced-review session',async({pa
   await page.locator('[data-a=newlist]').click();
   await page.fill('#sq','cat');
   await page.locator('[data-a=addone][data-v=cat]').click();
+  await page.evaluate(() => {
+    const key = Object.keys(localStorage).find(name => name.startsWith('sp2_'));
+    const records = JSON.parse(localStorage.getItem(key) || '{}');
+    const record = Object.values(records).find(item => item?.v?.words?.some(word => word.t === 'cat'));
+    if (!record) throw new Error('Could not locate seeded vocabulary list');
+    const word = record.v.words.find(item => item.t === 'cat');
+    word.l = Date.now() - 86400000;
+    word.s = 1;
+    word.box = 1;
+    word.due = 0;
+    word.miss = 0;
+    word.pend = false;
+    record.u = Date.now();
+    localStorage.setItem(key, JSON.stringify(records));
+  });
+  await page.reload();
+  await expect(page.locator('#nl')).toBeVisible();
   await page.locator('#nav [data-a=learning]').click();
   await expect(page.locator('#app h1')).toContainText('یادگیری هوشمند زبان');
   await expect(page.locator('#app')).toContainText('برنامه‌ی امروز');
@@ -233,6 +250,7 @@ test('community workspace exposes opt-in leaderboard and friendly challenge cont
   await expect(page.locator('#community-list')).toBeVisible();
   await expect(page.locator('[data-a=community-board]')).toBeVisible();
   await expect(page.locator('[data-a=community-login]')).toBeVisible();
+  await expect(page.locator('[data-a=community-login]')).toHaveCount(1);
   await page.setViewportSize({width:360,height:800});
   const dimensions=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
   expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.width+1);
