@@ -23,7 +23,7 @@ export function initVocabulary(X) {
   let selected = seeds[0], query = '', lookup = null, contextId = 'work', sentence = '', recallRevealed = false, recallPassed = false;
   const words = () => lists().flatMap(list => (list.words || []).map(word => ({...word, listId:list.id, listName:list.name})));
   const findWord = term => words().find(w => String(w.t).toLowerCase() === String(term).toLowerCase());
-  const detail = term => seeds.find(w => w.word.toLowerCase() === String(term).toLowerCase()) || lookup?.word?.toLowerCase() === String(term).toLowerCase() ? (seeds.find(w => w.word.toLowerCase() === String(term).toLowerCase()) || lookup) : {word:term, meaning:info(term)?.d || 'Definition is not available offline.', fa:'', example:info(term)?.x || '', synonyms:[], antonyms:[], collocations:[]};
+  const detail = term => { const key=String(term).toLowerCase(),seed=seeds.find(w=>w.word.toLowerCase()===key); if(seed)return seed; if(lookup?.word?.toLowerCase()===key)return lookup; const owned=findWord(term); if(owned)return {word:owned.t,meaning:owned.tr||info(term)?.d||'Definition is not available offline.',fa:owned.tr||'',ipa:owned.ipa||'',example:owned.ex||info(term)?.x||'',synonyms:owned.synonyms||[],antonyms:owned.antonyms||[],collocations:owned.collocations||[]}; return {word:term,meaning:info(term)?.d||'Definition is not available offline.',fa:'',example:info(term)?.x||'',synonyms:[],antonyms:[],collocations:[]}; };
   const ensureList = () => {
     const existing = lists()[0];
     if (existing) return existing;
