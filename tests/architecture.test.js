@@ -22,6 +22,7 @@ const state = read('src/core/state.js');
 const logger = read('src/core/logger.js');
 const socialClient = read('src/services/social-client.js');
 const communityView = read('src/community/community-view.js');
+const socialActions = read('src/community/social-actions.js');
 const localStorageModule = read('src/data/local-storage.js');
 const indexedDbModule = read('src/data/indexed-db.js');
 const recordingStore = read('src/data/recording-store.js');
@@ -67,6 +68,8 @@ assert.ok(app.includes("from './src/services/social-client.js'"));
 assert.ok(socialClient.includes('export function createSocialClient('));
 assert.ok(app.includes("from './src/community/community-view.js'"));
 assert.ok(communityView.includes('export function createCommunityView('));
+assert.ok(app.includes("from './src/community/social-actions.js'"));
+assert.ok(socialActions.includes('export function createSocialActions('));
 assert.ok(app.includes("from './src/core/state.js'"));
 assert.ok(state.includes('export function createUiState('));
 assert.ok(state.includes('export function resetSearchState('));
@@ -87,6 +90,7 @@ assert.ok(loader.includes('src/core/state.js'));
 assert.ok(loader.includes('src/core/logger.js'));
 assert.ok(loader.includes('src/services/social-client.js'));
 assert.ok(loader.includes('src/community/community-view.js'));
+assert.ok(loader.includes('src/community/social-actions.js'));
 assert.ok(loader.includes('src/data/local-storage.js'));
 assert.ok(loader.includes('src/data/indexed-db.js'));
 assert.ok(loader.includes('src/domain/statistics.js'));
@@ -121,6 +125,8 @@ for (const file of [
   'src/core/state.js',
   'src/core/logger.js',
   'src/services/social-client.js',
+  'src/community/community-view.js',
+  'src/community/social-actions.js',
   'src/data/local-storage.js',
   'src/data/indexed-db.js',
   'src/data/recording-store.js',
