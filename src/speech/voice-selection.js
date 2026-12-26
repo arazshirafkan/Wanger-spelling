@@ -4,7 +4,7 @@ export function listEnglishVoices(voices = []) {
     .filter(voice => {
       const uri = String(voice?.voiceURI || '');
       const lang = String(voice?.lang || '').replaceAll('_', '-').toLowerCase();
-      if (!uri || !lang.startsWith('en-') || seen.has(uri)) return false;
+      if (!uri || !(lang === 'en' || lang.startsWith('en-')) || seen.has(uri)) return false;
       seen.add(uri);
       return true;
     })
