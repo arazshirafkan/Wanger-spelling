@@ -4,12 +4,17 @@ import {fsrs, retrievability} from './src/domain/fsrs.js';
 import {isQuizAnswerCorrect, makeMissingPattern, scrambleWord} from './src/domain/quiz.js';
 import {calculateStreak, calculateXp, calculateLevel, countTodayWords, buildDailyStats, buildWeeklyStats, buildActivityCounts, countSessionKinds, getAchievements, collectSlowWords, collectHardWords, summarizeListSessions, buildFamilyLeaderboard} from './src/domain/statistics.js';
 import {createUiState, resetSearchState} from './src/core/state.js';
+import {createLogger} from './src/core/logger.js';
+import {createSocialClient} from './src/services/social-client.js';
 import {loadNamespace, namespaceStorageKey, readSelectedProfile, removeNamespace, saveNamespace, writeSelectedProfile} from './src/data/local-storage.js';
 import {openDatabase as openIndexedDatabase, getValue as indexedDbGet, putValue as indexedDbPut, getAllValues as indexedDbGetAll, getAllKeys as indexedDbGetAllKeys, deleteValue as indexedDbDelete} from './src/data/indexed-db.js';
 import {createRecordingStore} from './src/data/recording-store.js';
 import {initStudio} from './studio.js';
 import {initLearning} from './src/learning/learning.js';
 const UI_STATE=createUiState();
+const logger=createLogger();
+globalThis.addEventListener?.('error', event=>logger.error('window.error',event.error));
+globalThis.addEventListener?.('unhandledrejection', event=>logger.error('promise.unhandled',event.reason));
 // ===== Paste your Firebase web config here to enable Google sign-in + sync (see README) =====
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyA3tvQz1WI-nvbhptwPiYs0gO_dnld1dMw",
@@ -137,7 +142,7 @@ async function initCloud(){
   if(!FIREBASE_CONFIG)return;
   const B='https://www.gstatic.com/firebasejs/10.12.2/';
   const [{initializeApp},A,F,CF]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js'),import(B+'firebase-functions.js')]);
-  const app=initializeApp(FIREBASE_CONFIG),auth=A.getAuth(app),db=F.getFirestore(app),functions=CF.getFunctions(app,'us-central1'),call=name=>CF.httpsCallable(functions,name);let unsub,unsubIn;
+  const app=initializeApp(FIREBASE_CONFIG),auth=A.getAuth(app),db=F.getFirestore(app),functions=CF.getFunctions(app,'us-central1'),call=name=>CF.httpsCallable(functions,name);const social=createSocialClient({db,firestore:F,call,getUid:()=>user?.uid});let unsub,unsubIn;
   cloud={
     login:async()=>{const p=new A.GoogleAuthProvider();try{await A.signInWithPopup(auth,p)}catch(e){if(/popup|operation-not-supported/.test(e.code))A.signInWithRedirect(auth,p);else alert(e.message)}},
     logout:()=>A.signOut(auth),
@@ -150,13 +155,13 @@ async function initCloud(){
     chGet:id=>F.getDoc(F.doc(db,'challenges',id)),
     chStart:id=>call('startChallenge')({challengeId:id}).then(r=>r.data),
     chScore:(id,o)=>call('submitChallengeScore')({challengeId:id,attemptId:o.attemptId,answers:o.answers,name:o.name}).then(r=>r.data),
-    setProfile:o=>call('setPublicProfile')(o).then(r=>r.data),
-    searchProfile:o=>call('searchPublicProfile')(o).then(r=>r.data),
-    sendFriend:o=>call('sendFriendRequest')(o).then(r=>r.data),
-    respondFriend:o=>call('respondFriendRequest')(o).then(r=>r.data),
-    reportUser:o=>call('reportUser')(o).then(r=>r.data),
-    markNotificationRead:id=>F.updateDoc(F.doc(db,'users',user.uid,'notifications',id),{read:true}),
-    socialLoad:async()=>{const [p,f,n,r]=await Promise.all([F.getDoc(F.doc(db,'profiles',user.uid)),F.getDocs(F.collection(db,'friendships',user.uid,'friends')),F.getDocs(F.query(F.collection(db,'users',user.uid,'notifications'),F.orderBy('createdAt','desc'),F.limit(20))),F.getDocs(F.query(F.collection(db,'friendRequests'),F.where('toUid','==',user.uid),F.where('status','==','pending'),F.limit(20)))]);return {profile:p.exists()?p.data():null,friends:f.docs.map(d=>({id:d.id,...d.data()})),notifications:n.docs.map(d=>({id:d.id,...d.data()})),requests:r.docs.map(d=>({id:d.id,...d.data()}))}},
+    setProfile:social.setProfile,
+    searchProfile:social.searchProfile,
+    sendFriend:social.sendFriend,
+    respondFriend:social.respondFriend,
+    reportUser:social.reportUser,
+    markNotificationRead:social.markNotificationRead,
+    socialLoad:social.load,
     push:(k,d)=>F.setDoc(F.doc(db,'users',user.uid,'items',k),{v:JSON.stringify(d.v),u:d.u}).then(()=>{SYNC.last=Date.now();SYNC.err=false}).catch(e=>{SYNC.err=true;console.error(e)})
   };
   A.getRedirectResult(auth).catch(()=>{});
@@ -794,4 +799,4 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)$('#upd').hidden=false});
 }
 const STU=initStudio({H,views,render,esc,U,tr,toast,lists,getL,put,cfg,info,say,tts,sessions,morph,syl,sched,mlang,LOC,getLang:()=>lang,setView:v=>{view=v},day,DAY,streak,inWL,enVoice:()=>voiceEn,KL,LOCAL,loadWL});
-loadNS('guest');if('speechSynthesis' in window)pickVoice();migrate();{const sp=new URLSearchParams(location.search||''),st=[sp.get('title'),sp.get('text'),sp.get('url')].filter(Boolean).join('\n');if(location.hash.startsWith('#c=')){PCH=location.hash.slice(3);history.replaceState(null,'',location.pathname)}else if(st){history.replaceState(null,'',location.pathname);setTimeout(()=>handleShareText(st),200)}}checkShare();render();if(!localStorage.getItem('sp_seen')&&!lists().length)drawIntro();if(location.hash==='#plan'){history.replaceState(null,'',location.pathname);H.plan()}recLoad();initCloud().catch(()=>{});
+loadNS('guest');if('speechSynthesis' in window)pickVoice();migrate();{const sp=new URLSearchParams(location.search||''),st=[sp.get('title'),sp.get('text'),sp.get('url')].filter(Boolean).join('\n');if(location.hash.startsWith('#c=')){PCH=location.hash.slice(3);history.replaceState(null,'',location.pathname)}else if(st){history.replaceState(null,'',location.pathname);setTimeout(()=>handleShareText(st),200)}}checkShare();render();if(!localStorage.getItem('sp_seen')&&!lists().length)drawIntro();if(location.hash==='#plan'){history.replaceState(null,'',location.pathname);H.plan()}recLoad();initCloud().catch(error=>{logger.error('firebase.init',error);toast('اتصال سرویس ابری برقرار نشد؛ حالت محلی همچنان فعال است.')});
