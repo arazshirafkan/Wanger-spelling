@@ -174,7 +174,7 @@ async function initCloud(){
     if(unsub){unsub();unsub=null}
     if(unsubIn){unsubIn();unsubIn=null}
     if(u){
-      const guest=ns==='guest'?D:{};user=u;u.getIdTokenResult().then(token=>{moderator=token.claims?.moderator===true;if(view==='community')render()}).catch(()=>{moderator=false});loadNS(u.uid);
+      const guest=ns==='guest'?D:{};user=u;u.getIdTokenResult().then(token=>{if(user?.uid!==u.uid)return;moderator=token.claims?.moderator===true;if(view==='community')render()}).catch(()=>{if(user?.uid===u.uid)moderator=false});loadNS(u.uid);
       for(const k in guest)if(!D[k]||D[k].u<guest[k].u)D[k]=guest[k];
       persist();removeNamespace(localStorage,'guest');
       if(cfg().lb)pubBoard();else cloud.unpub();
