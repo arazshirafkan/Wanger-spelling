@@ -34,4 +34,8 @@ assert.match(signedIn, /Bob/);
 assert.match(signedIn, /social-notification-read/);
 assert.match(signedIn, /social-respond/);
 assert.match(signedIn, /social-report/);
+const moderatorView = createCommunityView({ ...base, isModerator:()=>true, getSocial:()=>({ ...base.getSocial(), reports:[{id:'r1',category:'spam',targetUid:'bob',detail:'spam details'}] }) })();
+assert.match(moderatorView, /مدیریت گزارش‌ها/);
+assert.match(moderatorView, /social-moderation-resolve/);
+assert.match(moderatorView, /spam details/);
 console.log('Community view tests passed');
