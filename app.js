@@ -144,6 +144,7 @@ async function initCloud(){
     send:(to,p)=>F.addDoc(F.collection(db,'shares'),{to,fromUid:user.uid,from:user.email,name:p.name,words:p.words,status:'pending',at:Date.now()}),
     drop:id=>F.deleteDoc(F.doc(db,'shares',id)).catch(console.error),
     pub:o=>F.setDoc(F.doc(db,'boards',user.uid),o).catch(console.error),
+    unpub:()=>F.deleteDoc(F.doc(db,'boards',user.uid)).catch(console.error),
     board:()=>F.getDocs(F.query(F.collection(db,'boards'),F.orderBy('w7','desc'),F.limit(20))),
     chNew:o=>F.addDoc(F.collection(db,'challenges'),o),
     chGet:id=>F.getDoc(F.doc(db,'challenges',id)),
@@ -361,8 +362,8 @@ function histView(){
    +(ss.map(s=>`<div class=card><b>${new Date(s.d).toLocaleString(LOC[lang])}</b> <small>${s.mode==='practise'?'تمرین':'آزمون'}</small><br>${s.score} / ${s.total} (${Math.round(s.score/s.total*100)}٪)${s.wr&&s.wr.length?`<br><small class=bad dir=ltr>${esc(s.wr.join(', '))}</small>`:''}</div>`).join('')||'<p class=mut>هنوز آزمونی ندادی.</p>');
 }
 function navHTML(){
-  const T=[['home','⌂','خانه'],['learning','✦','یادگیری هوشمند'],['studio','✧','استودیو'],['plan','◷','امروز'],['stats','▥','گزارش'],['settings','⚙','تنظیمات']];
-  const cur=view==='studio'||view.startsWith('st_')?'studio':({home:'home',menu:'home',add:'home',hist:'home',rec:'home',list:'home',stats:'stats',settings:'settings',learning:'learning',learnpractice:'learning',learnpron:'learning',learntutor:'learning'}[view]||'home');
+  const T=[['home','⌂','خانه'],['learning','✦','یادگیری هوشمند'],['studio','✧','استودیو'],['plan','◷','امروز'],['community','♧','جامعه'],['stats','▥','گزارش'],['settings','⚙','تنظیمات']];
+  const cur=view==='studio'||view.startsWith('st_')?'studio':({home:'home',menu:'home',add:'home',hist:'home',rec:'home',list:'home',stats:'stats',community:'community',settings:'settings',learning:'learning',learnpractice:'learning',learnpron:'learning',learntutor:'learning'}[view]||'home');
   return `<div class="nav-brand"><span class="nav-mark">W</span><span><strong>Wanger Spelling</strong><small>Learn with confidence</small></span></div>`+T.map(([a,i,l])=>`<button data-a=${a} class="${cur===a?'on':''}" aria-label="${l}" aria-current="${cur===a?'page':'false'}"><b aria-hidden="true">${i}</b><span>${l}</span></button>`).join('');
 }
 function chPost(q,score){
@@ -399,6 +400,16 @@ function statsView(){
   <h2>کلمات کند ⏱</h2><div class=card>${slow.slice(0,8).map(x=>`<div class=w><span dir=ltr>${esc(x.t)}</span><small>${(x.m/1000).toFixed(1)}s</small></div>`).join('')||'<span class=mut>فعلاً چیزی نیست.</span>'}</div>
   <h2>کلمات دشوار 🔥</h2><div class=card>${hard.map(h=>`<div class=w><span dir=ltr>${esc(h.t)}</span><small>${h.m}× اشتباه · ${esc(h.l)}</small></div>`).join('')||'<span class=mut>فعلاً چیزی نیست.</span>'}</div></section>`;
 }
+function communityView(){
+  const c=cfg(),all=lists(),total=all.reduce((n,l)=>n+l.words.length,0),week=sessions().filter(s=>Date.now()-s.d<7*DAY),words=week.reduce((n,s)=>n+(s.total||0),0),st=streak();
+  const options=all.map(l=>'<option value="'+esc(l.id)+'">'+esc(l.name)+' · '+l.words.length+'</option>').join('');
+  return '<section class="community-page">'+
+    '<div class="community-hero"><div class="community-hero-copy"><span class="community-kicker">WANGER COMMUNITY</span><h1>رقابت سالم، یادگیری واقعی</h1><p>با دوستانت تمرین کن، پیشرفتت را جشن بگیر و بدون نمایش اطلاعات شخصی رقابت کن.</p><div class="community-pills"><span>⚔️ چالش دوستانه</span><span>🏆 جدول اختیاری</span><span>🔒 کنترل حریم خصوصی</span></div></div><div class="community-orbit" aria-hidden="true">✦</div></div>'+
+    '<div class="community-stats"><article><span>تمرین این هفته</span><b>'+words+'</b><small>واژه در آزمون‌ها</small></article><article><span>روزهای پیاپی</span><b>'+st+'</b><small>روز استمرار</small></article><article><span>مجموع واژه‌ها</span><b>'+total+'</b><small>در فهرست‌هایت</small></article></div>'+
+    '<div class="community-columns"><section class="community-panel"><div class="community-panel-head"><span class="community-icon">⚔️</span><div><h2>چالش دوستانه</h2><p>یک فهرست را انتخاب کن و لینک اختصاصی بساز.</p></div></div>'+(all.length?'<label for="community-list">فهرست واژه‌ها</label><select id="community-list">'+options+'</select><button class="community-primary" data-a="community-challenge">ساخت چالش و شروع آزمون</button>':'<p class="community-empty">برای ساخت چالش، ابتدا یک فهرست واژه بساز.</p>')+'<small class="community-footnote">چالش با ۱۰ واژه‌ی تصادفی از فهرست انتخابی ساخته می‌شود. برای شرکت، ورود با Google لازم است.</small></section>'+
+    '<section class="community-panel"><div class="community-panel-head"><span class="community-icon">🏆</span><div><h2>جدول امتیاز جهانی</h2><p>فقط کاربران داوطلب در رتبه‌بندی دیده می‌شوند.</p></div></div><div class="community-consent '+(c.lb?'is-on':'')+'"><span class="community-consent-dot"></span><div><b>'+(c.lb?'نمایش در جدول فعال است':'نمایش در جدول خاموش است')+'</b><small>'+(c.lb?'نام نمایشی، تعداد واژه‌های هفته و XP منتشر می‌شود.':'اطلاعاتت در جدول عمومی منتشر نمی‌شود.')+'</small></div></div><button class="community-secondary" data-a="community-board">نمایش رتبه‌بندی</button><div id="community-board" class="community-board"><p class="community-empty">برای بارگذاری جدول، دکمه‌ی بالا را بزن.</p></div></section></div>'+
+    '<section class="community-panel community-privacy"><div class="community-panel-head"><span class="community-icon">🛡️</span><div><h2>حریم خصوصی و انصاف</h2><p>انتخاب و کنترل انتشار اطلاعات دست خودت است.</p></div></div><ul><li>ورود و فعال‌سازی جدول امتیاز اختیاری است.</li><li>ایمیل و محتوای فهرست‌ها در جدول عمومی نمایش داده نمی‌شود.</li><li>با خاموش‌کردن نمایش عمومی، رکورد رتبه‌بندی حذف می‌شود.</li><li>امتیازهای جدول فعلی از دستگاه کاربر گزارش می‌شوند و ضدتقلبِ قطعی نیستند؛ برای جایزه یا رقابت مالی مناسب نیستند.</li></ul><div class="row"><button class="community-secondary" data-a="community-settings">تنظیمات انتشار و نام نمایشی</button>'+(user?'<button class="community-secondary" data-a="community-sendto">اشتراک یک فهرست</button>':'<button class="community-primary" data-a="community-login">ورود با Google</button>')+'</div></section></section>';
+}
 function settingsView(){
   const c=cfg();
   return `<section class="settings-page"><button class=link data-a=home>← بازگشت</button><h1>تنظیمات</h1><div class=card>
@@ -434,7 +445,7 @@ function settingsView(){
   <div class=card><b>دیکشنری اضافی</b> <small>${XW.length?XW.length+' کلمه':''}</small><p class=mut><small>یک فایل متنی (هر کلمه در یک خط) را وارد کن تا به دیکشنری آفلاین اضافه شود؛ مثلاً یک فهرست کامل کلمات انگلیسی.</small></p><div class=row><button class=sec data-a=dictimp>وارد کردن فایل دیکشنری</button><button class=link data-a=dictclr>پاک‌کردن</button></div><input type=file id=dfi accept=".txt" hidden></div>
   <div class=card><b>یادآوری روزانه</b><div class=row><input type=time id=rt value="18:00" style="width:auto"><button data-a=ics>افزودن به تقویم</button></div><small>یک فایل تقویم دانلود می‌شود؛ با بازکردنش یادآوری روزانه در تقویم دستگاه ثبت می‌شود.</small></div></section>`;
 }
-const views={rec:recView,menu:menuView,add:addView,hist:histView,home,list:listView,quiz:quizView,result:resultView,stats:statsView,settings:settingsView};
+const views={rec:recView,menu:menuView,add:addView,hist:histView,home,list:listView,quiz:quizView,result:resultView,stats:statsView,community:communityView,settings:settingsView};
 function render(fromPop){
   clearInterval(tmr);document.documentElement.dir=lang==='fa'?'rtl':'ltr';document.documentElement.lang=lang;
   {const c=cfg();c.theme==='auto'?delete document.documentElement.dataset.theme:document.documentElement.dataset.theme=c.theme;document.body.classList.toggle('dys',!!c.dys);$('#app').style.zoom=c.fs||1}
@@ -600,7 +611,12 @@ const H={
   inext(){UI_STATE.introStep++;if(UI_STATE.introStep>2)H.iclose();else drawIntro()},iclose(){localStorage.setItem('sp_seen','1');const e=$('#intro');if(e)e.hidden=true},install(){if(IP){IP.prompt();IP.userChoice.finally(()=>{IP=null;render()})}},
   col(v){const l=getL(lid);l.col=v;put('L_'+l.id,l);render()},ico(v){const l=getL(lid);l.ic=v;put('L_'+l.id,l);render()},
   qadd(){const l=getL(Q.listId),i=$('#qa'),v=((i&&i.value)||'').trim();if(l&&v){addTo(l,v);put('L_'+l.id,l);autoTr(l.id,[v]);i.value='';toast('✓ '+v)}},
-  board(){if(!cloud||!user){alert('ابتدا با Google وارد شو');return}cloud.board().then(sn=>{$('#lbx').innerHTML=tr(sn.docs.map((d,i)=>{const x=d.data();return `<div class=w><span>${['🥇','🥈','🥉'][i]||i+1} ${U(x.name)}</span><small>${x.w7} · ⭐ ${x.xp}</small></div>`}).join('')||'—')}).catch(()=>toast('خطا در دریافت جدول'))},
+  board(){if(!cloud||!user){alert('ابتدا با Google وارد شو');return}const target=$('#community-board')||$('#lbx');if(!target)return;target.innerHTML='<p class=community-empty>در حال دریافت رتبه‌بندی…</p>';cloud.board().then(sn=>{const docs=sn.docs.slice().sort((x,y)=>(y.data().w7||0)-(x.data().w7||0));target.innerHTML=tr(docs.map((d,i)=>{const x=d.data();return `<div class=community-rank><b class=community-rank-no>${['🥇','🥈','🥉'][i]||i+1}</b><span class=community-rank-name>${U(x.name||'Learner')}</span><span class=community-rank-score>${Number(x.w7)||0} واژه <small>⭐ ${Number(x.xp)||0} XP</small></span></div>`}).join('')||'<p class=community-empty>هنوز کسی در جدول ثبت‌نام نکرده است.</p>')}).catch(()=>{target.innerHTML='<p class=community-empty>دریافت جدول ممکن نشد. اتصال را بررسی کن.</p>'})},
+  'community-board'(){H.board()},
+  'community-challenge'(){const id=$('#community-list')?.value;if(id)H.challenge(id);else toast('ابتدا یک فهرست بساز')},
+  'community-settings'(){view='settings';render()},
+  'community-login'(){H.login()},
+  'community-sendto'(){const id=$('#community-list')?.value;if(id)H.sendto(id);else if(lists()[0])H.sendto(lists()[0].id);else toast('ابتدا یک فهرست بساز')},
   accept(v){const x=INBOX.find(i=>i.id===v);if(!x)return;const id=uid(),l={id,name:String(x.name||'').slice(0,80),c:Date.now(),words:[]};(x.words||[]).slice(0,500).forEach(w=>addTo(l,String(w.t||'').slice(0,200),String(w.tr||'').slice(0,200)));put('L_'+id,l);cloud&&cloud.drop(v);INBOX=INBOX.filter(i=>i.id!==v);render()},
   decline(v){if(confirm('این لیست رد شود؟')){cloud&&cloud.drop(v);INBOX=INBOX.filter(i=>i.id!==v);render()}},
   sendto(v){if(!cloud||!user){alert('ابتدا با Google وارد شو');return}
@@ -715,7 +731,7 @@ document.addEventListener('change',e=>{
   if(t.id==='pfs'){writeSelectedProfile(localStorage,t.value);view='home';render();return}
   if(t.id==='rn'&&getL(lid)&&t.value.trim()){const l=getL(lid);l.name=t.value.trim();put('L_'+l.id,l)}
   else if(t.dataset.s==='pin'){put('C',{...cfg(),pin:hp(t.value.trim())});t.value=''}
-  else if(t.dataset.s){put('C',{...cfg(),[t.dataset.s]:t.type==='checkbox'?t.checked:(t.tagName==='SELECT'||t.type==='text')?t.value:+t.value});if(['theme','dys','fs'].includes(t.dataset.s))render();if(t.dataset.s==='voice'&&window.speechSynthesis)pickVoice()}
+  else if(t.dataset.s){put('C',{...cfg(),[t.dataset.s]:t.type==='checkbox'?t.checked:(t.tagName==='SELECT'||t.type==='text')?t.value:+t.value});if(t.dataset.s==='lb'){if(t.checked)pubBoard();else if(cloud&&user)cloud.unpub();}if(['theme','dys','fs'].includes(t.dataset.s))render();if(t.dataset.s==='voice'&&window.speechSynthesis)pickVoice()}
   else if(t.id==='dfi'&&t.files[0]){t.files[0].text().then(async tx=>{await loadWL();const lines=tx.split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&x.length<=40&&/^[A-Za-z][A-Za-z'-]*$/.test(x)),n0=WL.length;
     mergeWL(lines);XW=[...new Set([...XW,...lines])];try{await dbSet('xwords',XW)}catch(e){}toast('✓ '+(WL.length-n0)+' کلمه');render()})}
   else if(t.id==='of'&&t.files[0])ocrRun(t.files[0]);
