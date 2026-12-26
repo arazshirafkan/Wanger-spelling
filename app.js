@@ -725,7 +725,7 @@ const H={
 const LEARN=initLearning({get,put,lists,getL,sessions,begin,info,say,tts,sched,retrievability,esc,U,tr,toast,lang:()=>lang,logger,render,setView:v=>{view=v}});
 Object.assign(views,LEARN.views);
 Object.assign(H,LEARN.actions);
-Object.assign(H,createSocialActions({getCloud:()=>cloud,getUser:()=>user,getSocial:()=>SOCIAL,setSocial:value=>{SOCIAL=value},setView:value=>{view=value},render,toast,query:s=>$(s),promptUser:(message,initial)=>prompt(message,initial),logger}));
+Object.assign(H,createSocialActions({getCloud:()=>cloud,getUser:()=>user,getSocial:()=>SOCIAL,setSocial:value=>{SOCIAL=value},setView:value=>{view=value},render,toast,query:s=>$(s),promptUser:(message,initial)=>prompt(message,initial),logger,translate:tr}));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&H[b.dataset.a])H[b.dataset.a](b.dataset.v,b.dataset.m)});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('[data-a]')&&!['BUTTON','INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)){const b=e.target.closest('[data-a]');if(b&&H[b.dataset.a]){e.preventDefault();H[b.dataset.a](b.dataset.v,b.dataset.m)}}if(e.key==='Enter'&&e.target.id==='ans'&&Q){Q.fb?H.next():H.check()}
   if(view==='quiz'&&e.altKey&&Q){if(e.code==='KeyR'){e.preventDefault();H.say()}if(e.code==='KeyS'){e.preventDefault();H.slow()}}});
