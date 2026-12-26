@@ -28,6 +28,10 @@ const call = name => payload => { calls.push([name, payload]); return Promise.re
   assert.equal(state.profile.username, 'learner');
   assert.equal(state.friends[0].displayName, 'Bob');
   await client.markNotificationRead('n1');
+  await client.listReports();
+  await client.resolveReport({ reportId: 'report-1', status: 'dismissed' });
+  assert.ok(calls.some(x => x[0] === 'listOpenReports'));
+  assert.ok(calls.some(x => x[0] === 'resolveReport'));
   assert.ok(calls.some(x => x[0] === 'setPublicProfile'));
   assert.ok(calls.some(x => x[0] === 'updateDoc'));
   await assert.rejects(createSocialClient({ db: {}, firestore, call, getUid: () => null }).load(), /Authentication required/);
