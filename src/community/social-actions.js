@@ -1,4 +1,4 @@
-export function createSocialActions({ getCloud, getUser, getSocial, setSocial, setView, render, toast, query, promptUser, logger, translate = value => value }) {
+export function createSocialActions({ getCloud, getUser, getSocial, setSocial, setView, render, toast, query, promptUser, logger, translate = value => value, isModerator = () => false }) {
   const available = () => !!getCloud() && !!getUser();
   const serverErrors = {
     'Username must be 3–20 characters: a-z, 0-9 or underscore.': 'نام کاربری باید ۳ تا ۲۰ نویسه و فقط شامل حروف انگلیسی، عدد یا زیرخط باشد.',
@@ -26,8 +26,15 @@ export function createSocialActions({ getCloud, getUser, getSocial, setSocial, s
       render();
     }).catch(error => fail('social.load', error, 'دریافت اطلاعات اجتماعی ممکن نشد.'));
   };
+  const refreshReports = () => {
+    if (!isModerator() || !available()) return Promise.resolve();
+    return getCloud().listReports().then(result => {
+      setSocial({ ...getSocial(), reports: result.reports || [] });
+      render();
+    }).catch(error => fail('social.moderation.list', error, 'بارگذاری گزارش‌ها انجام نشد.'));
+  };
   return {
-    community() { setView('community'); render(); refresh(); },
+    community() { setView('community'); render(); refresh(); if (isModerator()) refreshReports(); },
     socialRefresh: refresh,
     'social-profile-save'() {
       if (!available()) return;
@@ -66,6 +73,17 @@ export function createSocialActions({ getCloud, getUser, getSocial, setSocial, s
       if (!available()) return;
       getCloud().markNotificationRead(id).then(refresh)
         .catch(error => fail('social.notification.read', error, 'به‌روزرسانی اعلان انجام نشد.'));
+    },
+    'social-moderation-refresh'() { refreshReports(); },
+    'social-moderation-resolve'(id, decision) {
+      if (!isModerator() || !available()) return;
+      const status = decision === 'actioned' ? 'actioned' : decision === 'dismissed' ? 'dismissed' : '';
+      if (!status) return;
+      const resolution = (promptUser(translate('توضیح نتیجه‌ی بررسی (اختیاری)')) || '').slice(0, 500);
+      getCloud().resolveReport({ reportId: id, status, resolution }).then(() => {
+        toast('نتیجه‌ی بررسی ثبت شد.');
+        refreshReports();
+      }).catch(error => fail('social.moderation.resolve', error, 'ثبت نتیجه‌ی بررسی انجام نشد.'));
     },
     'social-report'(uid) {
       if (!available()) return;
