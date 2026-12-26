@@ -733,7 +733,7 @@ const H={
       wd.h=((wd.h||'')+(q.ok?'✓':'✗')).slice(-6);if(q.ok){const ms=Date.now()-(q.t0||Date.now());wd.ms=Math.round(wd.ms?wd.ms*.7+ms*.3:ms)}if(!q.ok)wd.k=kd;sched(wd,q.ok,Date.now(),!!q.t0&&Date.now()-q.t0<2500);put('L_'+l.id,l);q.tr=wd.tr;q.nt=wd.nt}
     q.fb=true;put('P',{listId:q.listId,words:q.words,i:q.i+1,res:q.res,map:q.map,mode:q.mode});render();
   },
-  next(){const q=Q;if(cfg().bee&&!q.ok&&q.res.filter(r=>!r.ok).length>=(cfg().lives||1)){finish();return}q.i++;q.fb=false;q.hint=false;q.tr='';q.nt='';q.t='';q.st=undefined;q.t0=0;if(q.i>=q.words.length){finish();return}
+  next(){const q=Q;if(!q.ch&&cfg().bee&&!q.ok&&q.res.filter(r=>!r.ok).length>=(cfg().lives||1)){finish();return}q.i++;q.fb=false;q.hint=false;q.tr='';q.nt='';q.t='';q.st=undefined;q.t0=0;if(q.i>=q.words.length){finish();return}
     q.words.slice(q.i,q.i+4).forEach(info);render();say(q.words[q.i])},
   retry(){begin(Q.listId,Q.res.filter(r=>!r.ok).map(r=>r.w),0,[],Q.map,Q.mode)},
   export(){localStorage.setItem('sp_bk',Date.now());const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='spelling-backup-'+day(Date.now())+'.json';a.click()},
