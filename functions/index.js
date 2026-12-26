@@ -214,3 +214,36 @@ exports.reportUser = callable(async request => {
   logger.warn('social.report.created', { category, reportId: ref.id });
   return { reported: true };
 });
+
+exports.listOpenReports = callable(async request => {
+  requireUser(request);
+  if (request.auth.token.moderator !== true) throw new HttpsError('permission-denied', 'Moderator access required.');
+  const snapshot = await db.collection('reports').where('status', '==', 'open')
+    .orderBy('createdAt', 'asc').limit(50).get();
+  return { reports: snapshot.docs.map(doc => {
+    const data = doc.data();
+    return { id: doc.id, targetUid: data.targetUid, category: data.category, detail: data.detail, createdAt: data.createdAt?.toMillis?.() || 0 };
+  }) };
+});
+
+exports.resolveReport = callable(async request => {
+  const moderatorUid = requireUser(request);
+  if (request.auth.token.moderator !== true) throw new HttpsError('permission-denied', 'Moderator access required.');
+  const reportId = String(request.data?.reportId || '');
+  const status = String(request.data?.status || '');
+  const resolution = String(request.data?.resolution || '').trim().slice(0, 500);
+  if (!/^[A-Za-z0-9_-]{10,40}$/.test(reportId) || !['actioned', 'dismissed'].includes(status)) {
+    throw new HttpsError('invalid-argument', 'Invalid moderation decision.');
+  }
+  const ref = db.doc('reports/' + reportId);
+  await db.runTransaction(async tx => {
+    const snap = await tx.get(ref);
+    if (!snap.exists || snap.data().status !== 'open') throw new HttpsError('not-found', 'Open report not found.');
+    const data = snap.data();
+    tx.update(ref, { status, resolution, reviewedAt: FieldValue.serverTimestamp(), reviewedBy: moderatorUid });
+    const notification = db.collection('users').doc(data.reporterUid).collection('notifications').doc();
+    tx.set(notification, { type: 'report-reviewed', status, createdAt: FieldValue.serverTimestamp(), read: false });
+  });
+  logger.info('social.report.reviewed', { reportId, status });
+  return { resolved: true, status };
+});
