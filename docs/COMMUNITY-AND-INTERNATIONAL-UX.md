@@ -11,10 +11,10 @@ The dedicated Community tab brings together friendly challenges from a selected 
 - Challenge documents can be fetched by a known shared ID; collection listing is denied. A participant can submit only one score under their own UID.
 
 ## Integrity limitations
-The global leaderboard uses client-reported practice totals and XP. Firestore rules validate ownership, field types, and bounds, but cannot prove a reported score came from a genuine test session. This is a casual motivation feature, not a cheat-proof competitive ranking, and must not be used for prizes, cash, or high-stakes competition. Strong integrity would require trusted server-side scoring and server-owned progression records.
+The global leaderboard is updated only by trusted Cloud Functions after challenge answers are checked against the canonical challenge words. Firestore rules deny client writes to scores and leaderboard documents. The server also enforces a minimum/maximum attempt duration and one submitted score per user. This raises the cost of score forgery but cannot prove that a human completed the test unaided; do not use it for cash prizes or high-stakes competition.
 
 ## International UX
 The Community workspace follows the app's four interface languages (Persian, English, Russian, and Simplified Chinese), root document language and direction, theme tokens, and responsive layout conventions. Seven-item mobile navigation uses horizontally scrollable, touch-sized destinations. A localized skip-to-content link is keyboard reachable; focus-visible states remain visible, and motion respects reduced-motion preferences.
 
 ## Verification
-The end-to-end suite covers the community route, opt-in state, list selection, sign-in affordance, and narrow-screen overflow. Firestore rules tests cover owner-only leaderboard deletion. CI remains the source of truth for verification.
+The end-to-end suite covers the community route, opt-in state, list selection, sign-in affordance, and narrow-screen overflow. Firestore rules tests verify that clients cannot write scores, profiles, friend requests, reports, or notifications. Cloud Functions domain tests cover answer normalization, challenge score calculation, username validation, and display-name sanitization. CI remains the source of truth for verification.
