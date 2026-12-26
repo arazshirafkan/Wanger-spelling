@@ -61,6 +61,8 @@ assert.ok(learningQueues.includes('export function buildLearningQueues('));
 assert.ok(learningQueues.includes('export function evaluateSpeechTranscript('));
 assert.ok(conversation.includes('export function buildGeminiContents('));
 assert.ok(learningModule.includes("from '../domain/conversation.js'"));
+assert.ok(learningModule.includes("from './vocabulary.js'"));
+assert.ok(loader.includes('src/learning/vocabulary.js'));
 assert.ok(learningModule.includes("from '../domain/learning-queues.js'"));
 assert.ok(app.includes("from './src/domain/statistics.js'"));
 assert.ok(statistics.includes('export function calculateStreak('));
