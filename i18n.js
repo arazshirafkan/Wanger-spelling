@@ -471,4 +471,6 @@ FSRS (پیشنهادی)|FSRS (recommended)|FSRS (рекомендуется)|FSR
 معنی این واژه را به خاطر بیاور.|Recall the meaning of this word.|Вспомните значение этого слова.|回忆这个单词的含义。
 Gemini پاسخ نداد|Gemini did not respond|Gemini не ответил|Gemini 未响应
 فهرست مدل‌های Gemini در دسترس نیست.|Gemini model list is unavailable.|Список моделей Gemini недоступен.|Gemini 模型列表不可用。
-مدل متنی Flash سازگار پیدا نشد.|No compatible Flash text model was found.|Совместимая текстовая модель Flash не найдена.|未找到兼容的 Flash 文本模型。`;
+مدل متنی Flash سازگار پیدا نشد.|No compatible Flash text model was found.|Совместимая текстовая модель Flash не найдена.|未找到兼容的 Flash 文本模型。
+کدام املای درست این واژه است؟|Which is the correct spelling of this word?|Как правильно пишется это слово?|这个单词的正确拼写是什么？
+کدام واژه با این معنی مطابقت دارد؟|Which word matches this meaning?|Какое слово соответствует этому значению?|哪个单词与此含义相符？`;
