@@ -417,7 +417,7 @@ function statsView(){
   <h2>کلمات کند ⏱</h2><div class=card>${slow.slice(0,8).map(x=>`<div class=w><span dir=ltr>${esc(x.t)}</span><small>${(x.m/1000).toFixed(1)}s</small></div>`).join('')||'<span class=mut>فعلاً چیزی نیست.</span>'}</div>
   <h2>کلمات دشوار 🔥</h2><div class=card>${hard.map(h=>`<div class=w><span dir=ltr>${esc(h.t)}</span><small>${h.m}× اشتباه · ${esc(h.l)}</small></div>`).join('')||'<span class=mut>فعلاً چیزی نیست.</span>'}</div></section>`;
 }
-const communityView=createCommunityView({cfg,lists,sessions,streak,getUser:()=>user,getSocial:()=>SOCIAL,esc,U,DAY});
+const communityView=createCommunityView({cfg,lists,sessions,streak,getUser:()=>user,getSocial:()=>SOCIAL,esc,U,DAY,translate:tr});
 function settingsView(){
   const c=cfg();
   return `<section class="settings-page"><button class=link data-a=home>← بازگشت</button><h1>تنظیمات</h1><div class=card>
