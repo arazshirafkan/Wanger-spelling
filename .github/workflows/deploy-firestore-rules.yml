@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "firestore.rules"
+      - "functions/**"
       - "firebase.json"
       - ".firebaserc"
       - ".github/workflows/deploy-firestore-rules.yml"
@@ -45,5 +46,7 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Verify Firestore rules in the Emulator
         run: npm run test:rules
-      - name: Deploy Firestore rules
-        run: npx --yes firebase-tools@14.0.0 deploy --only firestore:rules --project spelling-app-cd3e8 --non-interactive
+      - name: Install Cloud Functions dependencies
+        run: npm --prefix functions install --no-audit --no-fund
+      - name: Deploy Firestore rules and trusted Cloud Functions
+        run: npx --yes firebase-tools@14.0.0 deploy --only firestore:rules,functions --project spelling-app-cd3e8 --non-interactive
