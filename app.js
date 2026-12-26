@@ -140,7 +140,7 @@ function speakWord(w,pv,ps,vu){
   if(A&&A.readyState>=3){if('speechSynthesis' in window)speechSynthesis.cancel();A.currentTime=0;cur=A;A.play().catch(()=>tts(text,undefined,vu));return}
   tts(text,undefined,vu);
 }
-function say(w){const m=wordMeta(w)||{};let pv=m.pv||cfg().pron||'auto',vu;if(pv.startsWith('v:')){vu=pv.slice(2);pv='dev'}if(m.ps&&pv==='auto')pv='dev';speakWord(w,pv,m.ps,vu)}
+function say(w){const m=wordMeta(w)||{};let pv=m.pv||(cfg().voice?'dev':cfg().pron||'auto'),vu;if(pv.startsWith('v:')){vu=pv.slice(2);pv='dev'}if(m.ps&&pv==='auto')pv='dev';speakWord(w,pv,m.ps,vu)}
 
 // ===== Cloud sync: one Firestore doc per item (free tier friendly) =====
 async function initCloud(){
