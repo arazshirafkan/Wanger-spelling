@@ -594,4 +594,5 @@ This attempt is not available.|این تلاش معتبر یا در دسترس �
 اتصال سرویس ابری برقرار نشد؛ حالت محلی همچنان فعال است.|Could not connect to cloud services. Local mode is still available.|Не удалось подключиться к облачным сервисам. Локальный режим доступен.|无法连接云服务，本地模式仍可使用。
 ساخت چالش یا شروع امن آن انجام نشد|Could not create the challenge or start a secure attempt|Не удалось создать испытание или начать защищённую попытку|无法创建挑战或启动安全尝试
 چالش پیدا نشد یا امکان شروع امن آن نبود|Challenge not found or a secure attempt could not be started|Испытание не найдено или не удалось начать защищённую попытку|未找到挑战或无法启动安全尝试
+متن گفتگو و بخشی از واژگان برای پردازش به سرویس Gemini ارسال می‌شود. اطلاعات شخصی یا محرمانه وارد نکن.|Your conversation and a portion of your vocabulary are sent to Gemini for processing. Do not enter personal or confidential information.|Ваш диалог и часть словарного запаса отправляются в Gemini для обработки. Не вводите личные или конфиденциальные данные.|对话内容和部分词汇会发送到 Gemini 进行处理。请勿输入个人或机密信息。
 `;
