@@ -245,3 +245,23 @@ test('skip-to-content link is keyboard reachable and targets the main app',async
   await expect(skip).toBeFocused();
   await expect(skip).toHaveCSS('transform','matrix(1, 0, 0, 1, 0, 0)');
 });
+
+test('community exposes accessible profile and social controls without requiring sign-in to learn',async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.locator('#nav [data-a=community]').click();
+  await expect(page.locator('.community-social')).toBeVisible();
+  await expect(page.locator('.community-social')).toContainText('پروفایل و دوستان');
+  await expect(page.locator('.community-social')).toContainText('با Google وارد شو');
+  await page.setViewportSize({width:390,height:844});
+  const dimensions=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+  expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.width+1);
+});
+
+test('interface direction switches cleanly between RTL and LTR',async({page})=>{
+  await expect(page.locator('html')).toHaveAttribute('dir','rtl');
+  await page.selectOption('#lng','en');
+  await expect(page.locator('html')).toHaveAttribute('dir','ltr');
+  await expect(page.locator('body')).toContainText('Vocabulary lists');
+  await page.selectOption('#lng','fa');
+  await expect(page.locator('html')).toHaveAttribute('dir','rtl');
+});
