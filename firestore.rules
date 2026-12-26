@@ -22,8 +22,7 @@ service cloud.firestore {
         && request.resource.data.name.size() <= 80
         && request.resource.data.words is list
         && request.resource.data.words.size() <= 500
-        && request.resource.data.at is number
-        && request.resource.data.at <= request.time.toMillis();
+        && request.resource.data.at is number;
       allow read, delete: if request.auth != null
         && (resource.data.fromUid == request.auth.uid || resource.data.to == request.auth.token.email);
     }
@@ -90,7 +89,7 @@ service cloud.firestore {
         && request.resource.data.scores is map
         && request.resource.data.scores.keys().size() == 0
         && request.resource.data.at is number
-        && request.resource.data.at <= request.time.toMillis();
+        && request.resource.data.at <= request.time.toMillis() + 300000;
       allow update, delete: if false;
       match /attempts/{attemptId} {
         allow read, write: if false;
