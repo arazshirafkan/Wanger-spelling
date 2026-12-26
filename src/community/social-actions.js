@@ -1,8 +1,23 @@
 export function createSocialActions({ getCloud, getUser, getSocial, setSocial, setView, render, toast, query, promptUser, logger, translate = value => value }) {
   const available = () => !!getCloud() && !!getUser();
+  const serverErrors = {
+    'Username must be 3–20 characters: a-z, 0-9 or underscore.': 'نام کاربری باید ۳ تا ۲۰ نویسه و فقط شامل حروف انگلیسی، عدد یا زیرخط باشد.',
+    'That username is already taken.': 'این نام کاربری قبلاً انتخاب شده است.',
+    'Enter a valid username.': 'یک نام کاربری معتبر وارد کن.',
+    'Profile not found.': 'پروفایل پیدا نشد.',
+    'Invalid friend.': 'کاربر انتخاب‌شده معتبر نیست.',
+    'Create your public profile before adding friends.': 'پیش از افزودن دوست، پروفایل عمومی خودت را بساز.',
+    'You are already friends.': 'شما از قبل دوست هستید.',
+    'A request is already pending.': 'درخواست دوستی از قبل در انتظار پاسخ است.',
+    'Daily friend request limit reached.': 'به سقف روزانه‌ی درخواست دوستی رسیدی.',
+    'Invalid report.': 'گزارش تخلف معتبر نیست.',
+    'Daily report limit reached.': 'به سقف روزانه‌ی گزارش تخلف رسیدی.',
+    'Friend request not found.': 'درخواست دوستی پیدا نشد.',
+    'Daily profile search limit reached.': 'به سقف روزانه‌ی جست‌وجوی پروفایل رسیدی.'
+  };
   const fail = (event, error, fallback) => {
     logger?.error(event, error);
-    toast(error?.message || fallback);
+    toast(serverErrors[error?.message] || fallback);
   };
   const refresh = () => {
     if (!available()) return Promise.resolve();
