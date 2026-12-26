@@ -36,6 +36,8 @@ global.document = {
   let word = listValues()[0].words[0];
   assert.equal(word.t, 'reluctant');
   assert.equal(word.tr, 'بی‌میل، مردد');
+  api.actions['vocab-open']('reluctant');
+  assert.match(api.views.worddetail(), /بی‌میل، مردد/, 'saved translations remain visible in word profiles');
   api.actions['vocab-recall']('reluctant');
   api.actions['vocab-reveal']();
   assert.match(api.views.vocabrecall(), /Again/);
