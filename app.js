@@ -646,7 +646,7 @@ const H={
   wsearch(v){const l=getL(v),r=wsGrid(l.words.map(w=>w.t)),h=`<html dir=ltr><meta charset=utf-8><title>${esc(l.name)}</title><body style="font-family:monospace;padding:24px"><h2>${esc(l.name)}</h2><table style="border-collapse:collapse;font-size:22px">${r.g.map(row=>`<tr>${row.map(c=>`<td style="width:34px;height:34px;text-align:center;border:1px solid #ccc">${c}</td>`).join('')}</tr>`).join('')}</table><p>${r.placed.join(' · ')}</p><script>onload=()=>print()<\/script>`;
     const x=window.open('','_blank');if(!x){alert('پنجره‌ی جدید مسدود شد');return}x.document.write(tr(h).replace('dir=rtl',lang==='fa'?'dir=rtl':'dir=ltr'));x.document.close()},
   copy(v){const ps=profiles().filter(p=>p.id!==pf);if(!ps.length){alert('پروفایل دیگری نیست');return}
-    const p=ps[+prompt('کپی به کدام پروفایل؟\n'+ps.map((p,i)=>(i+1)+') '+p.name).join('\n'))-1];if(!p)return;
+    const p=ps[+prompt('کپی به کدام پروفایل؟'+ps.map((p,i)=>(i+1)+') '+p.name).join('\n'))-1];if(!p)return;
     const l=getL(v),id=uid();put((p.id?p.id+'.':'')+'L_'+id,{id,name:l.name,c:Date.now(),words:l.words.map(w=>({t:w.t,tr:w.tr||'',sx:w.sx,nt:w.nt,miss:0,pend:false,box:0,due:0}))},1);alert('کپی شد')},
   slow(){tts(Q.words[Q.i],.5)},
   sayw(v){say(getL(lid).words[+v].t)},
