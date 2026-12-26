@@ -30,7 +30,7 @@ exports.startChallenge = callable(async request => {
     const snap = await tx.get(ref);
     if (!snap.exists) throw new HttpsError('not-found', 'Challenge not found.');
     const data = snap.data();
-    if (!Array.isArray(data.words) || data.words.length < 1 || data.words.length > 20) throw new HttpsError('failed-precondition', 'Challenge data is invalid.');
+    if (!Array.isArray(data.words) || data.words.length < 1 || data.words.length > 20 || !data.words.every(word => typeof word === 'string' && word.trim().length > 0 && word.length <= 120)) throw new HttpsError('failed-precondition', 'Challenge data is invalid.');
     if (data.scores?.[uid]) throw new HttpsError('already-exists', 'You have already submitted this challenge.');
     if (Date.now() - Number(data.at || 0) > 30 * 864e5) throw new HttpsError('deadline-exceeded', 'This challenge has expired.');
     tx.create(ref.collection('attempts').doc(attemptId), {
@@ -68,7 +68,7 @@ exports.submitChallengeScore = callable(async request => {
     if (challenge.scores?.[uid]) throw new HttpsError('already-exists', 'A score has already been submitted.');
     const now = Date.now();
     result = { score: checked.score, total: checked.total, at: now };
-    tx.update(challengeRef, { ['scores.' + uid]: { name: displayName, ...result } });
+    tx.update(challengeRef, { scores: { ...(challenge.scores || {}), [uid]: { name: displayName, ...result } } });
     tx.update(attemptRef, { status: 'submitted', submittedAt: FieldValue.serverTimestamp(), score: checked.score });
     if (challenge.fromUid && challenge.fromUid !== uid) {
       const notificationRef = db.collection('users').doc(challenge.fromUid).collection('notifications').doc();
