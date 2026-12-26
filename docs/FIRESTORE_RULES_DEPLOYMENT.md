@@ -11,6 +11,8 @@ Firebase project: `spelling-app-cd3e8`.
 
 ## One-time setup
 
+**Billing requirement:** publishing the trusted Cloud Functions in this workflow requires the Firebase project to use the Blaze (pay-as-you-go) plan. Firestore Emulator tests and GitHub-hosted static web hosting do not require Blaze. Moving to Blaze does not automatically mean a charge, but deployed Functions, network use, and other billable resources can incur costs. Set a Google Cloud budget alert before enabling billing; budget alerts notify you but do not cap or stop spending. Do not enable billing without the project owner's explicit decision.
+
 1. In Google Cloud Console, select Firebase project `spelling-app-cd3e8`.
 2. Create a dedicated service account for GitHub Actions. Grant only the permissions needed to deploy Firestore Security Rules. Start with Firebase Rules Admin (`roles/firebaserules.admin`). If a permission error identifies another missing permission, add only that permission. Do not grant Owner or Editor.
 3. Create a JSON key and save it as a GitHub Actions repository secret named exactly `FIREBASE_SERVICE_ACCOUNT_SPELLING_APP_CD3E8`.
