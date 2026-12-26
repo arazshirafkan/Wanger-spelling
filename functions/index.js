@@ -145,16 +145,22 @@ exports.sendFriendRequest = callable(async request => {
   if (!targetUid || targetUid === uid || targetUid.length > 128) throw new HttpsError('invalid-argument', 'Invalid friend.');
   const [senderSnap, targetSnap] = await Promise.all([db.doc('profiles/' + uid).get(), db.doc('profiles/' + targetUid).get()]);
   if (!targetSnap.exists) throw new HttpsError('not-found', 'Profile not found.');
-  const sender = senderSnap.exists ? senderSnap.data() : {};
+  if (!senderSnap.exists || !senderSnap.data().username) throw new HttpsError('failed-precondition', 'Create your public profile before adding friends.');
+  const sender = senderSnap.data();
   const requestId = uid + '_' + targetUid;
   const requestRef = db.doc('friendRequests/' + requestId);
   const friendshipRef = db.doc('friendships/' + uid + '/friends/' + targetUid);
   const notificationRef = db.collection('users').doc(targetUid).collection('notifications').doc();
+  const rateRef = db.doc('rateLimits/' + uid);
   await db.runTransaction(async tx => {
-    const [existing, friendship] = await Promise.all([tx.get(requestRef), tx.get(friendshipRef)]);
+    const [existing, friendship, rate] = await Promise.all([tx.get(requestRef), tx.get(friendshipRef), tx.get(rateRef)]);
     if (friendship.exists) throw new HttpsError('already-exists', 'You are already friends.');
     if (existing.exists && existing.data().status === 'pending') throw new HttpsError('already-exists', 'A request is already pending.');
-    tx.set(requestRef, { fromUid: uid, toUid: targetUid, status: 'pending', createdAt: FieldValue.serverTimestamp() });
+    const today = new Date().toISOString().slice(0, 10), current = rate.exists ? rate.data() : {};
+    const count = current.friendDay === today ? Number(current.friendCount || 0) : 0;
+    if (count >= 30) throw new HttpsError('resource-exhausted', 'Daily friend request limit reached.');
+    tx.set(rateRef, { friendDay: today, friendCount: count + 1 }, { merge: true });
+    tx.set(requestRef, { fromUid: uid, toUid: targetUid, fromName: sanitizeDisplayName(sender.displayName), username: sender.username, status: 'pending', createdAt: FieldValue.serverTimestamp() });
     tx.set(notificationRef, { type: 'friend-request', fromUid: uid, displayName: sanitizeDisplayName(sender.displayName), username: sender.username || '', requestId, createdAt: FieldValue.serverTimestamp(), read: false });
   });
   return { sent: true };
@@ -189,7 +195,13 @@ exports.reportUser = callable(async request => {
   const detail = String(request.data?.detail || '').trim().slice(0, 500);
   if (!targetUid || targetUid === uid || targetUid.length > 128 || !['spam','harassment','impersonation','other'].includes(category)) throw new HttpsError('invalid-argument', 'Invalid report.');
   if (!(await db.doc('profiles/' + targetUid).get()).exists) throw new HttpsError('not-found', 'Profile not found.');
-  const ref = db.collection('reports').doc();
-  await ref.create({ reporterUid: uid, targetUid, category, detail, status: 'open', createdAt: FieldValue.serverTimestamp() });
+  const ref = db.collection('reports').doc(), rateRef = db.doc('rateLimits/' + uid);
+  await db.runTransaction(async tx => {
+    const rate = await tx.get(rateRef), today = new Date().toISOString().slice(0, 10), current = rate.exists ? rate.data() : {};
+    const count = current.reportDay === today ? Number(current.reportCount || 0) : 0;
+    if (count >= 5) throw new HttpsError('resource-exhausted', 'Daily report limit reached.');
+    tx.set(rateRef, { reportDay: today, reportCount: count + 1 }, { merge: true });
+    tx.create(ref, { reporterUid: uid, targetUid, category, detail, status: 'open', createdAt: FieldValue.serverTimestamp() });
+  });
   return { reported: true };
 });
