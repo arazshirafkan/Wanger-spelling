@@ -1,0 +1,89 @@
+// Adaptive language-learning workspace. Uses the app's existing profile-aware storage and FSRS scheduler.
+export function initLearning(X) {
+  const { get, put, lists, getL, sessions, begin, info, say, tts, sched, esc, U, tr, toast, lang } = X;
+  const $ = (s) => document.querySelector(s);
+  const DAY = 864e5;
+  const meta = () => ({ goal: 15, level: 'auto', accent: 'en-GB', ...((get('LEARN_META') || {})) });
+  const allWords = () => lists().flatMap(list => (list.words || []).map(word => ({ ...word, listId: list.id, listName: list.name })));
+  const dueWords = (now = Date.now()) => allWords().filter(w => !w.due || w.due <= now).sort((a,b) => (a.due||0)-(b.due||0));
+  const hardWords = () => allWords().filter(w => (w.miss||0) >= 2 || (w.pend && w.miss)).sort((a,b)=>(b.miss||0)-(a.miss||0));
+  const newWords = () => allWords().filter(w => !w.l && !w.s && !w.box);
+  const accuracy = () => { const ss=sessions().filter(s=>s.total>0); const n=ss.reduce((a,s)=>a+s.total,0), ok=ss.reduce((a,s)=>a+s.score,0); return n?Math.round(ok/n*100):0; };
+  const level = () => { const n=allWords().length, a=accuracy(); if(n<20)return 'A1'; if(n<80)return a>=80?'A2':'A1'; if(n<180)return a>=85?'B1':'A2'; if(n<400)return a>=88?'B2':'B1'; return a>=90?'C1':'B2'; };
+  const todayKey = () => new Date().toISOString().slice(0,10);
+  const dayStats = () => (get('LEARN_DAY_'+todayKey()) || { reviewed:0, correct:0, minutes:0 });
+  const saveDay = (patch) => put('LEARN_DAY_'+todayKey(), { ...dayStats(), ...patch });
+  const reviewedToday = () => dayStats().reviewed || 0;
+  const escapeLines = (s) => esc(String(s||'')).replace(/\n/g,'<br>');
+  const langName = ({fa:'فارسی',en:'English',ru:'Русский',zh:'中文'}[lang()] || 'English');
+  let practice = null, tutor = {messages:[], busy:false, error:''}, recognition = null, heard = '';
+  const pick = (a) => a[Math.floor(Math.random()*a.length)];
+  const shuffle = (a) => a.slice().sort(()=>Math.random()-.5);
+  const startReview = (source='due') => {
+    const pool = source==='hard' ? hardWords() : source==='new' ? newWords() : dueWords();
+    const selected = pool.slice(0, Math.max(1, meta().goal));
+    if (!selected.length) { toast(source==='due'?'امروز واژه‌ی سررسیدشده‌ای نداری.':'برای این تمرین واژه‌ای پیدا نشد.'); return; }
+    const map = Object.fromEntries(selected.map(w=>[w.t,w.listId]));
+    begin('*', selected.map(w=>w.t), 0, [], map, 'review');
+  };
+  const buildPractice = () => {
+    const pool = shuffle(allWords()).slice(0,30);
+    if (!pool.length) { toast('اول یک فهرست واژه بساز.'); return; }
+    const target = pick(pool), distractors = shuffle(pool.filter(w=>w.t!==target.t)).slice(0,3);
+    const options = shuffle([target,...distractors]).map(w=>w.t);
+    practice = { target, options, answered:false, answer:'' };
+    return practice;
+  };
+  const dashboard = () => {
+    const all=allWords(), due=dueWords(), hard=hardWords(), fresh=newWords(), m=meta(), acc=accuracy();
+    const pct=Math.min(100,Math.round(reviewedToday()/Math.max(1,m.goal)*100));
+    const weakest=hard.slice(0,5);
+    return `<section class="learning-page">
+      <div class="learning-hero"><div><span class="learning-eyebrow">WANGER LEARNING INTELLIGENCE</span><h1>یادگیری هوشمند زبان</h1><p>برنامه‌ی روزانه‌ات بر اساس حافظه و عملکرد واقعی تو تنظیم می‌شود.</p><div class="learning-level"><b>${level()}</b><span>سطح تخمینی · ${all.length} واژه در مجموعه</span></div></div><div class="learning-orbit" aria-hidden="true">✦</div></div>
+      <div class="learning-grid">
+        <article class="learning-stat"><span>مرورهای امروز</span><strong>${reviewedToday()} / ${m.goal}</strong><div class="learning-track"><i style="width:${pct}%"></i></div></article>
+        <article class="learning-stat"><span>واژه‌های سررسیدشده</span><strong>${due.length}</strong><small>بر اساس مرور فاصله‌دار</small></article>
+        <article class="learning-stat"><span>دقت کلی</span><strong>${acc}%</strong><small>از آزمون‌های ثبت‌شده</small></article>
+        <article class="learning-stat"><span>واژه‌های دشوار</span><strong>${hard.length}</strong><small>نیازمند تمرین دوباره</small></article>
+      </div>
+      <div class="learning-section-head"><div><span class="learning-eyebrow">YOUR DAILY ROUTINE</span><h2>برنامه‌ی امروز</h2></div><span class="learning-chip">${Math.max(0,m.goal-reviewedToday())} باقی‌مانده</span></div>
+      <div class="learning-routine">
+        <button class="learning-task" data-a="learnreview"><span class="learning-task-icon">◷</span><span><b>مرور فاصله‌دار</b><small>${due.length} واژه آماده‌ی مرور</small></span><i>←</i></button>
+        <button class="learning-task" data-a="learnhard"><span class="learning-task-icon">↗</span><span><b>تقویت نقاط ضعف</b><small>${hard.length} واژه با خطای تکراری</small></span><i>←</i></button>
+        <button class="learning-task" data-a="learnnew"><span class="learning-task-icon">✦</span><span><b>یادگیری واژه‌های تازه</b><small>${fresh.length} واژه هنوز مرور نشده</small></span><i>←</i></button>
+      </div>
+      <div class="learning-section-head"><div><span class="learning-eyebrow">PERSONAL INSIGHTS</span><h2>چیزی که باید تقویت کنی</h2></div></div>
+      <div class="learning-card">${weakest.length?weakest.map(w=>`<div class="learning-word"><b dir="ltr">${esc(w.t)}</b><span>${w.miss||0} خطا · ${esc(w.listName)}</span><button class="learning-icon-btn" data-a="learnsay" data-v="${esc(w.t)}" aria-label="شنیدن واژه">🔊</button></div>`).join(''):'<p>هنوز داده‌ی کافی برای تشخیص نقاط ضعف وجود ندارد. چند تمرین انجام بده تا برنامه الگوی یادگیری‌ات را بشناسد.</p>'}</div>
+      <div class="learning-section-head"><div><span class="learning-eyebrow">SKILL LAB</span><h2>آزمایشگاه مهارت‌ها</h2></div></div>
+      <div class="learning-tools"><button data-a="learnpractice"><b>✍️ تمرین کاربردی</b><small>معنی، جمله و واژگان</small></button><button data-a="learnpron"><b>🎙 تلفظ و شنیدار</b><small>شنیدن و تمرین گفتار</small></button><button data-a="learntutor"><b>✦ معلم هوشمند</b><small>بازخورد و برنامه‌ی شخصی</small></button></div>
+      <div class="learning-settings"><label for="learn-goal">هدف روزانه</label><select id="learn-goal"><option value="5" ${m.goal===5?'selected':''}>۵ واژه</option><option value="10" ${m.goal===10?'selected':''}>۱۰ واژه</option><option value="15" ${m.goal===15?'selected':''}>۱۵ واژه</option><option value="20" ${m.goal===20?'selected':''}>۲۰ واژه</option><option value="30" ${m.goal===30?'selected':''}>۳۰ واژه</option></select></div>
+    </section>`;
+  };
+  const practiceView = () => {
+    const p=practice||buildPractice(); if(!p)return '<section class="learning-page"><h1>تمرین کاربردی</h1><p>برای شروع، یک فهرست واژه بساز.</p></section>';
+    const translation=p.target.tr||info(p.target.t)?.d||'معنی این واژه را به خاطر بیاور.';
+    return `<section class="learning-page"><button class="link" data-a="learning">← بازگشت</button><span class="learning-eyebrow">ACTIVE RECALL</span><h1>تمرین کاربردی</h1><div class="learning-card learning-question"><p>کدام واژه با این معنی مطابقت دارد؟</p><h2>${esc(translation)}</h2><div class="learning-options">${p.options.map((o,i)=>`<button data-a="learnchoice" data-v="${i}" class="${p.answered&&o===p.target.t?'is-correct':''}">${esc(o)}</button>`).join('')}</div>${p.answered?`<p class="${p.answer===p.target.t?'learning-good':'learning-bad'}">${p.answer===p.target.t?'درست است!':'پاسخ درست: '+esc(p.target.t)}</p><button class="cta" data-a="learnpractice">تمرین بعدی</button>`:''}</div></section>`;
+  };
+  const pronunciationView = () => {
+    const w=pick(allWords()); if(!w)return '<section class="learning-page"><h1>تلفظ و شنیدار</h1><p>ابتدا واژه‌ای به فهرست اضافه کن.</p></section>';
+    const supported=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+    return `<section class="learning-page"><button class="link" data-a="learning">← بازگشت</button><span class="learning-eyebrow">SPEAK & LISTEN</span><h1>تلفظ و شنیدار</h1><div class="learning-card learning-pron"><p>واژه را گوش کن، سپس با صدای بلند تکرار کن.</p><h2 dir="ltr">${esc(w.t)}</h2><div class="learning-actions"><button class="cta" data-a="learnsay" data-v="${esc(w.t)}">🔊 شنیدن تلفظ</button><button class="sec" data-a="learnlisten">🎙 ضبط و تشخیص گفتار</button></div><p class="learning-note">${supported?'تشخیص گفتار در این مرورگر در دسترس است.':'تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود؛ پخش تلفظ همچنان فعال است.'}</p><div id="learn-heard" aria-live="polite">${heard?esc(heard):'نتیجه‌ی گفتار اینجا نمایش داده می‌شود.'}</div><button class="link" data-a="learnpron">واژه‌ی دیگر</button></div></section>`;
+  };
+  const tutorView = () => `<section class="learning-page"><button class="link" data-a="learning">← بازگشت</button><span class="learning-eyebrow">PERSONAL AI COACH</span><h1>معلم هوشمند</h1><p class="learning-intro">برای بازخورد دقیق‌تر، پاسخ‌ها و واژه‌های دشوار ثبت‌شده در برنامه به زمینه‌ی گفتگو اضافه می‌شوند.</p><div class="learning-card learning-chat" id="learn-chat">${tutor.messages.map(m=>`<div class="learning-message ${m.role}">${escapeLines(m.text)}</div>`).join('')||'<p class="learning-note">مثلاً بپرس: چرا بین affect و effect اشتباه می‌کنم؟</p>'}${tutor.busy?'<div class="learning-message assistant">در حال آماده‌کردن پاسخ…</div>':''}${tutor.error?'<p class="learning-bad">${esc(tutor.error)}</p>':''}</div><form id="learn-tutor-form" class="learning-tutor-form"><textarea id="learn-prompt" rows="3" maxlength="1200" placeholder="سؤالت را درباره‌ی واژه، گرامر یا اشتباهت بنویس…"></textarea><button class="cta" type="submit" ${tutor.busy?'disabled':''}>ارسال به معلم</button></form><p class="learning-note">برای استفاده از معلم هوشمند، کلید Gemini خودت را در تنظیمات استودیو وارد کن. کلید فقط روی دستگاه تو نگهداری می‌شود.</p></section>`;
+  const views = { learning:dashboard, learnpractice:practiceView, learnpron:pronunciationView, learntutor:tutorView };
+  const actions = {
+    learning(){ practice=null; X.setView('learning'); X.render(); },
+    learnreview(){startReview('due');}, learnhard(){startReview('hard');}, learnnew(){startReview('new');},
+    learnpractice(){practice=buildPractice();X.setView('learnpractice');X.render();},
+    learnpron(){heard='';X.setView('learnpron');X.render();},
+    learntutor(){X.setView('learntutor');X.render();},
+    learnchoice(v){if(!practice||practice.answered)return;practice.answer=practice.options[Number(v)];practice.answered=true;const ok=practice.answer===practice.target.t;const l=getL(practice.target.listId),w=l?.words.find(x=>x.t===practice.target.t);if(w){if(!ok){w.miss=(w.miss||0)+1;w.pend=true;}else{w.pend=false;}sched(w,ok);put('L_'+l.id,l);}saveDay({reviewed:reviewedToday()+1,correct:(dayStats().correct||0)+(ok?1:0)});X.render();},
+    learnsay(v){say(v);},
+    learnlisten(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast('تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود.');return;}try{recognition=new SR();recognition.lang=meta().accent;recognition.interimResults=false;recognition.maxAlternatives=3;recognition.onresult=e=>{heard=e.results[0][0].transcript;X.render();};recognition.onerror=e=>{heard='تشخیص گفتار ناموفق بود: '+e.error;X.render();};recognition.start();toast('حالا واژه را با صدای بلند تکرار کن.');}catch(e){toast('دسترسی به میکروفون ممکن نشد.');}},
+    async learnTutorSubmit(prompt){const text=String(prompt||'').trim();if(!text||tutor.busy)return;const apiKey=localStorage.getItem('sp_gk');if(!apiKey){tutor.error='ابتدا کلید Gemini را در تنظیمات استودیو وارد کن.';X.render();return;}tutor.error='';tutor.messages.push({role:'user',text});tutor.busy=true;X.render();const weak=hardWords().slice(0,12).map(w=>w.t+' (errors '+w.miss+')').join(', ');const context=allWords().slice(0,80).map(w=>w.t+(w.tr?' = '+w.tr:'')).join(', ');const promptText='You are a patient expert English language tutor. The learner interface language is '+langName+'. Explain simply, correct mistakes, give 2 natural examples, and finish with one short exercise. Be accurate; if uncertain say so. Learner estimated level: '+level()+'. Repeatedly difficult words: '+weak+'. Their vocabulary: '+context+'. User request: '+text;try{const model=localStorage.getItem('sp_gm')||'gemini-2.0-flash';const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':apiKey},body:JSON.stringify({contents:[{parts:[{text:promptText}]}],generationConfig:{temperature:.4,maxOutputTokens:900}})});if(!response.ok)throw new Error('Gemini پاسخ نداد ('+response.status+').');const data=await response.json();const answer=(data.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();if(!answer)throw new Error('پاسخ معتبری دریافت نشد.');tutor.messages.push({role:'assistant',text:answer});}catch(e){tutor.error=e.message||'ارتباط با معلم هوشمند برقرار نشد.';}finally{tutor.busy=false;X.render();}},
+    learnGoal(v){const goal=Number(v);if([5,10,15,20,30].includes(goal))put('LEARN_META',{...meta(),goal});X.render();}
+  };
+  document.addEventListener('change',e=>{if(e.target.id==='learn-goal')actions.learnGoal(e.target.value);});
+  document.addEventListener('submit',e=>{if(e.target.id==='learn-tutor-form'){e.preventDefault();const input=$('#learn-prompt'),value=input?.value||'';if(input)input.value='';actions.learnTutorSubmit(value);}});
+  return { views, actions };
+}
