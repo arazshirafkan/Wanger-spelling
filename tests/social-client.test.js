@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
-const { createSocialClient } = require('../src/social-client');
+const { createSocialClient } = require('../src/services/social-client');
 const calls = [];
 const snapshots = {
   profile: { exists: () => true, data: () => ({ username: 'learner' }) },
