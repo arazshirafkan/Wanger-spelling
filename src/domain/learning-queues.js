@@ -49,3 +49,28 @@ export function normalizeSpeechTranscript(value) {
     .replace(/[’‘`]/g, "'").replace(/[^\p{L}\p{N}'\s-]/gu, ' ')
     .replace(/\s+/g, ' ').trim();
 }
+
+function editDistance(left, right) {
+  const a = Array.from(left), b = Array.from(right);
+  let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i += 1) {
+    const current = [i];
+    for (let j = 1; j <= b.length; j += 1) {
+      current[j] = Math.min(current[j - 1] + 1, previous[j] + 1, previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    previous = current;
+  }
+  return previous[b.length];
+}
+
+export function evaluateSpeechTranscript(expected, alternatives) {
+  const target = normalizeSpeechTranscript(expected);
+  const candidates = (alternatives || []).map(item => typeof item === 'string' ? item : item?.transcript || '')
+    .filter(Boolean).map(raw => {
+      const normalized = normalizeSpeechTranscript(raw);
+      const denominator = Math.max(target.length, normalized.length, 1);
+      return { heard: raw, normalized, similarity: Math.max(0, 1 - editDistance(target, normalized) / denominator) };
+    }).sort((a, b) => b.similarity - a.similarity);
+  const best = candidates[0] || { heard: '', normalized: '', similarity: 0 };
+  return { exact: !!target && best.normalized === target, similarity: best.similarity, heard: best.heard };
+}
