@@ -87,6 +87,8 @@ The application is being extracted incrementally from the legacy browser shell:
 - `src/core/logger.js`: bounded, in-memory structured logging with sensitive-key redaction.
 - `functions/`: trusted server-side profile, friend, notification, report, challenge scoring and leaderboard operations.
 
+The Gemini tutor currently uses a browser-stored API key. The key is visible to scripts running in the same origin; restrict it by HTTP referrer and quota, and replace this with a server-side provider proxy plus per-user quotas before opening the product to the public.
+
 The main `app.js` remains the legacy application shell and still contains routing, quiz orchestration, Firebase initialization, and several older screens. The new boundaries reduce new feature coupling, but a full application-wide decomposition is not complete and should be handled in separately tested migrations rather than a risky rewrite.
 
 ## Security and integrity boundaries
