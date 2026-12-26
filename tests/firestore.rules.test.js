@@ -75,55 +75,30 @@ async function run() {
       from: 'unverified@example.com',
     }));
 
-    // Leaderboard writes are owner-only and bounded.
-    await assertSucceeds(setDoc(doc(alice, 'boards/alice'), {
-      name: 'Alice',
-      w7: 120,
-      xp: 900,
-      at: Date.now(),
-    }));
-    await assertFails(setDoc(doc(alice, 'boards/bob'), {
-      name: 'Alice',
-      w7: 120,
-      xp: 900,
-      at: Date.now(),
-    }));
+    // Client applications cannot forge leaderboard rows or challenge results.
     await assertFails(setDoc(doc(alice, 'boards/alice'), {
-      name: 'Alice',
-      w7: 120,
-      xp: 999999999,
-      at: Date.now(),
+      name: 'Alice', w7: 120, xp: 900, at: Date.now(),
     }));
-
-    // Challenges start with an empty score map and accept only one bounded
-    // score under the authenticated participant's own UID.
-    const challenge = {
-      fromUid: 'alice',
-      fromName: 'Alice',
-      words: ['cat', 'dog'],
-      scores: {},
-      at: Date.now(),
-    };
-    await assertSucceeds(setDoc(doc(alice, 'challenges/challenge-valid'), challenge));
-    // A known challenge can be fetched from its shared link, but collection
-    // enumeration is denied to every authenticated user.
-    await assertSucceeds(getDoc(doc(bob, 'challenges/challenge-valid')));
-    await assertFails(getDocs(collection(bob, 'challenges')));
-    await assertFails(setDoc(doc(alice, 'challenges/challenge-forged'), {
-      ...challenge,
-      scores: { mallory: { name: 'Mallory', score: 2, total: 2, at: Date.now() } },
+    await assertSucceeds(setDoc(doc(alice, 'challenges/challenge-forged'), {
+      fromUid: 'alice', fromName: 'Alice', words: ['cat'], scores: {}, at: Date.now(),
     }));
-    await assertSucceeds(updateDoc(doc(bob, 'challenges/challenge-valid'), {
-      'scores.bob': { name: 'Bob', score: 1, total: 2, at: Date.now() },
+    await assertFails(updateDoc(doc(alice, 'challenges/challenge-forged'), {
+      'scores.alice': { name: 'Alice', score: 1, total: 1, at: Date.now() },
     }));
-    await assertFails(updateDoc(doc(bob, 'challenges/challenge-valid'), {
-      'scores.alice': { name: 'Alice', score: 2, total: 2, at: Date.now() },
+    await assertFails(setDoc(doc(bob, 'challenges/challenge-forged-by-bob'), {
+      fromUid: 'alice', fromName: 'Alice', words: ['cat'], scores: {}, at: Date.now(),
     }));
-    await assertFails(updateDoc(doc(bob, 'challenges/challenge-valid'), {
-      'scores.bob': { name: 'Bob', score: 3, total: 2, at: Date.now() },
+    await assertFails(setDoc(doc(alice, 'users/alice/notifications/fake'), {
+      type: 'friend-request', fromUid: 'mallory', read: false,
     }));
-    await assertFails(updateDoc(doc(bob, 'challenges/challenge-valid'), {
-      'scores.bob': { name: 'Bob', score: 2, total: 2, at: Date.now() },
+    await assertFails(setDoc(doc(alice, 'profiles/alice'), {
+      uid: 'alice', username: 'alice', displayName: 'Alice',
+    }));
+    await assertFails(setDoc(doc(alice, 'friendRequests/alice_bob'), {
+      fromUid: 'alice', toUid: 'bob', status: 'pending',
+    }));
+    await assertFails(setDoc(doc(alice, 'reports/fake'), {
+      reporterUid: 'alice', targetUid: 'bob', category: 'spam',
     }));
 
     console.log('Firestore rules tests passed.');

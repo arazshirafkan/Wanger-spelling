@@ -1,10 +1,11 @@
-name: Deploy Firestore rules
+name: Deploy Firestore rules and Functions
 
 on:
   push:
     branches: [main]
     paths:
       - "firestore.rules"
+      - "functions/**"
       - "firebase.json"
       - ".firebaserc"
       - ".github/workflows/deploy-firestore-rules.yml"
@@ -19,9 +20,9 @@ concurrency:
 
 jobs:
   deploy:
-    name: Publish Firestore security rules
+    name: Publish Firestore rules and trusted Functions
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -45,5 +46,7 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Verify Firestore rules in the Emulator
         run: npm run test:rules
-      - name: Deploy Firestore rules
-        run: npx --yes firebase-tools@14.0.0 deploy --only firestore:rules --project spelling-app-cd3e8 --non-interactive
+      - name: Install Cloud Functions dependencies
+        run: npm --prefix functions install --no-audit --no-fund
+      - name: Deploy Firestore rules and trusted Cloud Functions
+        run: npx --yes firebase-tools@14.0.0 deploy --only firestore:rules,functions --project spelling-app-cd3e8 --non-interactive

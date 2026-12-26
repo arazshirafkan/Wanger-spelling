@@ -18,7 +18,7 @@ const params={document,window:win,localStorage,
   Audio:class{play(){return Promise.resolve()}pause(){}load(){}},SpeechSynthesisUtterance:class{},indexedDB:undefined,innerWidth:400,innerHeight:800,
   fetch:u=>String(u)==='words.txt'?Promise.resolve({ok:true,text:()=>Promise.resolve(words)}):String(u).includes('datamuse.com/words?max=300&sp=')?Promise.resolve({ok:true,json:()=>Promise.resolve([{word:'zzyzx'}])}):Promise.reject(new Error('offline'))};
 win.alert=params.alert;win.confirm=params.confirm;win.prompt=params.prompt;
-const fn=new Function(...Object.keys(params),js+"\n;return {H,get:()=>({D,view,Q,lang,lid,pf}),setLang:l=>{lang=l;render()},render,sessions,lists,getL,put,cfg,csvRow,csvq,handleShareText,tr,drawIntro,setIN:v=>{UI_STATE.introStep=v}}");
+const fn=new Function(...Object.keys(params),js+"\n;return {H,get:()=>({D,view,Q,lang,lid,pf}),setLang:l=>{lang=l;render()},render,sessions,lists,getL,put,cfg,csvRow,csvq,handleShareText,tr,drawIntro,setIN:v=>{UI_STATE.introStep=v},getWL:()=>WL,loadWL,dictList,searchState:AS}");
 const A=fn(...Object.values(params));
 const app=()=>q('#app').innerHTML,tick=ms=>new Promise(r=>setTimeout(r,ms));
 const click=(a,v,m)=>handlers.click[0]({target:{closest:()=>({dataset:{a,v,m}})}});
@@ -89,8 +89,8 @@ const noErr=m=>ok(!app().includes('class=bad>خطا'),'render error in '+m+': '+
   handlers.input[0]({target:{id:'sq',value:'londo'}});ok(q('#sr').innerHTML.includes('London'),'proper nouns keep their capital letter');
   handlers.input[0]({target:{id:'sq',value:'zzy'}});await tick(700);ok(q('#sr').innerHTML.includes('zzyzx'),'online search extends the offline dictionary');
   handlers.input[0]({target:{id:'sq',value:'qwertyish'}});ok(q('#sr').innerHTML.includes('data-v="qwertyish"'),'any typed word can be added');
-  handlers.change[0]({target:{id:'dfi',dataset:{},files:[{text:()=>Promise.resolve('xylophonic\nfoo-bar\nnot a word!\n')}]}});await tick(100);
-  handlers.input[0]({target:{id:'sq',value:'xylophon'}});ok(q('#sr').innerHTML.includes('xylophonic'),'imported dictionary words are searchable');click('home');
+  handlers.change.forEach(fn=>fn({target:{id:'dfi',dataset:{},files:[{text:()=>Promise.resolve('xylophonic\nfoo-bar\nnot a word!\n')}]}}));await tick(500);
+  handlers.input.forEach(fn=>fn({target:{id:'sq',value:'xylophon'}}));ok(A.dictList().includes('xylophonic'),'imported dictionary words are searchable in the index');ok(q('#sr').innerHTML.includes('xylophonic'),'imported dictionary words render in search results');click('home');
   // ---- v17: extra translation audits (prompts, printed pages, report, intro) ----
   const lits=new Set();for(const m of js.matchAll(/\b(?:alert|confirm|prompt|toast|undoToast)\('([^']+)'/g))lits.add(m[1]);
   const lf={};const P=/[\u0600-\u06FF][\u0600-\u06FF\u200c\s]*/g;const mk=(src,s)=>(s.match(P)||[]).forEach(r=>{lf[r.trim()]=(lf[r.trim()]||'')+src+' '});

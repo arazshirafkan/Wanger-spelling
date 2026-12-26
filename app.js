@@ -1,14 +1,23 @@
 import {TXT} from './i18n.js';
 import {SENT,DICT,MEAN} from './data.js';
-import {fsrs} from './src/domain/fsrs.js';
+import {fsrs, retrievability} from './src/domain/fsrs.js';
 import {isQuizAnswerCorrect, makeMissingPattern, scrambleWord} from './src/domain/quiz.js';
 import {calculateStreak, calculateXp, calculateLevel, countTodayWords, buildDailyStats, buildWeeklyStats, buildActivityCounts, countSessionKinds, getAchievements, collectSlowWords, collectHardWords, summarizeListSessions, buildFamilyLeaderboard} from './src/domain/statistics.js';
 import {createUiState, resetSearchState} from './src/core/state.js';
+import {createLogger} from './src/core/logger.js';
+import {createSocialClient} from './src/services/social-client.js';
+import {createCommunityView} from './src/community/community-view.js';
+import {fisherYates} from './src/domain/learning-queues.js';
+import {createSocialActions} from './src/community/social-actions.js';
 import {loadNamespace, namespaceStorageKey, readSelectedProfile, removeNamespace, saveNamespace, writeSelectedProfile} from './src/data/local-storage.js';
 import {openDatabase as openIndexedDatabase, getValue as indexedDbGet, putValue as indexedDbPut, getAllValues as indexedDbGetAll, getAllKeys as indexedDbGetAllKeys, deleteValue as indexedDbDelete} from './src/data/indexed-db.js';
 import {createRecordingStore} from './src/data/recording-store.js';
 import {initStudio} from './studio.js';
+import {initLearning} from './src/learning/learning.js';
 const UI_STATE=createUiState();
+const logger=createLogger();
+globalThis.addEventListener?.('error', event=>logger.error('window.error',event.error));
+globalThis.addEventListener?.('unhandledrejection', event=>logger.error('promise.unhandled',event.reason));
 // ===== Paste your Firebase web config here to enable Google sign-in + sync (see README) =====
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyA3tvQz1WI-nvbhptwPiYs0gO_dnld1dMw",
@@ -61,7 +70,7 @@ function drawShare(){let e=$('#sheet');if(!e){e=document.createElement('div');e.
 function handleShareText(txt){const ws=[...new Set((String(txt||'').match(/[A-Za-z][A-Za-z'-]+/g)||[]).map(x=>x.toLowerCase()))].slice(0,200);if(!ws.length)return false;SHW=ws;drawShare();return true}
 function undoToast(m,fn){toast(m);const e=document.getElementById('toast'),b=document.createElement('button');b.textContent=tr('بازگردانی');b.style.cssText='padding:4px 12px;min-height:30px;background:#fff;color:#222';b.onclick=()=>{fn();e.hidden=true};e.appendChild(b);clearTimeout(toast.t);toast.t=setTimeout(()=>{e.hidden=true},8000)}
 // ===== Data: key -> {v, u}. Keys: L_<id> list, S_<date> sessions, P progress, C settings =====
-let ns='guest',D={},view='home',lid=null,Q=null,user=null,cloud=null,cur=null,tmr=null,INBOX=[];
+let ns='guest',D={},view='home',lid=null,Q=null,user=null,cloud=null,cur=null,tmr=null,INBOX=[],SOCIAL={profile:null,search:null,friends:[],notifications:[],requests:[],reports:[]},moderator=false;
 const K=namespaceStorageKey;
 function loadNS(n){ns=n;D=loadNamespace(localStorage,n)}
 const persist=()=>saveNamespace(localStorage,ns,D);
@@ -135,28 +144,40 @@ function say(w){const m=wordMeta(w)||{};let pv=m.pv||cfg().pron||'auto',vu;if(pv
 async function initCloud(){
   if(!FIREBASE_CONFIG)return;
   const B='https://www.gstatic.com/firebasejs/10.12.2/';
-  const [{initializeApp},A,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
-  const app=initializeApp(FIREBASE_CONFIG),auth=A.getAuth(app),db=F.getFirestore(app);let unsub,unsubIn;
+  const [{initializeApp},A,F,CF]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js'),import(B+'firebase-functions.js')]);
+  const app=initializeApp(FIREBASE_CONFIG),auth=A.getAuth(app),db=F.getFirestore(app),functions=CF.getFunctions(app,'us-central1'),call=name=>CF.httpsCallable(functions,name);const social=createSocialClient({db,firestore:F,call,getUid:()=>user?.uid});let unsub,unsubIn;
   cloud={
     login:async()=>{const p=new A.GoogleAuthProvider();try{await A.signInWithPopup(auth,p)}catch(e){if(/popup|operation-not-supported/.test(e.code))A.signInWithRedirect(auth,p);else alert(e.message)}},
     logout:()=>A.signOut(auth),
     send:(to,p)=>F.addDoc(F.collection(db,'shares'),{to,fromUid:user.uid,from:user.email,name:p.name,words:p.words,status:'pending',at:Date.now()}),
     drop:id=>F.deleteDoc(F.doc(db,'shares',id)).catch(console.error),
-    pub:o=>F.setDoc(F.doc(db,'boards',user.uid),o).catch(console.error),
-    board:()=>F.getDocs(F.query(F.collection(db,'boards'),F.orderBy('w7','desc'),F.limit(20))),
+    pub:o=>call('setLeaderboardOptIn')({enabled:true,name:o.name}).then(r=>r.data),
+    unpub:()=>call('setLeaderboardOptIn')({enabled:false}).then(r=>r.data),
+    board:()=>{const d=new Date(),day=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-day);const weekKey=d.toISOString().slice(0,10);return F.getDocs(F.query(F.collection(db,'boards'),F.where('weekKey','==',weekKey),F.limit(100)))},
     chNew:o=>F.addDoc(F.collection(db,'challenges'),o),
     chGet:id=>F.getDoc(F.doc(db,'challenges',id)),
-    chScore:(id,o)=>F.updateDoc(F.doc(db,'challenges',id),{['scores.'+user.uid]:o}),
-    push:(k,d)=>F.setDoc(F.doc(db,'users',user.uid,'items',k),{v:JSON.stringify(d.v),u:d.u}).then(()=>{SYNC.last=Date.now();SYNC.err=false}).catch(e=>{SYNC.err=true;console.error(e)})
+    chStart:id=>call('startChallenge')({challengeId:id}).then(r=>r.data),
+    chScore:(id,o)=>call('submitChallengeScore')({challengeId:id,attemptId:o.attemptId,answers:o.answers,name:o.name}).then(r=>r.data),
+    setProfile:social.setProfile,
+    searchProfile:social.searchProfile,
+    sendFriend:social.sendFriend,
+    respondFriend:social.respondFriend,
+    reportUser:social.reportUser,
+    listReports:social.listReports,
+    resolveReport:social.resolveReport,
+    markNotificationRead:social.markNotificationRead,
+    socialLoad:social.load,
+    push:(k,d)=>F.setDoc(F.doc(db,'users',user.uid,'items',k),{v:JSON.stringify(d.v),u:d.u}).then(()=>{SYNC.last=Date.now();SYNC.err=false}).catch(e=>{SYNC.err=true;logger.error('cloud.sync.write',e)})
   };
   A.getRedirectResult(auth).catch(()=>{});
   A.onAuthStateChanged(auth,u=>{
     if(unsub){unsub();unsub=null}
     if(unsubIn){unsubIn();unsubIn=null}
     if(u){
-      const guest=ns==='guest'?D:{};user=u;loadNS(u.uid);
+      const guest=ns==='guest'?D:{};user=u;u.getIdTokenResult().then(token=>{if(user?.uid!==u.uid)return;moderator=token.claims?.moderator===true;if(view==='community')render()}).catch(()=>{if(user?.uid===u.uid)moderator=false});loadNS(u.uid);
       for(const k in guest)if(!D[k]||D[k].u<guest[k].u)D[k]=guest[k];
       persist();removeNamespace(localStorage,'guest');
+      if(cfg().lb)pubBoard();else cloud.unpub();
       if(PCH){const id=PCH;PCH=null;setTimeout(()=>H.chstart(id),600)}
       unsubIn=F.onSnapshot(F.query(F.collection(db,'shares'),F.where('to','==',u.email)),sn=>{INBOX=sn.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status==='pending');if(view==='home')render()},()=>{});
       unsub=F.onSnapshot(F.collection(db,'users',u.uid,'items'),snap=>{
@@ -166,7 +187,7 @@ async function initCloud(){
         for(const k in D)if(seen[k]===undefined||D[k].u>seen[k])push(k);
         if(ch){persist();if(view!=='quiz')render()}
       });
-    }else{user=null;Q=null;INBOX=[];view='home';loadNS('guest')}
+    }else{user=null;moderator=false;Q=null;INBOX=[];view='home';loadNS('guest')}
     if(view!=='quiz')render();
   });
 }
@@ -357,19 +378,19 @@ async function showDef(w){
 function histView(){
   const l=getL(lid),ss=sessions().filter(s=>s.listId===l.id).sort((a,b)=>b.d-a.d);
   return `<button class=link data-a=open data-v="${l.id}">← ${U(l.name)}</button><h1>تاریخچه</h1>`
-   +(ss.map(s=>`<div class=card><b>${new Date(s.d).toLocaleString(LOC[lang])}</b> <small>${s.mode==='practise'?'تمرین':'آزمون'}</small><br>${s.score} / ${s.total} (${Math.round(s.score/s.total*100)}٪)${s.wr&&s.wr.length?`<br><small class=bad dir=ltr>${esc(s.wr.join(', '))}</small>`:''}</div>`).join('')||'<p class=mut>هنوز آزمونی ندادی.</p>');
+   +(ss.map(s=>`<div class=card><b>${new Date(s.d).toLocaleString(LOC[lang])}</b> <small>${s.mode==='speaking'?'گفتار':(s.mode==='practice'||s.mode==='practise')?'تمرین':'آزمون'}</small><br>${s.score} / ${s.total} (${Math.round(s.score/s.total*100)}٪)${s.wr&&s.wr.length?`<br><small class=bad dir=ltr>${esc(s.wr.join(', '))}</small>`:''}</div>`).join('')||'<p class=mut>هنوز آزمونی ندادی.</p>');
 }
 function navHTML(){
-  const T=[['home','⌂','خانه'],['studio','✦','استودیو'],['plan','◷','امروز'],['stats','▥','گزارش'],['settings','⚙','تنظیمات']];
-  const cur=view==='studio'||view.startsWith('st_')?'studio':({home:'home',menu:'home',add:'home',hist:'home',rec:'home',list:'home',stats:'stats',settings:'settings'}[view]||'home');
+  const T=[['home','⌂','خانه'],['learning','✦','یادگیری هوشمند'],['studio','✧','استودیو'],['plan','◷','امروز'],['community','♧','جامعه'],['stats','▥','گزارش'],['settings','⚙','تنظیمات']];
+  const cur=view==='studio'||view.startsWith('st_')?'studio':({home:'home',menu:'home',add:'home',hist:'home',rec:'home',list:'home',stats:'stats',community:'community',settings:'settings',learning:'learning',learnpractice:'learning',learnpron:'learning',learntutor:'learning'}[view]||'home');
   return `<div class="nav-brand"><span class="nav-mark">W</span><span><strong>Wanger Spelling</strong><small>Learn with confidence</small></span></div>`+T.map(([a,i,l])=>`<button data-a=${a} class="${cur===a?'on':''}" aria-label="${l}" aria-current="${cur===a?'page':'false'}"><b aria-hidden="true">${i}</b><span>${l}</span></button>`).join('');
 }
 function chPost(q,score){
-  if(!q.ch||!cloud||!user)return;const nm=(cfg().lbn||user.displayName||user.email.split('@')[0]).slice(0,24);
-  cloud.chScore(q.ch,{name:nm,score,total:q.res.length,at:Date.now()}).catch(()=>{}).then(()=>cloud.chGet(q.ch)).then(sn=>{
+  if(!q.ch||!q.attemptId||!cloud||!user)return;const nm=(cfg().lbn||user.displayName||user.email.split('@')[0]).slice(0,24);
+  cloud.chScore(q.ch,{attemptId:q.attemptId,answers:q.res.map(r=>String(r.a||'')),name:nm}).then(()=>cloud.chGet(q.ch)).then(sn=>{
     const sc=Object.values((sn.data()||{}).scores||{}).sort((a,b)=>b.score-a.score),e=$('#chx');
-    if(e)e.innerHTML=tr(sc.map((x,i)=>`<div class=w><span>${['🥇','🥈','🥉'][i]||i+1} ${U(x.name)}</span><small>${x.score}/${x.total}</small></div>`).join('')||'—')}).catch(()=>{})}
-function pubBoard(){const c=cfg();if(!(cloud&&user&&c.lb&&c.lbn))return;cloud.pub({name:c.lbn.slice(0,24),w7:sessions().filter(s=>Date.now()-s.d<7*DAY).reduce((a,s)=>a+s.total,0),xp:xp(),at:Date.now()})}
+    if(e)e.innerHTML=tr(sc.map((x,i)=>'<div class=w><span>'+(['🥇','🥈','🥉'][i]||i+1)+' '+U(x.name)+'</span><small>'+x.score+'/'+x.total+'</small></div>').join('')||'—')}).catch(()=>toast('ثبت نتیجه‌ی معتبر انجام نشد؛ آزمون را کامل و دوباره بررسی کن.'))}
+function pubBoard(){const c=cfg();if(!(cloud&&user&&c.lb&&c.lbn))return;cloud.pub({name:c.lbn.slice(0,24)}).catch(()=>toast('ذخیره‌ی تنظیم رتبه‌بندی انجام نشد.'))}
 const INTRO=[['📚','لیست خودت را بساز','کلمه‌ها را تایپ کن یا از فرهنگ لغت اضافه کن.'],['🎧','تمرین و آزمون','در تمرین کلمه را می‌بینی؛ در آزمون فقط می‌شنوی و می‌نویسی.'],['☁️','همگام‌سازی و اشتراک','با Google وارد شو تا روی همه‌ی دستگاه‌ها باشد و لیست‌ها را با دیگران به اشتراک بگذار.']];
 function drawIntro(){let e=$('#intro');if(!e){e=document.createElement('div');e.id='intro';document.body.appendChild(e)}
   const [ic,h,p]=INTRO[UI_STATE.introStep];e.hidden=false;e.innerHTML=tr(`<div class=big>${ic}</div><h1>${h}</h1><p class=mut>${p}</p><div>${INTRO.map((_,k)=>`<span class=chip style="opacity:${k===UI_STATE.introStep?1:.3};margin:2px">•</span>`).join('')}</div><button class=cta data-a=inext>${UI_STATE.introStep<2?'بعدی':'شروع'}</button><button class=link data-a=iclose>رد کردن</button>`)}
@@ -398,6 +419,7 @@ function statsView(){
   <h2>کلمات کند ⏱</h2><div class=card>${slow.slice(0,8).map(x=>`<div class=w><span dir=ltr>${esc(x.t)}</span><small>${(x.m/1000).toFixed(1)}s</small></div>`).join('')||'<span class=mut>فعلاً چیزی نیست.</span>'}</div>
   <h2>کلمات دشوار 🔥</h2><div class=card>${hard.map(h=>`<div class=w><span dir=ltr>${esc(h.t)}</span><small>${h.m}× اشتباه · ${esc(h.l)}</small></div>`).join('')||'<span class=mut>فعلاً چیزی نیست.</span>'}</div></section>`;
 }
+const communityView=createCommunityView({cfg,lists,sessions,streak,getUser:()=>user,getSocial:()=>SOCIAL,esc,U,DAY,translate:tr,isModerator:()=>moderator});
 function settingsView(){
   const c=cfg();
   return `<section class="settings-page"><button class=link data-a=home>← بازگشت</button><h1>تنظیمات</h1><div class=card>
@@ -433,9 +455,9 @@ function settingsView(){
   <div class=card><b>دیکشنری اضافی</b> <small>${XW.length?XW.length+' کلمه':''}</small><p class=mut><small>یک فایل متنی (هر کلمه در یک خط) را وارد کن تا به دیکشنری آفلاین اضافه شود؛ مثلاً یک فهرست کامل کلمات انگلیسی.</small></p><div class=row><button class=sec data-a=dictimp>وارد کردن فایل دیکشنری</button><button class=link data-a=dictclr>پاک‌کردن</button></div><input type=file id=dfi accept=".txt" hidden></div>
   <div class=card><b>یادآوری روزانه</b><div class=row><input type=time id=rt value="18:00" style="width:auto"><button data-a=ics>افزودن به تقویم</button></div><small>یک فایل تقویم دانلود می‌شود؛ با بازکردنش یادآوری روزانه در تقویم دستگاه ثبت می‌شود.</small></div></section>`;
 }
-const views={rec:recView,menu:menuView,add:addView,hist:histView,home,list:listView,quiz:quizView,result:resultView,stats:statsView,settings:settingsView};
+const views={rec:recView,menu:menuView,add:addView,hist:histView,home,list:listView,quiz:quizView,result:resultView,stats:statsView,community:communityView,settings:settingsView};
 function render(fromPop){
-  clearInterval(tmr);document.documentElement.dir=lang==='fa'?'rtl':'ltr';document.documentElement.lang=lang;
+  clearInterval(tmr);document.documentElement.dir=lang==='fa'?'rtl':'ltr';document.documentElement.lang=lang;const skip=$('.skip-link');if(skip)skip.textContent=tr('رفتن به محتوا');
   {const c=cfg();c.theme==='auto'?delete document.documentElement.dataset.theme:document.documentElement.dataset.theme=c.theme;document.body.classList.toggle('dys',!!c.dys);$('#app').style.zoom=c.fs||1}
   {const w=readSelectedProfile(localStorage);pf=profiles().some(p=>p.id===w)?w:''}
   if(['list','menu','add','hist','rec'].includes(view)&&!getL(lid))view='home';
@@ -559,6 +581,7 @@ function begin(listId,words,i=0,res=[],map,mode='test'){
 }
 function finish(){
   const q=Q,score=q.res.filter(r=>r.ok).length,k='S_'+day(Date.now())+'_'+uid();
+  if(q.mode==='review'){const dk='LEARN_DAY_'+day(Date.now()),ds=get(dk)||{reviewed:0,correct:0,minutes:0};put(dk,{...ds,reviewed:(ds.reviewed||0)+q.res.length,correct:(ds.correct||0)+score});}
   put(k,[{d:Date.now(),mode:q.mode,wr:q.res.filter(r=>!r.ok).map(r=>r.w),listId:q.listId,name:q.listId==='*'?'تمرین هدفمند':getL(q.listId)?.name||'',score,total:q.res.length,kinds:q.res.filter(r=>!r.ok&&r.k).map(r=>r.k)}]);
   put('P',null);flush();view='result';render();pubBoard();chPost(q,score);if(q.res.length&&q.res.filter(r=>r.ok).length/q.res.length>=.9)confetti();
 }
@@ -582,13 +605,13 @@ const H={
   dictdl(){downloadDict()},
   async dictclr(){XW=[];try{await dbSet('xwords',[])}catch(e){}WLP=null;WL=null;WLD={};await loadWL();toast('دیکشنری اضافی پاک شد');render()},
   challenge(v){if(!cloud||!user){alert('ابتدا با Google وارد شو');return}
-    const l=getL(v),ws=l.words.map(w=>w.t).sort(()=>Math.random()-.5).slice(0,10);if(!ws.length)return;
-    cloud.chNew({fromUid:user.uid,fromName:(cfg().lbn||user.displayName||'').slice(0,24),words:ws,scores:{},at:Date.now()}).then(r=>{
-      const url=location.origin+location.pathname+'#c='+r.id;
+    const l=getL(v),ws=fisherYates(l.words.map(w=>w.t)).slice(0,10);if(!ws.length)return;
+    cloud.chNew({fromUid:user.uid,fromName:(cfg().lbn||user.displayName||'').slice(0,24),words:ws,scores:{},at:Date.now()}).then(async r=>{
+      const attempt=await cloud.chStart(r.id);const url=location.origin+location.pathname+'#c='+r.id;
       (navigator.share?navigator.share({text:url}):navigator.clipboard.writeText(url).then(()=>toast('لینک چالش کپی شد؛ برای دوستت بفرست'))).catch(()=>prompt('لینک چالش',url));
-      begin('*',ws,0,[],{},'test');Q.ch=r.id}).catch(()=>toast('ارسال انجام نشد'))},
+      begin('*',ws,0,[],{},'test');Q.ch=r.id;Q.attemptId=attempt.attemptId}).catch(()=>toast('ساخت چالش یا شروع امن آن انجام نشد'))},
   chstart(id){if(!cloud||!user){PCH=id;toast('ابتدا با Google وارد شو تا چالش باز شود');return}
-    cloud.chGet(id).then(sn=>{if(!sn.exists()){toast('چالش پیدا نشد');return}begin('*',(sn.data().words||[]).slice(0,20),0,[],{},'test');Q.ch=id}).catch(()=>toast('چالش پیدا نشد'))},
+    cloud.chGet(id).then(async sn=>{if(!sn.exists()){toast('چالش پیدا نشد');return}const attempt=await cloud.chStart(id);begin('*',(sn.data().words||[]).slice(0,20),0,[],{},'test');Q.ch=id;Q.attemptId=attempt.attemptId}).catch(()=>toast('چالش پیدا نشد یا امکان شروع امن آن نبود'))},
   mmore(){MN+=100;render()},
   vtest(){say('colour')},
   async remind(){try{const p=await Notification.requestPermission();if(p!=='granted'){toast('اجازه‌ی اعلان داده نشد');return}
@@ -598,7 +621,12 @@ const H={
   inext(){UI_STATE.introStep++;if(UI_STATE.introStep>2)H.iclose();else drawIntro()},iclose(){localStorage.setItem('sp_seen','1');const e=$('#intro');if(e)e.hidden=true},install(){if(IP){IP.prompt();IP.userChoice.finally(()=>{IP=null;render()})}},
   col(v){const l=getL(lid);l.col=v;put('L_'+l.id,l);render()},ico(v){const l=getL(lid);l.ic=v;put('L_'+l.id,l);render()},
   qadd(){const l=getL(Q.listId),i=$('#qa'),v=((i&&i.value)||'').trim();if(l&&v){addTo(l,v);put('L_'+l.id,l);autoTr(l.id,[v]);i.value='';toast('✓ '+v)}},
-  board(){if(!cloud||!user){alert('ابتدا با Google وارد شو');return}cloud.board().then(sn=>{$('#lbx').innerHTML=tr(sn.docs.map((d,i)=>{const x=d.data();return `<div class=w><span>${['🥇','🥈','🥉'][i]||i+1} ${U(x.name)}</span><small>${x.w7} · ⭐ ${x.xp}</small></div>`}).join('')||'—')}).catch(()=>toast('خطا در دریافت جدول'))},
+  board(){if(!cloud||!user){alert('ابتدا با Google وارد شو');return}const target=$('#community-board')||$('#lbx');if(!target)return;target.innerHTML='<p class=community-empty>در حال دریافت رتبه‌بندی…</p>';cloud.board().then(sn=>{const docs=sn.docs.slice().sort((x,y)=>(y.data().w7||0)-(x.data().w7||0));target.innerHTML=tr(docs.map((d,i)=>{const x=d.data();return `<div class=community-rank><b class=community-rank-no>${['🥇','🥈','🥉'][i]||i+1}</b><span class=community-rank-name>${U(x.name||'Learner')}</span><span class=community-rank-score>${Number(x.w7)||0} واژه <small>⭐ ${Number(x.xp)||0} XP</small></span></div>`}).join('')||'<p class=community-empty>هنوز کسی در جدول ثبت‌نام نکرده است.</p>')}).catch(()=>{target.innerHTML='<p class=community-empty>دریافت جدول ممکن نشد. اتصال را بررسی کن.</p>'})},
+  'community-board'(){H.board()},
+  'community-challenge'(){const id=$('#community-list')?.value;if(id)H.challenge(id);else toast('برای ساخت چالش، ابتدا یک فهرست واژه بساز.')},
+  'community-settings'(){view='settings';render()},
+  'community-login'(){H.login()},
+  'community-sendto'(){const id=$('#community-list')?.value;if(id)H.sendto(id);else if(lists()[0])H.sendto(lists()[0].id);else toast('برای ساخت چالش، ابتدا یک فهرست واژه بساز.')},
   accept(v){const x=INBOX.find(i=>i.id===v);if(!x)return;const id=uid(),l={id,name:String(x.name||'').slice(0,80),c:Date.now(),words:[]};(x.words||[]).slice(0,500).forEach(w=>addTo(l,String(w.t||'').slice(0,200),String(w.tr||'').slice(0,200)));put('L_'+id,l);cloud&&cloud.drop(v);INBOX=INBOX.filter(i=>i.id!==v);render()},
   decline(v){if(confirm('این لیست رد شود؟')){cloud&&cloud.drop(v);INBOX=INBOX.filter(i=>i.id!==v);render()}},
   sendto(v){if(!cloud||!user){alert('ابتدا با Google وارد شو');return}
@@ -621,7 +649,7 @@ const H={
   wsearch(v){const l=getL(v),r=wsGrid(l.words.map(w=>w.t)),h=`<html dir=ltr><meta charset=utf-8><title>${esc(l.name)}</title><body style="font-family:monospace;padding:24px"><h2>${esc(l.name)}</h2><table style="border-collapse:collapse;font-size:22px">${r.g.map(row=>`<tr>${row.map(c=>`<td style="width:34px;height:34px;text-align:center;border:1px solid #ccc">${c}</td>`).join('')}</tr>`).join('')}</table><p>${r.placed.join(' · ')}</p><script>onload=()=>print()<\/script>`;
     const x=window.open('','_blank');if(!x){alert('پنجره‌ی جدید مسدود شد');return}x.document.write(tr(h).replace('dir=rtl',lang==='fa'?'dir=rtl':'dir=ltr'));x.document.close()},
   copy(v){const ps=profiles().filter(p=>p.id!==pf);if(!ps.length){alert('پروفایل دیگری نیست');return}
-    const p=ps[+prompt('کپی به کدام پروفایل؟\n'+ps.map((p,i)=>(i+1)+') '+p.name).join('\n'))-1];if(!p)return;
+    const p=ps[+prompt('کپی به کدام پروفایل؟'+ps.map((p,i)=>(i+1)+') '+p.name).join('\n'))-1];if(!p)return;
     const l=getL(v),id=uid();put((p.id?p.id+'.':'')+'L_'+id,{id,name:l.name,c:Date.now(),words:l.words.map(w=>({t:w.t,tr:w.tr||'',sx:w.sx,nt:w.nt,miss:0,pend:false,box:0,due:0}))},1);alert('کپی شد')},
   slow(){tts(Q.words[Q.i],.5)},
   sayw(v){say(getL(lid).words[+v].t)},
@@ -640,7 +668,7 @@ const H={
     const x=window.open('','_blank');if(!x){alert('پنجره‌ی جدید مسدود شد');return}x.document.write(tr(h).replace('dir=rtl',lang==='fa'?'dir=rtl':'dir=ltr'));x.document.close()},
   addpf(){const n=prompt('نام پروفایل');if(n&&n.trim()){const id=uid();put('PF',[...(get('PF',1)||[]),{id,name:n.trim()}],1);writeSelectedProfile(localStorage,id);render()}},
   delpf(){if(pinOK()&&confirm('این پروفایل و همه‌ی داده‌هایش حذف شود؟')){const p=pf;Object.keys(D).filter(k=>k.startsWith(p+'.')).forEach(k=>put(k,null,1));put('PF',(get('PF',1)||[]).filter(x=>x.id!==p),1);writeSelectedProfile(localStorage,'');render()}},
-  kq(k){const m={},c=cfg();let ws=[];lists().forEach(l=>l.words.forEach(w=>{if(w.k===k&&w.miss>0){m[w.t]=l.id;ws.push(w.t)}}));ws=ws.sort(()=>Math.random()-.5);if(c.n)ws=ws.slice(0,c.n);if(!ws.length){alert('کلمه‌ای با این نوع اشتباه نیست');return}begin('*',ws,0,[],m)},
+  kq(k){const m={},c=cfg();let ws=[];lists().forEach(l=>l.words.forEach(w=>{if(w.k===k&&w.miss>0){m[w.t]=l.id;ws.push(w.t)}}));ws=fisherYates(ws);if(c.n)ws=ws.slice(0,c.n);if(!ws.length){alert('کلمه‌ای با این نوع اشتباه نیست');return}begin('*',ws,0,[],m)},
   ics(){const [h,m]=($('#rt').value||'18:00').split(':'),d=new Date(),p=n=>String(n).padStart(2,'0'),ds=d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'T'+h+m+'00';
     const t=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Spelling//EN','BEGIN:VEVENT','UID:spelling-daily@app','DTSTAMP:'+ds,'DTSTART:'+ds,'DURATION:PT15M','RRULE:FREQ=DAILY','SUMMARY:Spelling practice','BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:Spelling practice','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/calendar'}));a.download='spelling.ics';a.click()},login(){cloud&&cloud.login()},logout(){cloud&&cloud.logout();toast('داده‌های تو روی حساب Google باقی می‌ماند')},
@@ -662,14 +690,14 @@ const H={
     put('L_'+l.id,l);render();
   },
   delword(v){const l=getL(lid),[x]=l.words.splice(+v,1);put('L_'+l.id,l);render();undoToast('کلمه حذف شد',()=>{const l2=getL(l.id);if(l2){l2.words.splice(+v,0,x);put('L_'+l.id,l2);render()}})},
-  editword(v){const l=getL(lid),w=l.words[+v],n=prompt('ویرایش (کلمه = معنی | ترفند حافظه)',w.t+(w.tr||w.nt?' = '+(w.tr||'')+(w.nt?' | '+w.nt:''):''));
+  editword(v){const l=getL(lid),w=l.words[+v],n=prompt('ویرایش (کلمه و معنی، ترفند حافظه)',w.t+(w.tr||w.nt?' = '+(w.tr||'')+(w.nt?' | '+w.nt:''):''));
     if(n&&n.trim()){const [a,...b]=n.split('='),[tr,nt]=b.join('=').split('|');w.t=a.trim();w.tr=(tr||'').trim();w.nt=(nt||'').trim()||undefined;put('L_'+l.id,l);render()}},
   share(v){const l=getL(v),j=btoa(unescape(encodeURIComponent(JSON.stringify({n:l.name,w:l.words.map(w=>[w.t,w.tr||''])})))),url=location.origin+location.pathname+'#s='+j;
     (navigator.clipboard?navigator.clipboard.writeText(url).then(()=>alert('لینک کپی شد')):Promise.reject()).catch(()=>prompt('این لینک را کپی کن',url))},
   quiz(v,m){
     const l=getL(v),c=cfg(),now=Date.now();
     let ws=l.words.filter(w=>m==='wrong'?w.pend:m==='due'?w.due<=now:true);
-    ws=m==='due'?ws.sort((a,b)=>a.due-b.due):ws.sort(()=>Math.random()-.5);
+    ws=m==='due'?ws.sort((a,b)=>a.due-b.due):fisherYates(ws);
     if(c.n)ws=ws.slice(0,c.n);
     if(!ws.length){alert('کلمه‌ای برای این حالت نیست');return}
     begin(v,ws.map(w=>w.t),0,[],undefined,m==='practise'?'practise':'test');
@@ -691,12 +719,16 @@ const H={
       wd.h=((wd.h||'')+(q.ok?'✓':'✗')).slice(-6);if(q.ok){const ms=Date.now()-(q.t0||Date.now());wd.ms=Math.round(wd.ms?wd.ms*.7+ms*.3:ms)}if(!q.ok)wd.k=kd;sched(wd,q.ok,Date.now(),!!q.t0&&Date.now()-q.t0<2500);put('L_'+l.id,l);q.tr=wd.tr;q.nt=wd.nt}
     q.fb=true;put('P',{listId:q.listId,words:q.words,i:q.i+1,res:q.res,map:q.map,mode:q.mode});render();
   },
-  next(){const q=Q;if(cfg().bee&&!q.ok&&q.res.filter(r=>!r.ok).length>=(cfg().lives||1)){finish();return}q.i++;q.fb=false;q.hint=false;q.tr='';q.nt='';q.t='';q.st=undefined;q.t0=0;if(q.i>=q.words.length){finish();return}
+  next(){const q=Q;if(!q.ch&&cfg().bee&&!q.ok&&q.res.filter(r=>!r.ok).length>=(cfg().lives||1)){finish();return}q.i++;q.fb=false;q.hint=false;q.tr='';q.nt='';q.t='';q.st=undefined;q.t0=0;if(q.i>=q.words.length){finish();return}
     q.words.slice(q.i,q.i+4).forEach(info);render();say(q.words[q.i])},
   retry(){begin(Q.listId,Q.res.filter(r=>!r.ok).map(r=>r.w),0,[],Q.map,Q.mode)},
   export(){localStorage.setItem('sp_bk',Date.now());const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='spelling-backup-'+day(Date.now())+'.json';a.click()},
   imp(){$('#fi').click()},csv(){$('#cf').click()}
 };
+const LEARN=initLearning({get,put,lists,getL,sessions,begin,info,say,tts,sched,retrievability,esc,U,tr,toast,lang:()=>lang,logger,render,setView:v=>{view=v}});
+Object.assign(views,LEARN.views);
+Object.assign(H,LEARN.actions);
+Object.assign(H,createSocialActions({getCloud:()=>cloud,getUser:()=>user,getSocial:()=>SOCIAL,setSocial:value=>{SOCIAL=value},setView:value=>{view=value},render,toast,query:s=>$(s),promptUser:(message,initial)=>prompt(message,initial),logger,translate:tr,isModerator:()=>moderator}));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&H[b.dataset.a])H[b.dataset.a](b.dataset.v,b.dataset.m)});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('[data-a]')&&!['BUTTON','INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)){const b=e.target.closest('[data-a]');if(b&&H[b.dataset.a]){e.preventDefault();H[b.dataset.a](b.dataset.v,b.dataset.m)}}if(e.key==='Enter'&&e.target.id==='ans'&&Q){Q.fb?H.next():H.check()}
   if(view==='quiz'&&e.altKey&&Q){if(e.code==='KeyR'){e.preventDefault();H.say()}if(e.code==='KeyS'){e.preventDefault();H.slow()}}});
@@ -710,7 +742,7 @@ document.addEventListener('change',e=>{
   if(t.id==='pfs'){writeSelectedProfile(localStorage,t.value);view='home';render();return}
   if(t.id==='rn'&&getL(lid)&&t.value.trim()){const l=getL(lid);l.name=t.value.trim();put('L_'+l.id,l)}
   else if(t.dataset.s==='pin'){put('C',{...cfg(),pin:hp(t.value.trim())});t.value=''}
-  else if(t.dataset.s){put('C',{...cfg(),[t.dataset.s]:t.type==='checkbox'?t.checked:(t.tagName==='SELECT'||t.type==='text')?t.value:+t.value});if(['theme','dys','fs'].includes(t.dataset.s))render();if(t.dataset.s==='voice'&&window.speechSynthesis)pickVoice()}
+  else if(t.dataset.s){put('C',{...cfg(),[t.dataset.s]:t.type==='checkbox'?t.checked:(t.tagName==='SELECT'||t.type==='text')?t.value:+t.value});if(t.dataset.s==='lb'){if(t.checked)pubBoard();else if(cloud&&user)cloud.unpub().catch(()=>toast('حذف رکورد رتبه‌بندی انجام نشد.'))}if(t.dataset.s==='lbn'&&cfg().lb)pubBoard();if(['theme','dys','fs'].includes(t.dataset.s))render();if(t.dataset.s==='voice'&&window.speechSynthesis)pickVoice()}
   else if(t.id==='dfi'&&t.files[0]){t.files[0].text().then(async tx=>{await loadWL();const lines=tx.split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&x.length<=40&&/^[A-Za-z][A-Za-z'-]*$/.test(x)),n0=WL.length;
     mergeWL(lines);XW=[...new Set([...XW,...lines])];try{await dbSet('xwords',XW)}catch(e){}toast('✓ '+(WL.length-n0)+' کلمه');render()})}
   else if(t.id==='of'&&t.files[0])ocrRun(t.files[0]);
@@ -754,4 +786,4 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)$('#upd').hidden=false});
 }
 const STU=initStudio({H,views,render,esc,U,tr,toast,lists,getL,put,cfg,info,say,tts,sessions,morph,syl,sched,mlang,LOC,getLang:()=>lang,setView:v=>{view=v},day,DAY,streak,inWL,enVoice:()=>voiceEn,KL,LOCAL,loadWL});
-loadNS('guest');if('speechSynthesis' in window)pickVoice();migrate();{const sp=new URLSearchParams(location.search||''),st=[sp.get('title'),sp.get('text'),sp.get('url')].filter(Boolean).join('\n');if(location.hash.startsWith('#c=')){PCH=location.hash.slice(3);history.replaceState(null,'',location.pathname)}else if(st){history.replaceState(null,'',location.pathname);setTimeout(()=>handleShareText(st),200)}}checkShare();render();if(!localStorage.getItem('sp_seen')&&!lists().length)drawIntro();if(location.hash==='#plan'){history.replaceState(null,'',location.pathname);H.plan()}recLoad();initCloud().catch(()=>{});
+loadNS('guest');if('speechSynthesis' in window)pickVoice();migrate();{const sp=new URLSearchParams(location.search||''),st=[sp.get('title'),sp.get('text'),sp.get('url')].filter(Boolean).join('\n');if(location.hash.startsWith('#c=')){PCH=location.hash.slice(3);history.replaceState(null,'',location.pathname)}else if(st){history.replaceState(null,'',location.pathname);setTimeout(()=>handleShareText(st),200)}}checkShare();render();if(!localStorage.getItem('sp_seen')&&!lists().length)drawIntro();if(location.hash==='#plan'){history.replaceState(null,'',location.pathname);H.plan()}recLoad();initCloud().catch(error=>{logger.error('firebase.init',error);toast('اتصال سرویس ابری برقرار نشد؛ حالت محلی همچنان فعال است.')});

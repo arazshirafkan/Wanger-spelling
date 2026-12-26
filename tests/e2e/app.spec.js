@@ -19,7 +19,7 @@ test('responsive navigation adapts to desktop and mobile',async({page})=>{
   await expect(nav).toHaveCSS('flex-direction','column');
   await page.setViewportSize({width:390,height:844});
   await expect(nav).toHaveCSS('flex-direction','row');
-  await expect(nav.locator('button')).toHaveCount(5);
+  await expect(nav.locator('button')).toHaveCount(7);
   await nav.locator('[data-a=stats]').click();
   await expect(page.locator('#app h1')).toContainText('گزارش پیشرفت');
   await nav.locator('[data-a=settings]').click();
@@ -162,7 +162,7 @@ test('premium workspace remains readable in dark and AMOLED themes',async({page}
   expect(black).toBe('#05070c');
   await root.evaluate(el=>delete el.dataset.theme);
   await page.setViewportSize({width:375,height:812});
-  await expect(page.locator('#nav button')).toHaveCount(5);
+  await expect(page.locator('#nav button')).toHaveCount(7);
   await expect(page.locator('.hero')).toBeVisible();
 });
 
@@ -174,3 +174,149 @@ test('mobile and tablet layouts do not create page-level horizontal overflow',as
     await expect(page.locator('#nav')).toBeVisible();
   }
 });
+
+
+test('adaptive learning dashboard starts a real spaced-review session',async({page})=>{
+  await page.fill('#nl','Learning test');
+  await page.locator('[data-a=newlist]').click();
+  await page.fill('#sq','cat');
+  await page.locator('[data-a=addone][data-v=cat]').click();
+  await page.evaluate(() => {
+    const key = Object.keys(localStorage).find(name => name.startsWith('sp2_'));
+    const records = JSON.parse(localStorage.getItem(key) || '{}');
+    const record = Object.values(records).find(item => item?.v?.words?.some(word => word.t === 'cat'));
+    if (!record) throw new Error('Could not locate seeded vocabulary list');
+    const word = record.v.words.find(item => item.t === 'cat');
+    word.l = Date.now() - 86400000;
+    word.s = 30;
+    word.box = 1;
+    word.due = 0;
+    word.miss = 0;
+    word.pend = false;
+    record.u = Date.now();
+    localStorage.setItem(key, JSON.stringify(records));
+  });
+  await page.reload();
+  await expect(page.locator('#nl')).toBeVisible();
+  await page.locator('#nav [data-a=learning]').click();
+  await expect(page.locator('#app h1')).toContainText('یادگیری هوشمند زبان');
+  await expect(page.locator('#app')).toContainText('برنامه‌ی امروز');
+  await page.locator('[data-a=learnreview]').click();
+  await expect(page.locator('#ans')).toBeVisible();
+  await expect(page.locator('.qcard')).toBeVisible();
+  await page.fill('#ans','cat');
+  await page.locator('[data-a=check]').click();
+  await page.locator('[data-a=next]').click();
+  await expect(page.locator('#app')).toContainText('نتیجه');
+  await page.locator('#nav [data-a=learning]').click();
+  await expect(page.locator('.learning-stat').first()).toContainText('1 / 15');
+});
+
+test('practice lab produces a multiple-choice exercise from saved words',async({page})=>{
+  await page.fill('#nl','Practice test');
+  await page.locator('[data-a=newlist]').click();
+  await page.fill('#sq','cat');
+  await page.locator('[data-a=addone][data-v=cat]').click();
+  await page.locator('#nav [data-a=learning]').click();
+  await page.locator('[data-a=learnpractice]').click();
+  await expect(page.locator('.learning-question')).toBeVisible();
+  await expect(page.locator('.learning-options button')).toHaveCount(4);
+  await page.locator('.learning-options button').first().click();
+  await expect(page.locator('.learning-good, .learning-bad')).toBeVisible();
+});
+
+
+test('listening dictation launches the existing audio-first quiz flow',async({page})=>{
+  await page.fill('#nl','Listening test');
+  await page.locator('[data-a=newlist]').click();
+  await page.fill('#sq','cat');
+  await page.locator('[data-a=addone][data-v=cat]').click();
+  await page.locator('#nav [data-a=learning]').click();
+  await page.locator('[data-a=learndictation]').click();
+  await expect(page.locator('#ans')).toBeVisible();
+  await expect(page.locator('.qcard .play')).toBeVisible();
+});
+
+test('community workspace exposes opt-in leaderboard and friendly challenge controls',async({page})=>{
+  await page.fill('#nl','Community test');
+  await page.locator('[data-a=newlist]').click();
+  await page.fill('#sq','cat');
+  await page.locator('[data-a=addone][data-v=cat]').click();
+  await page.locator('#nav [data-a=home]').click();
+  await page.locator('#nav [data-a=community]').click();
+  await expect(page.locator('.community-page')).toBeVisible();
+  await expect(page.locator('.community-hero h1')).toContainText('رقابت سالم');
+  await expect(page.locator('.community-consent')).toContainText('خاموش');
+  await expect(page.locator('#community-list')).toBeVisible();
+  await expect(page.locator('[data-a=community-board]')).toBeVisible();
+  await expect(page.locator('[data-a=community-login]')).toBeVisible();
+  await expect(page.locator('[data-a=community-login]')).toHaveCount(1);
+  await page.setViewportSize({width:360,height:800});
+  const dimensions=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+  expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.width+1);
+});
+
+test('skip-to-content link is keyboard reachable and targets the main app',async({page})=>{
+  const skip=page.locator('.skip-link');
+  await expect(skip).toHaveAttribute('href','#app');
+  await page.keyboard.press('Tab');
+  await expect(skip).toBeFocused();
+  await expect(skip).toHaveCSS('transform','matrix(1, 0, 0, 1, 0, 0)');
+});
+
+test('community exposes accessible profile and social controls without requiring sign-in to learn',async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.locator('#nav [data-a=community]').click();
+  await expect(page.locator('.community-social')).toBeVisible();
+  await expect(page.locator('.community-social')).toContainText('پروفایل و دوستان');
+  await expect(page.locator('.community-social')).toContainText('با Google وارد شو');
+  await page.setViewportSize({width:390,height:844});
+  const dimensions=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+  expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.width+1);
+});
+
+test('interface direction switches cleanly between RTL and LTR',async({page})=>{
+  await expect(page.locator('html')).toHaveAttribute('dir','rtl');
+  await page.selectOption('#lng','en');
+  await expect(page.locator('html')).toHaveAttribute('dir','ltr');
+  await expect(page.locator('body')).toContainText('Vocabulary lists');
+  await page.selectOption('#lng','fa');
+  await expect(page.locator('html')).toHaveAttribute('dir','rtl');
+});
+
+test('vocabulary discovery requires recall and productive use before mastery',async({page})=>{
+  await page.fill('#nl','Vocabulary mastery');
+  await page.locator('[data-a=newlist]').click();
+  await page.locator('#nav [data-a=learning]').click();
+  await page.locator('[data-a=vocabdiscover]').click();
+  await page.locator('[data-a=vocab-open][data-v=reluctant]').click();
+  await expect(page.locator('.vocab-detail h1')).toContainText('reluctant');
+  await page.locator('[data-a=vocab-add]').click();
+  await page.locator('[data-a=vocab-recall]').click();
+  await page.locator('[data-a=vocab-reveal]').click();
+  await page.locator('[data-a=vocab-rate][data-v=good]').click();
+  await page.locator('[data-a=vocab-sentence]').click();
+  await page.fill('#vocab-sentence','She was reluctant to accept the offer.');
+  await page.locator('[data-a=vocab-sentence-save]').click();
+  await page.locator('#vocab-usage-confirm').check();
+  await page.locator('[data-a=vocab-usage-submit]').click();
+  const mastery=await page.evaluate(()=>{
+    const key=Object.keys(localStorage).find(name=>name.startsWith('sp2_'));
+    const records=JSON.parse(localStorage.getItem(key)||'{}');
+    const list=Object.values(records).find(item=>item?.v?.words?.some(word=>word.t==='reluctant'));
+    return list?.v?.words?.find(word=>word.t==='reluctant')?.mastery;
+  });
+  expect(mastery).toMatchObject({recall:true,usage:true,mastered:true});
+});
+
+test('contextual reading opens tappable vocabulary profiles',async({page})=>{
+  await page.fill('#nl','Reading practice');
+  await page.locator('[data-a=newlist]').click();
+  await page.locator('#nav [data-a=learning]').click();
+  await page.locator('[data-a=vocabreading]').click();
+  await page.locator('[data-a=vocab-context][data-v=university]').click();
+  await expect(page.locator('.vocab-story')).toContainText('Preparing for an exam');
+  await page.locator('[data-a=vocab-context-word][data-v=approach]').click();
+  await expect(page.locator('.vocab-detail h1')).toContainText('approach');
+});
+

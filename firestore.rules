@@ -1,7 +1,7 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /users/{uid}/{document=**} {
+    match /users/{uid}/items/{itemId} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
 
@@ -27,30 +27,54 @@ service cloud.firestore {
         && (resource.data.fromUid == request.auth.uid || resource.data.to == request.auth.token.email);
     }
 
-    // Opt-in leaderboard. Values are client-reported, so these bounds prevent
-    // malformed/extreme values but do not make the leaderboard cheat-proof.
-    match /boards/{uid} {
-      allow read: if request.auth != null;
-      allow create, update: if request.auth != null
-        && request.auth.uid == uid
-        && request.resource.data.keys().hasAll(['name', 'w7', 'xp', 'at'])
-        && request.resource.data.keys().hasOnly(['name', 'w7', 'xp', 'at'])
-        && request.resource.data.name is string
-        && request.resource.data.name.size() <= 24
-        && request.resource.data.w7 is int
-        && request.resource.data.w7 >= 0
-        && request.resource.data.w7 <= 1000000
-        && request.resource.data.xp is int
-        && request.resource.data.xp >= 0
-        && request.resource.data.xp <= 100000000
-        && request.resource.data.at is number;
+    // Public, intentionally minimal profiles. All profile writes go through trusted callables.
+    match /profiles/{uid} {
+      allow get: if request.auth != null;
+      allow list, write: if false;
+    }
+    match /handles/{username} {
+      allow get: if request.auth != null;
+      allow list, write: if false;
     }
 
-    // A challenge starts with no scores. Each signed-in user may submit only
-    // their own bounded score, once; challenge words are supplied by its creator.
+    // Friend graph and request state are server-owned.
+    match /friendRequests/{requestId} {
+      allow read: if request.auth != null
+        && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+      allow write: if false;
+    }
+    match /friendships/{uid}/friends/{friendUid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Users may read and mark their own notifications as read. They cannot forge them for others.
+    match /users/{uid}/notifications/{notificationId} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, delete: if false;
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+        && request.resource.data.read is bool;
+    }
+
+    // Rate limits are maintained only by trusted server functions.
+    match /rateLimits/{uid} {
+      allow read, write: if false;
+    }
+
+    // Reports contain private moderation data and are accessible only to trusted server code.
+    match /reports/{reportId} {
+      allow read, write: if false;
+    }
+
+    // Leaderboard entries are written only by trusted server functions.
+    match /boards/{uid} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    // Challenge metadata is created by its owner. Attempts and scores are server-owned.
     match /challenges/{id} {
-      // Challenge IDs are shared as unguessable links. Authenticated users may
-      // fetch a known challenge, but must not enumerate every user's challenges.
       allow get: if request.auth != null;
       allow list: if false;
       allow create: if request.auth != null
@@ -64,24 +88,12 @@ service cloud.firestore {
         && request.resource.data.words.size() <= 20
         && request.resource.data.scores is map
         && request.resource.data.scores.keys().size() == 0
-        && request.resource.data.at is number;
-      allow update: if request.auth != null
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['scores'])
-        && request.resource.data.scores is map
-        && request.resource.data.scores.diff(resource.data.scores).affectedKeys().hasOnly([request.auth.uid])
-        && !(request.auth.uid in resource.data.scores)
-        && request.auth.uid in request.resource.data.scores
-        && request.resource.data.scores[request.auth.uid] is map
-        && request.resource.data.scores[request.auth.uid].keys().hasAll(['name', 'score', 'total', 'at'])
-        && request.resource.data.scores[request.auth.uid].keys().hasOnly(['name', 'score', 'total', 'at'])
-        && request.resource.data.scores[request.auth.uid].name is string
-        && request.resource.data.scores[request.auth.uid].name.size() <= 24
-        && request.resource.data.scores[request.auth.uid].score is int
-        && request.resource.data.scores[request.auth.uid].score >= 0
-        && request.resource.data.scores[request.auth.uid].total is int
-        && request.resource.data.scores[request.auth.uid].total == resource.data.words.size()
-        && request.resource.data.scores[request.auth.uid].score <= request.resource.data.scores[request.auth.uid].total
-        && request.resource.data.scores[request.auth.uid].at is number;
+        && request.resource.data.at is number
+        && request.resource.data.at <= request.time.toMillis() + 300000;
+      allow update, delete: if false;
+      match /attempts/{attemptId} {
+        allow read, write: if false;
+      }
     }
   }
 }

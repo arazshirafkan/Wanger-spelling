@@ -179,6 +179,49 @@ A multilingual vocabulary and spelling practice app with smart review, pronuncia
 - **منبع تلفظ پیش‌فرض** نیز از تنظیمات قابل انتخاب است. انتخاب‌های هر واژه همراه داده‌ی همان لیست ذخیره و همگام می‌شوند؛ صدای ضبط‌شده همچنان محلی است.
 
 ### نکته‌ی امنیتی و استقرار
-- قوانین فعلی `firestore.rules` حفظ شده‌اند؛ فایل قواعد ساده‌تر آپلودشده در v20 جایگزین نشده، چون محدودیت‌های امنیتی challenge و leaderboard آن ضعیف‌تر بود.
-- اگر قوانین Firestore تغییر کنند، گردش‌کار GitHub Actions پس از push به `main` آن‌ها را با حساب سرویس Firebase منتشر می‌کند. این نسخه تغییری در قواعد سرور ایجاد نمی‌کند.
+- قواعد جداسازی داده‌ی حساب‌ها و اشتراک فهرست‌ها حفظ شده‌اند و با قوانین سخت‌گیرانه‌ی پروفایل، درخواست دوستی، اعلان، گزارش، چالش و جدول امتیاز توسعه یافته‌اند.
+- کلاینت دیگر اجازه‌ی نوشتن مستقیم در امتیاز چالش و جدول رتبه‌بندی را ندارد؛ توابع Cloud Functions مالک این داده‌ها هستند.
+- پس از push به `main`، گردش‌کار GitHub Actions قواعد Firestore و Cloud Functions را منتشر می‌کند. استقرار Functions به طرح Blaze، صورتحساب فعال و Secret معتبر سرویس Firebase نیاز دارد.
 - دیکشنری کامل حجیم است و فضای ذخیره‌سازی دستگاه را مصرف می‌کند؛ دانلود آن اختیاری است و پاک‌کردن داده‌های سایت ممکن است نسخه‌ی محلی آن را حذف کند.
+
+
+## یادگیری هوشمند (نسخه‌ی توسعه)
+- داشبورد برنامه‌ی روزانه با هدف قابل تنظیم و سطح تخمینی بر اساس عملکرد.
+- صف مرور FSRS، تشخیص واژه‌های دشوار و واژه‌های مرورنشده، با حفظ ارتباط هر واژه با فهرست اصلی.
+- تمرین کاربردی بازیابی معنی و ثبت نتیجه روی همان واژه.
+- تمرین تلفظ با پخش صدای مرورگر و تشخیص گفتار در مرورگرهای پشتیبانی‌شده.
+- معلم هوشمند Gemini با استفاده از کلید شخصی کاربر و زمینه‌ی واژگان و خطاهای پرتکرار.
+- جزئیات فنی، محدودیت‌ها و حریم خصوصی: `docs/ADAPTIVE-LEARNING.md`.
+
+
+## امکانات اجتماعی امن و سرویس سمت سرور
+
+نسخه‌ی جدید بخش اجتماعی از Firebase Cloud Functions نسل دوم استفاده می‌کند:
+- پروفایل عمومی با نام کاربری یکتا، جست‌وجوی کاربر و درخواست/پذیرش دوستی
+- اعلان‌های درون‌برنامه‌ای برای درخواست دوستی، پذیرش و نتیجه‌ی چالش
+- گزارش تخلف با محدودیت تعداد گزارش روزانه
+- ثبت نتیجه‌ی چالش فقط از طریق تابع سمت سرور؛ سرور پاسخ‌های ارسالی را با واژه‌های اصلی چالش مقایسه می‌کند.
+- جدول امتیاز فقط از نتایج چالش اعتبارسنجی‌شده به‌روزرسانی می‌شود. کلاینت اجازه‌ی نوشتن مستقیم در اسناد جدول، پروفایل، درخواست دوستی، امتیاز و گزارش را ندارد.
+
+### راه‌اندازی سمت سرور
+1. پروژه‌ی Firebase باید امکان استقرار Cloud Functions را داشته باشد. استقرار Cloud Functions در Firebase معمولاً به طرح **Blaze** و حساب صورتحساب متصل نیاز دارد؛ اجرای محلی و تست دامنه بدون آن ممکن است.
+2. بسته‌ی functions/ با Node.js 20 اجرا می‌شود.
+3. Secret موجود FIREBASE_SERVICE_ACCOUNT_SPELLING_APP_CD3E8 باید دسترسی لازم برای استقرار Functions و Firestore Rules را داشته باشد.
+4. پس از ادغام تغییرات در main، گردش‌کار Deploy، قوانین و توابع را منتشر می‌کند. سبز شدن CI به معنی Deploy شدن Functions نیست.
+5. برای تست محلی: npm --prefix functions test. برای اجرای Emulator، npm --prefix functions run emulate و سپس تست دستی callableها.
+
+**محدودیت ضدتقلب:** سرور پاسخ‌ها را با سؤال‌های canonical چالش بررسی می‌کند و زمان حداقلی/حداکثری تلاش را کنترل می‌کند. این کار جعل امتیاز را بسیار سخت‌تر می‌کند، اما اثبات نمی‌کند انسان واقعی بدون ابزار کمکی پاسخ داده است. برای جوایز مالی یا رقابت‌های پرریسک، احراز هویت قوی‌تر، App Check، تحلیل رفتار و بازبینی سوءاستفاده لازم است.
+
+**اعلان‌ها:** در این مرحله اعلان‌ها داخل برنامه هستند؛ Push notification سیستم‌عامل هنوز به VAPID/APNs/FCM و تست واقعی دستگاه نیاز دارد.
+
+## Vocabulary learning platform
+
+Wanger Spelling is evolving from a spelling-practice app into a connected vocabulary learning platform built around **Learn → Remember → Use**.
+
+- **Word Discovery:** word profiles with definitions, Persian glosses where available, pronunciation notation, examples, synonyms, antonyms and collocations.
+- **Active Recall:** reveal meaning only after an attempt; Again/Hard/Good/Easy feedback updates the existing FSRS schedule.
+- **Productive Use:** write an original sentence and self-confirm natural usage. Mastery requires both a successful recall review and a completed usage step; the app does not pretend a simple text check is an AI grammar assessment.
+- **Vocabulary in Context:** short situational readings with tappable highlighted vocabulary.
+- **Existing foundations retained:** spelling lists, profile-aware storage, cloud sync, offline support, dictionary and Studio tools.
+
+See `docs/ADAPTIVE-LEARNING.md` for data handling, limitations, and verification details.

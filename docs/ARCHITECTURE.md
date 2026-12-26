@@ -74,3 +74,27 @@ The statistics module contains pure calculations for streaks, XP and levels, dai
 ## Core UI state extraction
 
 `src/core/state.js` owns the creation and reset contract for transient UI state used by dictionary search, list sorting, and the onboarding introduction. The state factory is browser-independent, creates isolated instances, and keeps the search object identity stable when reset so existing event handlers and render functions continue to share the same object. Persistent application data, quiz progression, navigation, Firebase state, and storage remain in `app.js` for later, separately reviewed extractions.
+
+
+## Adaptive learning and community boundaries
+
+The application is being extracted incrementally from the legacy browser shell:
+- `src/domain/learning-queues.js`: pure queue classification, unique choice generation, Fisher–Yates shuffle, transcript normalization and similarity scoring.
+- `src/learning/learning.js`: profile-aware learning workflows, daily progress, Gemini tutor orchestration and speech lifecycle.
+- `src/services/social-client.js`: Firebase client adapter for social callables and scoped Firestore reads.
+- `src/community/community-view.js`: Community workspace rendering.
+- `src/community/social-actions.js`: profile, friend, notification and abuse-report UI actions.
+- `src/core/logger.js`: bounded, in-memory structured logging with sensitive-key redaction.
+- `functions/`: trusted server-side profile, friend, notification, report, challenge scoring and leaderboard operations.
+
+The Gemini tutor currently uses a browser-stored API key. The key is visible to scripts running in the same origin; restrict it by HTTP referrer and quota, and replace this with a server-side provider proxy plus per-user quotas before opening the product to the public.
+
+The main `app.js` remains the legacy application shell and still contains routing, quiz orchestration, Firebase initialization, and several older screens. The new boundaries reduce new feature coupling, but a full application-wide decomposition is not complete and should be handled in separately tested migrations rather than a risky rewrite.
+
+## Security and integrity boundaries
+
+- Firestore clients can only read/write their own sync items. Social profiles, handles, friend graph, reports, leaderboard documents, challenge attempts and challenge scores are server-owned.
+- Challenge scores are computed from the canonical words and submitted answers in a callable transaction. The function limits attempts, enforces one final score per user, and applies a bounded duration.
+- The server-side checks deter casual score forgery but cannot prove a human completed the challenge unaided. No financial or prize-based competition should rely on this system.
+- Reports are private and rate-limited. Moderator-only list/resolve callables and an in-app moderator dashboard are available. An operational review policy, escalation path and moderator onboarding process still need to be established. Moderator access requires the custom Auth claim moderator=true, assigned only through trusted Firebase Admin SDK operations.
+- Notifications currently appear inside the app. Operating-system push delivery is not configured.
