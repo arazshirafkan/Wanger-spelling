@@ -162,7 +162,7 @@ test('premium workspace remains readable in dark and AMOLED themes',async({page}
   expect(black).toBe('#05070c');
   await root.evaluate(el=>delete el.dataset.theme);
   await page.setViewportSize({width:375,height:812});
-  await expect(page.locator('#nav button')).toHaveCount(5);
+  await expect(page.locator('#nav button')).toHaveCount(6);
   await expect(page.locator('.hero')).toBeVisible();
 });
 
