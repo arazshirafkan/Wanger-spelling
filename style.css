@@ -327,3 +327,16 @@ nav#nav button span{font-weight:700}
 @media(max-width:760px){.community-columns{grid-template-columns:1fr}.community-orbit{font-size:54px}.community-hero{min-height:190px;border-radius:23px}.community-stats article{padding:14px}.community-stats b{font-size:25px}}
 @media(max-width:420px){.community-page{padding:10px}.community-hero{padding:22px 18px}.community-hero p{font-size:13px}.community-pills span{font-size:10px}.community-stats{gap:7px}.community-stats article{padding:11px 9px}.community-stats span,.community-stats small{font-size:10px}.community-stats b{font-size:22px}.community-privacy .row{flex-direction:column}.community-privacy .row button{width:100%}}
 @media(prefers-reduced-motion:reduce){.community-page,.community-orbit{animation:none!important}}
+
+/* Navigation and interaction refinements for small screens and assistive technology */
+@media(max-width:899px){
+  nav#nav{justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x}
+  nav#nav::-webkit-scrollbar{display:none}
+  nav#nav button{flex:0 0 74px;min-width:74px;max-width:84px;white-space:normal;line-height:1.15;padding-inline:3px}
+  nav#nav button span{display:block;max-width:100%;overflow-wrap:anywhere}
+}
+@media(min-width:900px){nav#nav{overflow-y:auto;overscroll-behavior:contain}}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[role=button]:focus-visible{outline:3px solid color-mix(in srgb,var(--primary) 62%,transparent);outline-offset:3px}
+button:disabled{filter:saturate(.55)}
+input[type=checkbox]{accent-color:var(--primary)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}
