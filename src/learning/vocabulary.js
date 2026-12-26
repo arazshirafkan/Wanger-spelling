@@ -96,6 +96,6 @@ export function initVocabulary(X) {
     'vocab-context-word'(term){selected=detail(term);setView('worddetail');render();}
   };
   document.addEventListener('submit',e=>{if(e.target.id==='vocab-lookup-form'){e.preventDefault();actions.vocabLookup($('#vocab-lookup-input')?.value);}});
-  document.addEventListener('input',e=>{if(e.target.id==='vocab-search'){query=e.target.value;const cursor=e.target.selectionStart;render();const next=$('#vocab-search');next?.focus();next?.setSelectionRange(cursor,cursor);}if(e.target.id==='vocab-sentence')sentence=e.target.value;});
+  document.addEventListener('input',e=>{if(e.target.id==='vocab-search')query=e.target.value;if(e.target.id==='vocab-sentence')sentence=e.target.value;});
   return {views,actions};
 }
