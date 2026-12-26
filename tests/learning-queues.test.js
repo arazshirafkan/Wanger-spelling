@@ -8,16 +8,17 @@ const assert = require('node:assert/strict');
     {t:'due',tr:'سررسید',box:1,l:now-864e5,s:3,due:now-100},
     {t:'future',tr:'آینده',box:2,l:now-864e5,s:4,due:now+864e5},
     {t:'hard',tr:'سخت',box:1,l:now-864e5,s:3,due:now+864e5,miss:3,pend:true},
+    {t:'legacy-hard',tr:'قدیمی',box:0,due:0,miss:2,pend:true},
     {t:'forgotten',tr:'فراموش',box:2,l:now-60*864e5,s:2,due:now+864e5},
     {t:'due',tr:'تکراری',box:1,l:now-864e5,s:3,due:now-100}
   ];
   const q = buildLearningQueues(words, now, (elapsed, stability) => Math.pow(1 + elapsed / stability, -.5));
   assert.deepEqual(q.fresh.map(x=>x.t), ['new']);
   assert.deepEqual(q.due.map(x=>x.t), ['due']);
-  assert.deepEqual(q.hard.map(x=>x.t), ['hard']);
+  assert.deepEqual(q.hard.map(x=>x.t), ['hard','legacy-hard']);
   assert.deepEqual(q.forgotten.map(x=>x.t), ['forgotten']);
   assert.ok(!q.due.some(x=>q.fresh.includes(x)));
-  assert.equal(q.all.length, 5);
+  assert.equal(q.all.length, 6);
   const choices = buildUniqueChoices({t:'apple'}, [{t:'APPLE'}, {t:'pear'}, {t:'pear'}, {t:'plum'}, {t:'lime'}], 4, () => .5);
   assert.ok(choices.some(x=>x.t==='apple'), 'the target must remain among the choices');
   assert.equal(new Set(choices.map(x=>x.t.toLowerCase())).size, choices.length);
