@@ -8,6 +8,7 @@ import {loadNamespace, namespaceStorageKey, readSelectedProfile, removeNamespace
 import {openDatabase as openIndexedDatabase, getValue as indexedDbGet, putValue as indexedDbPut, getAllValues as indexedDbGetAll, getAllKeys as indexedDbGetAllKeys, deleteValue as indexedDbDelete} from './src/data/indexed-db.js';
 import {createRecordingStore} from './src/data/recording-store.js';
 import {initStudio} from './studio.js';
+import {initLearning} from './src/learning/learning.js';
 const UI_STATE=createUiState();
 // ===== Paste your Firebase web config here to enable Google sign-in + sync (see README) =====
 const FIREBASE_CONFIG = {
@@ -360,8 +361,8 @@ function histView(){
    +(ss.map(s=>`<div class=card><b>${new Date(s.d).toLocaleString(LOC[lang])}</b> <small>${s.mode==='practise'?'تمرین':'آزمون'}</small><br>${s.score} / ${s.total} (${Math.round(s.score/s.total*100)}٪)${s.wr&&s.wr.length?`<br><small class=bad dir=ltr>${esc(s.wr.join(', '))}</small>`:''}</div>`).join('')||'<p class=mut>هنوز آزمونی ندادی.</p>');
 }
 function navHTML(){
-  const T=[['home','⌂','خانه'],['studio','✦','استودیو'],['plan','◷','امروز'],['stats','▥','گزارش'],['settings','⚙','تنظیمات']];
-  const cur=view==='studio'||view.startsWith('st_')?'studio':({home:'home',menu:'home',add:'home',hist:'home',rec:'home',list:'home',stats:'stats',settings:'settings'}[view]||'home');
+  const T=[['home','⌂','خانه'],['learning','✦','یادگیری هوشمند'],['studio','✧','استودیو'],['plan','◷','امروز'],['stats','▥','گزارش'],['settings','⚙','تنظیمات']];
+  const cur=view==='studio'||view.startsWith('st_')?'studio':({home:'home',menu:'home',add:'home',hist:'home',rec:'home',list:'home',stats:'stats',settings:'settings',learning:'learning',learnpractice:'learning',learnpron:'learning',learntutor:'learning'}[view]||'home');
   return `<div class="nav-brand"><span class="nav-mark">W</span><span><strong>Wanger Spelling</strong><small>Learn with confidence</small></span></div>`+T.map(([a,i,l])=>`<button data-a=${a} class="${cur===a?'on':''}" aria-label="${l}" aria-current="${cur===a?'page':'false'}"><b aria-hidden="true">${i}</b><span>${l}</span></button>`).join('');
 }
 function chPost(q,score){
@@ -697,6 +698,9 @@ const H={
   export(){localStorage.setItem('sp_bk',Date.now());const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='spelling-backup-'+day(Date.now())+'.json';a.click()},
   imp(){$('#fi').click()},csv(){$('#cf').click()}
 };
+const LEARN=initLearning({get,put,lists,getL,sessions,begin,info,say,tts,sched,esc,U,tr,toast,lang:()=>lang,render,setView:v=>{view=v}});
+Object.assign(views,LEARN.views);
+Object.assign(H,LEARN.actions);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&H[b.dataset.a])H[b.dataset.a](b.dataset.v,b.dataset.m)});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('[data-a]')&&!['BUTTON','INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)){const b=e.target.closest('[data-a]');if(b&&H[b.dataset.a]){e.preventDefault();H[b.dataset.a](b.dataset.v,b.dataset.m)}}if(e.key==='Enter'&&e.target.id==='ans'&&Q){Q.fb?H.next():H.check()}
   if(view==='quiz'&&e.altKey&&Q){if(e.code==='KeyR'){e.preventDefault();H.say()}if(e.code==='KeyS'){e.preventDefault();H.slow()}}});
