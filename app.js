@@ -560,6 +560,7 @@ function begin(listId,words,i=0,res=[],map,mode='test'){
 }
 function finish(){
   const q=Q,score=q.res.filter(r=>r.ok).length,k='S_'+day(Date.now())+'_'+uid();
+  if(q.mode==='review'){const dk='LEARN_DAY_'+new Date().toISOString().slice(0,10),ds=get(dk)||{reviewed:0,correct:0,minutes:0};put(dk,{...ds,reviewed:(ds.reviewed||0)+q.res.length,correct:(ds.correct||0)+score});}
   put(k,[{d:Date.now(),mode:q.mode,wr:q.res.filter(r=>!r.ok).map(r=>r.w),listId:q.listId,name:q.listId==='*'?'تمرین هدفمند':getL(q.listId)?.name||'',score,total:q.res.length,kinds:q.res.filter(r=>!r.ok&&r.k).map(r=>r.k)}]);
   put('P',null);flush();view='result';render();pubBoard();chPost(q,score);if(q.res.length&&q.res.filter(r=>r.ok).length/q.res.length>=.9)confetti();
 }
