@@ -21,6 +21,7 @@ export function initLearning(X) {
   const langName = ({fa:'فارسی',en:'English',ru:'Русский',zh:'中文'}[lang()] || 'English');
   let practice = null, tutor = {messages:[], busy:false, error:''}, recognition = null, tutorController = null, heard = '', pronunciationWord = null, pronunciationResult = '';
   const stopRecognition = () => { if (!recognition) return; const active = recognition; recognition = null; try { active.onresult = active.onerror = active.onend = null; active.abort?.(); active.stop?.(); } catch (_) {} };
+  const stopTutorRequest = () => { if (tutorController) { tutorController.abort(); tutorController = null; } };
   const pick = (a) => a[Math.floor(Math.random()*a.length)];
   const shuffle = (a) => fisherYates(a);
   const startReview = (source='due') => {
@@ -99,9 +100,9 @@ export function initLearning(X) {
   const tutorView = () => `<section class="learning-page"><button class="link" data-a="learning">← بازگشت</button><span class="learning-eyebrow">PERSONAL AI COACH</span><h1>معلم هوشمند</h1><p class="learning-intro">برای بازخورد دقیق‌تر، پاسخ‌ها و واژه‌های دشوار ثبت‌شده در برنامه به زمینه‌ی گفتگو اضافه می‌شوند.</p><div class="learning-card learning-chat" id="learn-chat">${tutor.messages.map(m=>`<div class="learning-message ${m.role}">${escapeLines(m.text)}</div>`).join('')||'<p class="learning-note">مثلاً بپرس: چرا بین affect و effect اشتباه می‌کنم؟</p>'}${tutor.busy?'<div class="learning-message assistant">در حال آماده‌کردن پاسخ…</div>':''}${tutor.error?'<p class="learning-bad">${esc(tutor.error)}</p>':''}</div><form id="learn-tutor-form" class="learning-tutor-form"><textarea id="learn-prompt" rows="3" maxlength="1200" placeholder="سؤالت را درباره‌ی واژه، گرامر یا اشتباهت بنویس…"></textarea><button class="cta" type="submit" ${tutor.busy?'disabled':''}>ارسال به معلم</button></form><p class="learning-note">برای استفاده از معلم هوشمند، کلید Gemini خودت را در تنظیمات استودیو وارد کن. کلید فقط روی دستگاه تو نگهداری می‌شود.</p></section>`;
   const views = { learning:dashboard, learnpractice:practiceView, learnpron:pronunciationView, learntutor:tutorView };
   document.addEventListener('visibilitychange', () => { if (document.hidden) stopRecognition(); });
-  window.addEventListener('pagehide', stopRecognition);
+  globalThis.window?.addEventListener('pagehide', stopRecognition);
   const actions = {
-    learning(){ stopRecognition(); practice=null; X.setView('learning'); X.render(); },
+    learning(){ stopRecognition(); stopTutorRequest(); practice=null; X.setView('learning'); X.render(); },
     learnreview(){startReview('due');}, learnhard(){startReview('hard');}, learnnew(){startReview('new');}, learnforgotten(){startReview('forgotten');},
     learnpractice(){practice=buildPractice();X.setView('learnpractice');X.render();},
     learnpron(){stopRecognition();heard='';pronunciationResult='';pronunciationWord=pick(allWords());X.setView('learnpron');X.render();},
