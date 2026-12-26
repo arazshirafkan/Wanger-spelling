@@ -28,6 +28,12 @@ const assert = require('node:assert/strict');
   assert.equal(tiny.length, 2);
   assert.ok(tiny.some(x=>x.t==='apple'));
   assert.ok(tiny.some(x=>x.t==='pear'));
+  const semantic = buildUniqueChoices({t:'cat',tr:'animal'}, [
+    {t:'cat',tr:'animal'},{t:'feline',tr:'animal'},{t:'dog',tr:'animal'},
+    {t:'pet',tr:'companion'},{t:'apple',tr:'fruit'}
+  ], 4, () => 0, word => word.tr);
+  assert.equal(new Set(semantic.map(x=>x.tr)).size, semantic.length, 'meaning-based distractors must not repeat meanings');
+  assert.ok(semantic.some(x=>x.t==='cat'));
   assert.deepEqual(fisherYates([1,2,3,4], () => 0), [2,3,4,1]);
   assert.equal(normalizeSpeechTranscript('  Don’t, STOP!  '), "don't stop");
   assert.deepEqual(evaluateSpeechTranscript('colour', ['color', 'colour']), {exact:true,similarity:1,heard:'colour'});
