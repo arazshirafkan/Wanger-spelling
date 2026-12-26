@@ -19,7 +19,7 @@ test('responsive navigation adapts to desktop and mobile',async({page})=>{
   await expect(nav).toHaveCSS('flex-direction','column');
   await page.setViewportSize({width:390,height:844});
   await expect(nav).toHaveCSS('flex-direction','row');
-  await expect(nav.locator('button')).toHaveCount(5);
+  await expect(nav.locator('button')).toHaveCount(6);
   await nav.locator('[data-a=stats]').click();
   await expect(page.locator('#app h1')).toContainText('گزارش پیشرفت');
   await nav.locator('[data-a=settings]').click();
@@ -173,4 +173,37 @@ test('mobile and tablet layouts do not create page-level horizontal overflow',as
     expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.width+1);
     await expect(page.locator('#nav')).toBeVisible();
   }
+});
+
+
+test('adaptive learning dashboard starts a real spaced-review session',async({page})=>{
+  await page.fill('#nl','Learning test');
+  await page.locator('[data-a=newlist]').click();
+  await page.fill('#sq','cat');
+  await page.locator('[data-a=addone][data-v=cat]').click();
+  await page.locator('#nav [data-a=learning]').click();
+  await expect(page.locator('#app h1')).toContainText('یادگیری هوشمند زبان');
+  await expect(page.locator('#app')).toContainText('برنامه‌ی امروز');
+  await page.locator('[data-a=learnreview]').click();
+  await expect(page.locator('#ans')).toBeVisible();
+  await expect(page.locator('.qcard')).toContainText('cat');
+  await page.fill('#ans','cat');
+  await page.locator('[data-a=check]').click();
+  await page.locator('[data-a=next]').click();
+  await expect(page.locator('#app')).toContainText('نتیجه');
+  await page.locator('#nav [data-a=learning]').click();
+  await expect(page.locator('.learning-stat').first()).toContainText('1 / 15');
+});
+
+test('practice lab produces a multiple-choice exercise from saved words',async({page})=>{
+  await page.fill('#nl','Practice test');
+  await page.locator('[data-a=newlist]').click();
+  await page.fill('#sq','cat');
+  await page.locator('[data-a=addone][data-v=cat]').click();
+  await page.locator('#nav [data-a=learning]').click();
+  await page.locator('[data-a=learnpractice]').click();
+  await expect(page.locator('.learning-question')).toBeVisible();
+  await expect(page.locator('.learning-options button')).toHaveCount(1);
+  await page.locator('.learning-options button').first().click();
+  await expect(page.locator('.learning-good, .learning-bad')).toBeVisible();
 });
