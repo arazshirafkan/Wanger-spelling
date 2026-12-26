@@ -29,9 +29,31 @@ export function initLearning(X) {
   const buildPractice = () => {
     const pool = shuffle(allWords()).slice(0,30);
     if (!pool.length) { toast('اول یک فهرست واژه بساز.'); return; }
-    const target = pick(pool), distractors = shuffle(pool.filter(w=>w.t!==target.t)).slice(0,3);
-    const options = shuffle([target,...distractors]).map(w=>w.t);
-    practice = { target, options, answered:false, answer:'' };
+    const target = pick(pool), meaning = target.tr || info(target.t)?.d || '';
+    let options, clue, question;
+    if (meaning) {
+      const distractors = shuffle(pool.filter(w=>w.t!==target.t)).slice(0,3);
+      options = shuffle([target,...distractors]).map(w=>w.t);
+      clue = meaning;
+      question = 'کدام واژه با این معنی مطابقت دارد؟';
+    } else {
+      const chars = [...target.t], hidden = chars.map((c,i)=>/[a-z]/i.test(c)&&i%2===1?'_':c).join(' ');
+      const variants = new Set([target.t]);
+      const alphabet = 'aeiourstln';
+      for (let i=0; i<chars.length && variants.size<4; i++) {
+        if (!/[a-z]/i.test(chars[i])) continue;
+        for (const letter of alphabet) {
+          const candidate = chars.slice(); candidate[i]=letter;
+          const value=candidate.join('');
+          if (value.toLowerCase()!==target.t.toLowerCase()) variants.add(value);
+          if (variants.size===4) break;
+        }
+      }
+      options = shuffle([...variants]);
+      clue = hidden;
+      question = 'کدام املای درست این واژه است؟';
+    }
+    practice = { target, options, clue, question, answered:false, answer:'' };
     return practice;
   };
   const dashboard = () => {
@@ -61,8 +83,8 @@ export function initLearning(X) {
   };
   const practiceView = () => {
     const p=practice||buildPractice(); if(!p)return '<section class="learning-page"><h1>تمرین کاربردی</h1><p>برای شروع، یک فهرست واژه بساز.</p></section>';
-    const translation=p.target.tr||info(p.target.t)?.d||'معنی این واژه را به خاطر بیاور.';
-    return `<section class="learning-page"><button class="link" data-a="learning">← بازگشت</button><span class="learning-eyebrow">ACTIVE RECALL</span><h1>تمرین کاربردی</h1><div class="learning-card learning-question"><p>کدام واژه با این معنی مطابقت دارد؟</p><h2>${esc(translation)}</h2><div class="learning-options">${p.options.map((o,i)=>`<button data-a="learnchoice" data-v="${i}" class="${p.answered&&o===p.target.t?'is-correct':''}">${esc(o)}</button>`).join('')}</div>${p.answered?`<p class="${p.answer===p.target.t?'learning-good':'learning-bad'}">${p.answer===p.target.t?'درست است!':'پاسخ درست: '+esc(p.target.t)}</p><button class="cta" data-a="learnpractice">تمرین بعدی</button>`:''}</div></section>`;
+    const translation=p.clue||'—';
+    return `<section class="learning-page"><button class="link" data-a="learning">← بازگشت</button><span class="learning-eyebrow">ACTIVE RECALL</span><h1>تمرین کاربردی</h1><div class="learning-card learning-question"><p>${esc(p.question)}</p><h2>${esc(p.clue)}</h2><div class="learning-options">${p.options.map((o,i)=>`<button data-a="learnchoice" data-v="${i}" class="${p.answered&&o===p.target.t?'is-correct':''}">${esc(o)}</button>`).join('')}</div>${p.answered?`<p class="${p.answer===p.target.t?'learning-good':'learning-bad'}">${p.answer===p.target.t?'درست است!':'پاسخ درست: '+esc(p.target.t)}</p><button class="cta" data-a="learnpractice">تمرین بعدی</button>`:''}</div></section>`;
   };
   const pronunciationView = () => {
     if(!pronunciationWord || !allWords().some(x=>x.t===pronunciationWord.t)) pronunciationWord=pick(allWords()); const w=pronunciationWord; if(!w)return '<section class="learning-page"><h1>تلفظ و شنیدار</h1><p>ابتدا واژه‌ای به فهرست اضافه کن.</p></section>';
