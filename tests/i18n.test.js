@@ -32,7 +32,8 @@ const expected = [
   ['گزارش تخلف', 'Report abuse', 'Пожаловаться на нарушение', '举报违规行为'],
   ['گزارش بررسی شد', 'Report reviewed', 'Жалоба рассмотрена', '举报已审核'],
   ['ذخیره‌ی تنظیم رتبه‌بندی انجام نشد.', 'Could not save leaderboard preference.', 'Не удалось сохранить настройку рейтинга.', '无法保存排行榜设置。'],
-  ['اتصال سرویس ابری برقرار نشد؛ حالت محلی همچنان فعال است.', 'Could not connect to cloud services. Local mode is still available.', 'Не удалось подключиться к облачным сервисам. Локальный режим доступен.', '无法连接云服务，本地模式仍可使用。']
+  ['اتصال سرویس ابری برقرار نشد؛ حالت محلی همچنان فعال است.',
+  ['ثبت نتیجه‌ی معتبر انجام نشد؛ آزمون را کامل و دوباره بررسی کن.', 'Could not submit a valid result. Complete the challenge and try again.', 'Не удалось отправить корректный результат. Завершите испытание и повторите попытку.', '无法提交有效结果。请完成挑战后重试。'], 'Could not connect to cloud services. Local mode is still available.', 'Не удалось подключиться к облачным сервисам. Локальный режим доступен.', '无法连接云服务，本地模式仍可使用。']
   ['نوع گزارش تخلف را وارد کن: spam, harassment, impersonation, other', 'Choose a report category: spam, harassment, impersonation, or other', 'Выберите категорию жалобы: spam, harassment, impersonation или other', '请选择举报类别：spam、harassment、impersonation 或 other'],
   ['برنامه‌ی روزانه‌ات بر اساس حافظه و عملکرد واقعی تو تنظیم می‌شود.', 'Your daily plan adapts to your memory and actual performance.', 'Ваш ежедневный план адаптируется к памяти и реальным результатам.', '每日计划会根据你的记忆和实际表现进行调整。']
 ];
