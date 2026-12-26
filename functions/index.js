@@ -32,6 +32,7 @@ exports.startChallenge = callable(async request => {
     const data = snap.data();
     if (!Array.isArray(data.words) || data.words.length < 1 || data.words.length > 20 || !data.words.every(word => typeof word === 'string' && word.trim().length > 0 && word.length <= 120)) throw new HttpsError('failed-precondition', 'Challenge data is invalid.');
     if (data.scores?.[uid]) throw new HttpsError('already-exists', 'You have already submitted this challenge.');
+    if (Number(data.at || 0) > Date.now() + 5 * 60 * 1000) throw new HttpsError('failed-precondition', 'Challenge timestamp is invalid.');
     if (Date.now() - Number(data.at || 0) > 30 * 864e5) throw new HttpsError('deadline-exceeded', 'This challenge has expired.');
     tx.create(ref.collection('attempts').doc(attemptId), {
       uid, status: 'started', startedAt: FieldValue.serverTimestamp(),
@@ -101,7 +102,8 @@ exports.setLeaderboardOptIn = callable(async request => {
     const [profile, board] = await Promise.all([tx.get(profileRef), tx.get(boardRef)]);
     tx.set(profileRef, { displayName: name, leaderboardOptIn: enabled, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
     if (enabled) {
-      if (!board.exists) tx.set(boardRef, { name, w7: 0, xp: 0, weekKey: weekKey(Date.now()), at: Date.now() });
+      const currentWeek = weekKey(Date.now());
+      if (!board.exists || board.data().weekKey !== currentWeek) tx.set(boardRef, { name, w7: 0, xp: 0, weekKey: currentWeek, at: Date.now() });
       else tx.set(boardRef, { name }, { merge: true });
     } else {
       tx.delete(boardRef);
