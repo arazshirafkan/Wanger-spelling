@@ -487,4 +487,33 @@ Gemini پاسخ نداد|Gemini did not respond|Gemini не ответил|Gemin
 هنوز داده‌ی کافی برای تشخیص نقاط ضعف وجود ندارد. چند تمرین انجام بده تا برنامه الگوی یادگیری‌ات را بشناسد.|There is not enough data to identify weak areas yet. Complete a few exercises so the app can learn your patterns.|Пока недостаточно данных для определения слабых мест. Выполните несколько упражнений, чтобы приложение определило ваши закономерности.|目前数据不足以识别薄弱环节。完成一些练习，让应用了解你的学习模式。
 ابتدا واژه‌ای به فهرست اضافه کن.|Add a word to a list first.|Сначала добавьте слово в список.|请先向词表添加一个单词。
 امروز واژه‌ی سررسیدشده‌ای نداری.|You have no words due today.|Сегодня нет слов для повторения.|今天没有到期需要复习的单词。
-برای این تمرین واژه‌ای پیدا نشد.|No words were found for this exercise.|Для этого упражнения не найдено слов.|未找到适合此练习的单词。`;
+برای این تمرین واژه‌ای پیدا نشد.|No words were found for this exercise.|Для этого упражнения не найдено слов.|未找到适合此练习的单词。
+جامعه|Community|Сообщество|社区
+رقابت سالم، یادگیری واقعی|Fair competition, real learning|Честное соревнование, реальное обучение|公平竞争，真实学习
+با دوستانت تمرین کن، پیشرفتت را جشن بگیر و بدون نمایش اطلاعات شخصی رقابت کن.|Practise with friends, celebrate progress and compete without exposing personal details.|Практикуйтесь с друзьями, отмечайте прогресс и соревнуйтесь без раскрытия личных данных.|与朋友一起练习，庆祝进步，在不暴露个人信息的情况下参与竞争。
+چالش دوستانه|Friendly challenge|Дружеское соревнование|好友挑战
+یک فهرست را انتخاب کن و لینک اختصاصی بساز.|Choose a list and create a private challenge link.|Выберите список и создайте ссылку на соревнование.|选择一个词表并创建专属挑战链接。
+فهرست واژه‌ها|Vocabulary list|Список слов|词汇表
+ساخت چالش و شروع آزمون|Create challenge and start test|Создать соревнование и начать тест|创建挑战并开始测试
+برای ساخت چالش، ابتدا یک فهرست واژه بساز.|Create a vocabulary list before starting a challenge.|Сначала создайте список слов.|请先创建词汇表再发起挑战。
+جدول امتیاز جهانی|Global leaderboard|Глобальная таблица лидеров|全球排行榜
+فقط کاربران داوطلب در رتبه‌بندی دیده می‌شوند.|Only people who opt in appear on the leaderboard.|В таблице отображаются только участники, давшие согласие.|只有主动加入的用户才会显示在排行榜中。
+نمایش در جدول فعال است|Leaderboard participation is on|Участие в рейтинге включено|已开启排行榜展示
+نام نمایشی، تعداد واژه‌های هفته و XP منتشر می‌شود.|Your display name, weekly word count and XP are shared.|Публикуются имя, число слов за неделю и XP.|将公开显示名称、本周词数和 XP。
+نمایش در جدول خاموش است|Leaderboard participation is off|Участие в рейтинге выключено|已关闭排行榜展示
+اطلاعاتت در جدول عمومی منتشر نمی‌شود.|Your information is not published to the public leaderboard.|Ваши данные не публикуются в общей таблице.|你的信息不会发布到公开排行榜。
+نمایش رتبه‌بندی|View leaderboard|Показать рейтинг|查看排行榜
+برای بارگذاری جدول، دکمه‌ی بالا را بزن.|Select the button above to load the leaderboard.|Нажмите кнопку выше, чтобы загрузить рейтинг.|点击上方按钮加载排行榜。
+حریم خصوصی و انصاف|Privacy and fairness|Конфиденциальность и честность|隐私与公平
+انتخاب و کنترل انتشار اطلاعات دست خودت است.|You control whether your information is shared.|Вы сами решаете, публиковать ли свои данные.|你可以自行决定是否分享信息。
+ورود و فعال‌سازی جدول امتیاز اختیاری است.|Sign-in and leaderboard participation are optional.|Вход и участие в рейтинге необязательны.|登录和参与排行榜均为可选。
+ایمیل و محتوای فهرست‌ها در جدول عمومی نمایش داده نمی‌شود.|Your email and vocabulary lists are never shown on the public leaderboard.|Ваш адрес электронной почты и списки слов не отображаются в рейтинге.|排行榜不会显示你的邮箱和词表内容。
+با خاموش‌کردن نمایش عمومی، رکورد رتبه‌بندی حذف می‌شود.|Turning off public visibility deletes your leaderboard entry.|При отключении публичного показа запись удаляется.|关闭公开展示后，排行榜记录将被删除。
+امتیازهای جدول فعلی از دستگاه کاربر گزارش می‌شوند و ضدتقلبِ قطعی نیستند؛ برای جایزه یا رقابت مالی مناسب نیستند.|Leaderboard scores are client-reported and are not cheat-proof; do not use them for prizes or financial competitions.|Результаты отправляются клиентом и не защищены от мошенничества; не используйте их для призов или денежных соревнований.|排行榜分数由客户端提交，并非完全防作弊；不适用于奖金或金钱竞赛。
+تنظیمات انتشار و نام نمایشی|Visibility and display name settings|Настройки публикации и имени|公开设置与显示名称
+اشتراک یک فهرست|Share a vocabulary list|Поделиться списком слов|分享词汇表
+ورود با Google|Sign in with Google|Войти через Google|使用 Google 登录
+در حال دریافت رتبه‌بندی…|Loading leaderboard…|Загрузка рейтинга…|正在加载排行榜…
+هنوز کسی در جدول ثبت‌نام نکرده است.|No one has joined the leaderboard yet.|Пока никто не присоединился к рейтингу.|还没有人加入排行榜。
+دریافت جدول ممکن نشد. اتصال را بررسی کن.|Could not load the leaderboard. Check your connection.|Не удалось загрузить рейтинг. Проверьте подключение.|无法加载排行榜，请检查网络连接。
+`;
