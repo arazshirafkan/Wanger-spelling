@@ -23,3 +23,10 @@ The speaking exercise compares the browser's recognized transcript with the targ
 - `npm test` includes `tests/learning.test.js`.
 - Playwright covers navigation, starting a real review quiz, daily progress, and the practice lab.
 - Manual verification is still required for microphone permissions, real speech recognition on target browsers, and live Gemini requests with a user's own API key.
+## Voice selection
+
+- Learners can choose among English voices exposed by the current browser/operating system, with a British English voice preferred by default, then US English, then the first available English voice.
+- The selected `voiceURI` is saved in the existing profile settings and used by browser speech synthesis. The settings screen refreshes when the browser finishes loading its voice list.
+- The preview button speaks a dedicated sample through the selected voice. It deliberately bypasses dictionary audio files, which otherwise mask the selected system voice.
+- Voice availability, accent labels and voice quality are controlled by the device/browser. The app does not download or bundle proprietary voices. If no English system voice is installed, the user sees an explicit empty-state message.
+- The selector is limited to English voices because the current spelling and pronunciation curriculum targets English. Native speech voices are not guaranteed to exist on every device.
