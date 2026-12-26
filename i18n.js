@@ -579,4 +579,9 @@ Challenge not found.|چالش پیدا نشد.|Испытание не найд�
 This attempt is not available.|این تلاش معتبر یا در دسترس نیست.|Эта попытка недоступна.|此尝试不可用。
 خیلی نزدیک بود؛ یک بار دیگر با دقت به صدا گوش کن.|Very close. Listen once more and try again carefully.|Почти правильно. Послушайте ещё раз и повторите внимательнее.|已经很接近了，再仔细听一遍并尝试一次。
 تطبیق نوشتاری دقیق نبود؛ دوباره گوش کن و تکرار کن.|The written match was not exact. Listen again and try once more.|Текстовое совпадение неточное. Послушайте ещё раз и повторите.|文字匹配不准确，请再听一次并重试。
+نوع گزارش تخلف را وارد کن: spam, harassment, impersonation, other|Choose a report category: spam, harassment, impersonation, or other|Выберите категорию жалобы: spam, harassment, impersonation или other|请选择举报类别：spam、harassment、impersonation 或 other
+توضیح کوتاه (اختیاری)|Short description (optional)|Краткое описание (необязательно)|简短说明（可选）
+گزارش بررسی شد|Report reviewed|Жалоба рассмотрена|举报已审核
+اقدام انجام شد|Action taken|Приняты меры|已采取措施
+بسته شد|Closed|Закрыто|已关闭
 `;
