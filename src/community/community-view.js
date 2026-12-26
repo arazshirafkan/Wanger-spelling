@@ -1,4 +1,4 @@
-export function createCommunityView({ cfg, lists, sessions, streak, getUser, getSocial, esc, U, DAY }) {
+export function createCommunityView({ cfg, lists, sessions, streak, getUser, getSocial, esc, U, DAY, translate = value => value }) {
 return function communityView(){
   const user=getUser(), SOCIAL=getSocial();
   const c=cfg(),all=lists(),total=all.reduce((n,l)=>n+l.words.length,0),week=sessions().filter(s=>Date.now()-s.d<7*DAY),words=week.reduce((n,s)=>n+(s.total||0),0),st=streak();
