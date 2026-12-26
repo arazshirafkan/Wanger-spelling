@@ -516,4 +516,13 @@ Gemini پاسخ نداد|Gemini did not respond|Gemini не ответил|Gemin
 هنوز کسی در جدول ثبت‌نام نکرده است.|No one has joined the leaderboard yet.|Пока никто не присоединился к рейтингу.|还没有人加入排行榜。
 دریافت جدول ممکن نشد. اتصال را بررسی کن.|Could not load the leaderboard. Check your connection.|Не удалось загрузить рейтинг. Проверьте подключение.|无法加载排行榜，请检查网络连接。
 رفتن به محتوا|Skip to content|Перейти к содержимому|跳至内容
+
+جدول اختیاری|Optional leaderboard|Необязательный рейтинг|可选排行榜
+کنترل حریم خصوصی|Privacy controls|Настройки конфиденциальности|隐私控制
+تمرین این هفته|This week's practice|Практика за неделю|本周练习
+واژه در آزمون‌ها|Words tested|Слова в тестах|测试词数
+روز استمرار|Consistency days|Дни регулярных занятий|持续学习天数
+مجموع واژه‌ها|Total words|Всего слов|词汇总数
+در فهرست‌هایت|Across your lists|В ваших списках|在你的词表中
+چالش با ۱۰ واژه‌ی تصادفی از فهرست انتخابی ساخته می‌شود. برای شرکت، ورود با Google لازم است.|A challenge uses ten random words from the selected list. Google sign-in is required to participate.|В соревновании используются десять случайных слов из выбранного списка. Для участия требуется вход через Google.|挑战将从所选词表中随机抽取十个单词。参与需要使用 Google 登录。
 `;
