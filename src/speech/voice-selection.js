@@ -9,10 +9,12 @@ export function listEnglishVoices(voices = []) {
       return true;
     })
     .sort((a, b) => {
-      const languageOrder = String(a.lang).replaceAll('_', '-').toLowerCase()
-        .localeCompare(String(b.lang).replaceAll('_', '-').toLowerCase(), 'en');
-      if (languageOrder !== 0) return languageOrder;
-      return String(a.name).localeCompare(String(b.name), 'en');
+      const languageA = String(a.lang).replaceAll('_', '-').toLowerCase();
+      const languageB = String(b.lang).replaceAll('_', '-').toLowerCase();
+      if (languageA !== languageB) return languageA < languageB ? -1 : 1;
+      const nameA = String(a.name || '');
+      const nameB = String(b.name || '');
+      return nameA === nameB ? 0 : nameA < nameB ? -1 : 1;
     });
 }
 
