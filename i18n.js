@@ -516,4 +516,6 @@ Gemini پاسخ نداد|Gemini did not respond|Gemini не ответил|Gemin
 در حال دریافت رتبه‌بندی…|Loading leaderboard…|Загрузка рейтинга…|正在加载排行榜…
 هنوز کسی در جدول ثبت‌نام نکرده است.|No one has joined the leaderboard yet.|Пока никто не присоединился к рейтингу.|还没有人加入排行榜。
 دریافت جدول ممکن نشد. اتصال را بررسی کن.|Could not load the leaderboard. Check your connection.|Не удалось загрузить рейтинг. Проверьте подключение.|无法加载排行榜，请检查网络连接。
+
+رفتن به محتوا|Skip to content|Перейти к содержимому|跳至内容
 `;
