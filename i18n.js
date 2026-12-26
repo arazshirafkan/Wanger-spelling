@@ -523,4 +523,8 @@ Gemini پاسخ نداد|Gemini did not respond|Gemini не ответил|Gemin
 روز استمرار|Consistency days|Дни регулярных занятий|持续学习天数
 در فهرست‌هایت|Across your lists|В ваших списках|在你的词表中
 چالش با ۱۰ واژه‌ی تصادفی از فهرست انتخابی ساخته می‌شود. برای شرکت، ورود با Google لازم است.|A challenge uses ten random words from the selected list. Google sign-in is required to participate.|В соревновании используются десять случайных слов из выбранного списка. Для участия требуется вход через Google.|挑战将从所选词表中随机抽取十个单词。参与需要使用 Google 登录。
+برنامه‌ی روزانه‌ات بر اساس حافظه و عملکرد واقعی تو تنظیم می‌شود.|Your daily plan adapts to your memory and actual performance.|Ваш ежедневный план адаптируется к памяти и реальным результатам.|每日计划会根据你的记忆和实际表现进行调整。
+درخواست بیش از حد طول کشید یا لغو شد. دوباره تلاش کن.|The request timed out or was cancelled. Please try again.|Время ожидания истекло или запрос отменён. Попробуйте ещё раз.|请求超时或已取消，请重试。
+درخواست لغو شد.|Request cancelled.|Запрос отменён.|请求已取消。
+لطفاً اجازه‌ی میکروفون و اتصال دستگاه را بررسی کن.|Check microphone permission and your device connection.|Проверьте разрешение на микрофон и подключение устройства.|请检查麦克风权限和设备连接。
 `;
