@@ -8,7 +8,7 @@ The adaptive learning workspace is available from the main navigation under **Sm
 - **Spaced repetition:** review sessions reuse the app's existing FSRS scheduler and the normal quiz/result flow. Review sessions across multiple lists retain the source list mapping.
 - **Weak-word insights:** repeated mistakes are surfaced from the learner's own word history rather than a static sample. FSRS retrievability is also used to flag words below an 80% estimated recall probability, even if their next scheduled review is still in the future.
 - **Practice lab:** creates short multiple-choice meaning-recall exercises when a translation is available, and falls back to missing-letter spelling recall when it is not. Outcomes are recorded against the originating word and in session analytics.
-- **Pronunciation practice:** uses browser speech synthesis for playback and the browser SpeechRecognition API when available. Speech recognition is optional and requires a secure context and microphone permission.
+- **Pronunciation and listening practice:** includes an audio-first dictation quiz, browser speech synthesis for playback, and the browser SpeechRecognition API when available. Speech recognition is optional and requires a secure context and microphone permission.
 - **AI tutor:** uses the learner-supplied Gemini API key already stored by Studio, discovers a supported Flash text model if one is not selected, and provides contextual explanations and exercises using the learner's level, saved vocabulary, and repeated-error words.
 - **Offline behavior:** dashboard, review queues, practice lab, and speech synthesis work without Gemini. The service worker caches the new learning module. AI tutoring and browser speech recognition depend on network/browser support.
 
