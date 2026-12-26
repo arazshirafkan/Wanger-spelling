@@ -596,4 +596,5 @@ This attempt is not available.|این تلاش معتبر یا در دسترس �
 چالش پیدا نشد یا امکان شروع امن آن نبود|Challenge not found or a secure attempt could not be started|Испытание не найдено или не удалось начать защищённую попытку|未找到挑战或无法启动安全尝试
 متن گفتگو و بخشی از واژگان برای پردازش به سرویس Gemini ارسال می‌شود. اطلاعات شخصی یا محرمانه وارد نکن.|Your conversation and a portion of your vocabulary are sent to Gemini for processing. Do not enter personal or confidential information.|Ваш диалог и часть словарного запаса отправляются в Gemini для обработки. Не вводите личные или конфиденциальные данные.|对话内容和部分词汇会发送到 Gemini 进行处理。请勿输入个人或机密信息。
 گزارش کپی شد|Report copied|Отчёт скопирован|报告已复制
+گفتار|Speech|Речь|语音
 `;
