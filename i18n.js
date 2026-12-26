@@ -463,4 +463,12 @@ FSRS (پیشنهادی)|FSRS (recommended)|FSRS (рекомендуется)|FSR
 ۱۰ واژه|10 words|10 слов|10 个单词
 ۱۵ واژه|15 words|15 слов|15 个单词
 ۲۰ واژه|20 words|20 слов|20 个单词
-۳۰ واژه|30 words|30 слов|30 个单词`;
+۳۰ واژه|30 words|30 слов|30 个单词
+گویش تمرین|Practice accent|Акцент для практики|练习口音
+نتیجه، تطبیق متن تشخیص‌داده‌شده با املای واژه است و نمره‌ی آوایی یا لهجه نیست.|The result compares the recognized transcript with the word's spelling; it is not a phonetic or accent score.|Результат сравнивает распознанный текст с написанием слова; это не фонетическая оценка или оценка акцента.|结果是将识别文本与单词拼写进行比较，并非语音或口音评分。
+دقت کلی|Overall accuracy|Общая точность|总体准确率
+بر اساس مرور فاصله‌دار|Based on spaced repetition|На основе интервальных повторений|基于间隔重复
+معنی این واژه را به خاطر بیاور.|Recall the meaning of this word.|Вспомните значение этого слова.|回忆这个单词的含义。
+Gemini پاسخ نداد|Gemini did not respond|Gemini не ответил|Gemini 未响应
+فهرست مدل‌های Gemini در دسترس نیست.|Gemini model list is unavailable.|Список моделей Gemini недоступен.|Gemini 模型列表不可用。
+مدل متنی Flash سازگار پیدا نشد.|No compatible Flash text model was found.|Совместимая текстовая модель Flash не найдена.|未找到兼容的 Flash 文本模型。`;
