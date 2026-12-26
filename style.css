@@ -314,3 +314,5 @@ nav#nav button span{font-weight:700}
 @media(max-width:760px){.learning-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.learning-routine,.learning-tools{grid-template-columns:1fr}.learning-hero{border-radius:20px}.learning-orbit{font-size:48px}.learning-word b{min-width:90px}}
 @media(max-width:420px){.learning-page{padding:12px}.learning-stat{padding:13px}.learning-stat strong{font-size:23px}.learning-options{grid-template-columns:1fr}.learning-hero{padding:22px 18px}}
 @media(prefers-reduced-motion:reduce){.learning-page,.learning-orbit{animation:none!important}.learning-task,.learning-tools button,.learning-track i{transition:none!important}}
+
+.learning-accent{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px auto;color:var(--muted);font-size:13px}.learning-accent select{width:auto;min-width:145px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text)}
