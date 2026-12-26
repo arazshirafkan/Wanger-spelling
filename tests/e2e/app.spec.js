@@ -237,3 +237,11 @@ test('community workspace exposes opt-in leaderboard and friendly challenge cont
   const dimensions=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
   expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.width+1);
 });
+
+test('skip-to-content link is keyboard reachable and targets the main app',async({page})=>{
+  const skip=page.locator('.skip-link');
+  await expect(skip).toHaveAttribute('href','#app');
+  await page.keyboard.press('Tab');
+  await expect(skip).toBeFocused();
+  await expect(skip).toHaveCSS('transform','matrix(1, 0, 0, 1, 0, 0)');
+});
