@@ -39,7 +39,7 @@ export function initLearning(X) {
     if (!pool.length) { toast('اول یک فهرست واژه بساز.'); return; }
     const target = pick(pool), meaning = target.tr || info(target.t)?.d || '';
     let options, clue, question;
-    const meaningChoices = buildUniqueChoices(target, allWords(), 4).map(w => w.t);
+    const meaningChoices = buildUniqueChoices(target, allWords(), 4, Math.random, w => w.tr || info(w.t)?.d || w.t).map(w => w.t);
     if (meaning && meaningChoices.length >= 2) {
       options = meaningChoices;
       clue = meaning;
