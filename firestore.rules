@@ -29,12 +29,12 @@ service cloud.firestore {
 
     // Public, intentionally minimal profiles. All profile writes go through trusted callables.
     match /profiles/{uid} {
-      allow read: if request.auth != null;
-      allow write: if false;
+      allow get: if request.auth != null;
+      allow list, write: if false;
     }
     match /handles/{username} {
-      allow read: if request.auth != null;
-      allow write: if false;
+      allow get: if request.auth != null;
+      allow list, write: if false;
     }
 
     // Friend graph and request state are server-owned.
