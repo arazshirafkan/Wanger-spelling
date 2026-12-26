@@ -39,5 +39,15 @@ const wait = () => new Promise(resolve => setTimeout(resolve, 0));
   assert.ok(calls.some(x=>x[0]==='read'));
   assert.ok(calls.some(x=>x[0]==='report'));
   assert.ok(renders>=3);
+  const errors = [];
+  const failing = createSocialActions({
+    getCloud:()=>({...cloud,searchProfile:async()=>{throw Object.assign(new Error('offline'),{code:'unavailable'})}}),
+    getUser:()=>({uid:'alice'}),getSocial:()=>state,setSocial:value=>{state=value},
+    setView:()=>{},render:()=>{},toast:message=>errors.push(['toast',message]),
+    query:selector=>elements[selector],promptUser:()=>'',logger:{error:(event,error)=>errors.push(['log',event,error.code])}
+  });
+  failing['social-search'](); await wait();
+  assert.ok(errors.some(x=>x[0]==='log'&&x[1]==='social.profile.search'));
+  assert.ok(errors.some(x=>x[0]==='toast'));
   console.log('Social actions tests passed');
 })().catch(error=>{console.error(error);process.exitCode=1});
