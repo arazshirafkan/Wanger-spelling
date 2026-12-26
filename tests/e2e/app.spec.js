@@ -19,7 +19,7 @@ test('responsive navigation adapts to desktop and mobile',async({page})=>{
   await expect(nav).toHaveCSS('flex-direction','column');
   await page.setViewportSize({width:390,height:844});
   await expect(nav).toHaveCSS('flex-direction','row');
-  await expect(nav.locator('button')).toHaveCount(6);
+  await expect(nav.locator('button')).toHaveCount(7);
   await nav.locator('[data-a=stats]').click();
   await expect(page.locator('#app h1')).toContainText('گزارش پیشرفت');
   await nav.locator('[data-a=settings]').click();
@@ -162,7 +162,7 @@ test('premium workspace remains readable in dark and AMOLED themes',async({page}
   expect(black).toBe('#05070c');
   await root.evaluate(el=>delete el.dataset.theme);
   await page.setViewportSize({width:375,height:812});
-  await expect(page.locator('#nav button')).toHaveCount(6);
+  await expect(page.locator('#nav button')).toHaveCount(7);
   await expect(page.locator('.hero')).toBeVisible();
 });
 
@@ -218,4 +218,17 @@ test('listening dictation launches the existing audio-first quiz flow',async({pa
   await page.locator('[data-a=learndictation]').click();
   await expect(page.locator('#ans')).toBeVisible();
   await expect(page.locator('.qcard .play')).toBeVisible();
+});
+
+test('community workspace exposes opt-in leaderboard and friendly challenge controls',async({page})=>{
+  await page.locator('#nav [data-a=community]').click();
+  await expect(page.locator('.community-page')).toBeVisible();
+  await expect(page.locator('.community-hero h1')).toContainText('رقابت سالم');
+  await expect(page.locator('.community-consent')).toContainText('خاموش');
+  await expect(page.locator('#community-list')).toBeVisible();
+  await expect(page.locator('[data-a=community-board]')).toBeVisible();
+  await expect(page.locator('[data-a=community-login]')).toBeVisible();
+  await page.setViewportSize({width:360,height:800});
+  const dimensions=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+  expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.width+1);
 });
