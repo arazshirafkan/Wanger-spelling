@@ -1,7 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 (async () => {
-  const { buildLearningQueues, buildUniqueChoices, fisherYates, normalizeSpeechTranscript } = await import('../src/domain/learning-queues.js');
+  const { buildLearningQueues, buildUniqueChoices, fisherYates, normalizeSpeechTranscript, evaluateSpeechTranscript } = await import('../src/domain/learning-queues.js');
   const now = 2_000_000_000_000;
   const words = [
     {t:'new',tr:'نو',box:0,due:0},
@@ -29,5 +29,9 @@ const assert = require('node:assert/strict');
   assert.ok(tiny.some(x=>x.t==='pear'));
   assert.deepEqual(fisherYates([1,2,3,4], () => 0), [2,3,4,1]);
   assert.equal(normalizeSpeechTranscript('  Don’t, STOP!  '), "don't stop");
+  assert.deepEqual(evaluateSpeechTranscript('colour', ['color', 'colour']), {exact:true,similarity:1,heard:'colour'});
+  const near = evaluateSpeechTranscript('colour', ['colur']);
+  assert.equal(near.exact, false);
+  assert.ok(near.similarity >= 0.75);
   console.log('Learning queue helper tests passed');
 })().catch(error => { console.error(error); process.exitCode = 1; });
