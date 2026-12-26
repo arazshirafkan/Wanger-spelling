@@ -448,7 +448,7 @@ function settingsView(){
 }
 const views={rec:recView,menu:menuView,add:addView,hist:histView,home,list:listView,quiz:quizView,result:resultView,stats:statsView,community:communityView,settings:settingsView};
 function render(fromPop){
-  clearInterval(tmr);document.documentElement.dir=lang==='fa'?'rtl':'ltr';document.documentElement.lang=lang;
+  clearInterval(tmr);document.documentElement.dir=lang==='fa'?'rtl':'ltr';document.documentElement.lang=lang;const skip=$('.skip-link');if(skip)skip.textContent=tr('رفتن به محتوا');
   {const c=cfg();c.theme==='auto'?delete document.documentElement.dataset.theme:document.documentElement.dataset.theme=c.theme;document.body.classList.toggle('dys',!!c.dys);$('#app').style.zoom=c.fs||1}
   {const w=readSelectedProfile(localStorage);pf=profiles().some(p=>p.id===w)?w:''}
   if(['list','menu','add','hist','rec'].includes(view)&&!getL(lid))view='home';
