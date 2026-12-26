@@ -11,6 +11,8 @@ export function createSocialClient({ db, firestore, call, getUid }) {
     sendFriend: payload => invoke('sendFriendRequest', payload),
     respondFriend: payload => invoke('respondFriendRequest', payload),
     reportUser: payload => invoke('reportUser', payload),
+    listReports: () => invoke('listOpenReports', {}),
+    resolveReport: payload => invoke('resolveReport', payload),
     markNotificationRead: id => firestore.updateDoc(firestore.doc(db, 'users', uid(), 'notifications', id), { read: true }),
     load: async () => {
       const current = uid();
