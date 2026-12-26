@@ -7,6 +7,7 @@ import {createUiState, resetSearchState} from './src/core/state.js';
 import {createLogger} from './src/core/logger.js';
 import {createSocialClient} from './src/services/social-client.js';
 import {createCommunityView} from './src/community/community-view.js';
+import {createSocialActions} from './src/community/social-actions.js';
 import {loadNamespace, namespaceStorageKey, readSelectedProfile, removeNamespace, saveNamespace, writeSelectedProfile} from './src/data/local-storage.js';
 import {openDatabase as openIndexedDatabase, getValue as indexedDbGet, putValue as indexedDbPut, getAllValues as indexedDbGetAll, getAllKeys as indexedDbGetAllKeys, deleteValue as indexedDbDelete} from './src/data/indexed-db.js';
 import {createRecordingStore} from './src/data/recording-store.js';
@@ -618,14 +619,6 @@ const H={
   col(v){const l=getL(lid);l.col=v;put('L_'+l.id,l);render()},ico(v){const l=getL(lid);l.ic=v;put('L_'+l.id,l);render()},
   qadd(){const l=getL(Q.listId),i=$('#qa'),v=((i&&i.value)||'').trim();if(l&&v){addTo(l,v);put('L_'+l.id,l);autoTr(l.id,[v]);i.value='';toast('✓ '+v)}},
   board(){if(!cloud||!user){alert('ابتدا با Google وارد شو');return}const target=$('#community-board')||$('#lbx');if(!target)return;target.innerHTML='<p class=community-empty>در حال دریافت رتبه‌بندی…</p>';cloud.board().then(sn=>{const docs=sn.docs.slice().sort((x,y)=>(y.data().w7||0)-(x.data().w7||0));target.innerHTML=tr(docs.map((d,i)=>{const x=d.data();return `<div class=community-rank><b class=community-rank-no>${['🥇','🥈','🥉'][i]||i+1}</b><span class=community-rank-name>${U(x.name||'Learner')}</span><span class=community-rank-score>${Number(x.w7)||0} واژه <small>⭐ ${Number(x.xp)||0} XP</small></span></div>`}).join('')||'<p class=community-empty>هنوز کسی در جدول ثبت‌نام نکرده است.</p>')}).catch(()=>{target.innerHTML='<p class=community-empty>دریافت جدول ممکن نشد. اتصال را بررسی کن.</p>'})},
-  community(){view='community';render();H.socialRefresh()},
-  socialRefresh(){if(!cloud||!user)return;cloud.socialLoad().then(data=>{SOCIAL={...SOCIAL,...data};render()}).catch(()=>toast('دریافت اطلاعات اجتماعی ممکن نشد.'))},
-  'social-profile-save'(){if(!cloud||!user)return;const username=($('#social-username')?.value||'').trim(),displayName=($('#social-display')?.value||'').trim();cloud.setProfile({username,displayName}).then(()=>{toast('پروفایل ذخیره شد.');H.socialRefresh()}).catch(e=>toast(e.message||'ذخیره‌ی پروفایل انجام نشد.'))},
-  'social-search'(){if(!cloud||!user)return;const username=($('#social-search-input')?.value||'').trim();cloud.searchProfile({username}).then(result=>{SOCIAL.search=result.found?result:null;render();if(!result.found)toast('کاربری با این نام پیدا نشد.')}).catch(e=>toast(e.message||'جست‌وجو انجام نشد.'))},
-  'social-add'(uid){if(!cloud||!user)return;cloud.sendFriend({targetUid:uid}).then(()=>{toast('درخواست دوستی ارسال شد.');H.socialRefresh()}).catch(e=>toast(e.message||'ارسال درخواست انجام نشد.'))},
-  'social-respond'(id,decision){if(!cloud||!user)return;cloud.respondFriend({requestId:id,accept:decision==='yes'}).then(()=>{toast(decision==='yes'?'درخواست پذیرفته شد.':'درخواست رد شد.');H.socialRefresh()}).catch(e=>toast(e.message||'ثبت پاسخ انجام نشد.'))},
-  'social-notification-read'(id){if(!cloud||!user)return;cloud.markNotificationRead(id).then(()=>H.socialRefresh()).catch(()=>toast('به‌روزرسانی اعلان انجام نشد.'))},
-  'social-report'(uid){if(!cloud||!user)return;const category=prompt('نوع گزارش: spam, harassment, impersonation, other','spam');if(!['spam','harassment','impersonation','other'].includes(category))return;const detail=(prompt('توضیح کوتاه (اختیاری)')||'').slice(0,500);cloud.reportUser({targetUid:uid,category,detail}).then(()=>toast('گزارش برای بررسی ارسال شد.')).catch(e=>toast(e.message||'ارسال گزارش انجام نشد.'))},
   'community-board'(){H.board()},
   'community-challenge'(){const id=$('#community-list')?.value;if(id)H.challenge(id);else toast('برای ساخت چالش، ابتدا یک فهرست واژه بساز.')},
   'community-settings'(){view='settings';render()},
@@ -732,6 +725,7 @@ const H={
 const LEARN=initLearning({get,put,lists,getL,sessions,begin,info,say,tts,sched,retrievability,esc,U,tr,toast,lang:()=>lang,logger,render,setView:v=>{view=v}});
 Object.assign(views,LEARN.views);
 Object.assign(H,LEARN.actions);
+Object.assign(H,createSocialActions({getCloud:()=>cloud,getUser:()=>user,getSocial:()=>SOCIAL,setSocial:value=>{SOCIAL=value},setView:value=>{view=value},render,toast,query:s=>$(s),promptUser:(message,initial)=>prompt(message,initial),logger}));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&H[b.dataset.a])H[b.dataset.a](b.dataset.v,b.dataset.m)});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('[data-a]')&&!['BUTTON','INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)){const b=e.target.closest('[data-a]');if(b&&H[b.dataset.a]){e.preventDefault();H[b.dataset.a](b.dataset.v,b.dataset.m)}}if(e.key==='Enter'&&e.target.id==='ans'&&Q){Q.fb?H.next():H.check()}
   if(view==='quiz'&&e.altKey&&Q){if(e.code==='KeyR'){e.preventDefault();H.say()}if(e.code==='KeyS'){e.preventDefault();H.slow()}}});
