@@ -207,3 +207,15 @@ test('practice lab produces a multiple-choice exercise from saved words',async({
   await page.locator('.learning-options button').first().click();
   await expect(page.locator('.learning-good, .learning-bad')).toBeVisible();
 });
+
+
+test('listening dictation launches the existing audio-first quiz flow',async({page})=>{
+  await page.fill('#nl','Listening test');
+  await page.locator('[data-a=newlist]').click();
+  await page.fill('#sq','cat');
+  await page.locator('[data-a=addone][data-v=cat]').click();
+  await page.locator('#nav [data-a=learning]').click();
+  await page.locator('[data-a=learndictation]').click();
+  await expect(page.locator('#ans')).toBeVisible();
+  await expect(page.locator('.qcard .play')).toBeVisible();
+});
