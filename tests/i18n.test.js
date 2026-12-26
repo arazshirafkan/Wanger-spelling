@@ -30,6 +30,8 @@ const expected = [
   ['املای تلفظ', 'Pronunciation respelling', 'Фонетическая запись произношения', '发音拼写'],
   ['پروفایل و دوستان', 'Profile & friends', 'Профиль и друзья', '个人资料与好友'],
   ['گزارش تخلف', 'Report abuse', 'Пожаловаться на нарушение', '举报违规行为'],
+  ['گزارش بررسی شد', 'Report reviewed', 'Жалоба рассмотрена', '举报已审核'],
+  ['نوع گزارش تخلف را وارد کن: spam, harassment, impersonation, other', 'Choose a report category: spam, harassment, impersonation, or other', 'Выберите категорию жалобы: spam, harassment, impersonation или other', '请选择举报类别：spam、harassment、impersonation 或 other'],
   ['برنامه‌ی روزانه‌ات بر اساس حافظه و عملکرد واقعی تو تنظیم می‌شود.', 'Your daily plan adapts to your memory and actual performance.', 'Ваш ежедневный план адаптируется к памяти и реальным результатам.', '每日计划会根据你的记忆和实际表现进行调整。']
 ];
 for (const entry of expected) {
