@@ -50,3 +50,10 @@ Vocabulary details, recall/usage evidence and mastery flags are stored inside th
 - The preview button speaks a dedicated sample through the selected voice, bypassing dictionary audio so the selected system voice can be heard.
 - Voice availability, accent labels and quality depend on the device and browser. The app does not download or bundle proprietary voices. If no English system voice is installed, an explicit empty state is shown.
 - Voice playback must still be checked on real iOS and Android devices because the operating system supplies the available voices.
+
+### Manual voice validation checklist
+
+- On each target device, open Settings after granting any required audio permission and wait for the operating system voice list to load.
+- Confirm that only English voices appear, the saved voice remains selected after reopening Settings, and the preview uses that voice rather than dictionary audio.
+- Confirm the automatic choice prefers `en-GB`, falls back to `en-US`, and then to another available English voice; confirm the empty state when none are installed.
+- Repeat after a page reload and with the app installed as a PWA. Browser-provided voice inventories can differ between Safari, Chrome and the operating system.
