@@ -1,4 +1,4 @@
-export function createSocialActions({ getCloud, getUser, getSocial, setSocial, setView, render, toast, query, promptUser, logger }) {
+export function createSocialActions({ getCloud, getUser, getSocial, setSocial, setView, render, toast, query, promptUser, logger, translate }) {
   const available = () => !!getCloud() && !!getUser();
   const fail = (event, error, fallback) => {
     logger?.error(event, error);
@@ -54,9 +54,9 @@ export function createSocialActions({ getCloud, getUser, getSocial, setSocial, s
     },
     'social-report'(uid) {
       if (!available()) return;
-      const category = promptUser('نوع گزارش: spam, harassment, impersonation, other', 'spam');
+      const category = promptUser(translate('نوع گزارش تخلف را وارد کن: spam, harassment, impersonation, other'), 'spam');
       if (!['spam', 'harassment', 'impersonation', 'other'].includes(category)) return;
-      const detail = (promptUser('توضیح کوتاه (اختیاری)') || '').slice(0, 500);
+      const detail = (promptUser(translate('توضیح کوتاه (اختیاری)')) || '').slice(0, 500);
       getCloud().reportUser({ targetUid: uid, category, detail }).then(() => toast('گزارش برای بررسی ارسال شد.'))
         .catch(error => fail('social.report.submit', error, 'ارسال گزارش انجام نشد.'));
     }
