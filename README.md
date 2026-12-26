@@ -213,3 +213,15 @@ A multilingual vocabulary and spelling practice app with smart review, pronuncia
 **محدودیت ضدتقلب:** سرور پاسخ‌ها را با سؤال‌های canonical چالش بررسی می‌کند و زمان حداقلی/حداکثری تلاش را کنترل می‌کند. این کار جعل امتیاز را بسیار سخت‌تر می‌کند، اما اثبات نمی‌کند انسان واقعی بدون ابزار کمکی پاسخ داده است. برای جوایز مالی یا رقابت‌های پرریسک، احراز هویت قوی‌تر، App Check، تحلیل رفتار و بازبینی سوءاستفاده لازم است.
 
 **اعلان‌ها:** در این مرحله اعلان‌ها داخل برنامه هستند؛ Push notification سیستم‌عامل هنوز به VAPID/APNs/FCM و تست واقعی دستگاه نیاز دارد.
+
+## Vocabulary learning platform
+
+Wanger Spelling is evolving from a spelling-practice app into a connected vocabulary learning platform built around **Learn → Remember → Use**.
+
+- **Word Discovery:** word profiles with definitions, Persian glosses where available, pronunciation notation, examples, synonyms, antonyms and collocations.
+- **Active Recall:** reveal meaning only after an attempt; Again/Hard/Good/Easy feedback updates the existing FSRS schedule.
+- **Productive Use:** write an original sentence and self-confirm natural usage. Mastery requires both a successful recall review and a completed usage step; the app does not pretend a simple text check is an AI grammar assessment.
+- **Vocabulary in Context:** short situational readings with tappable highlighted vocabulary.
+- **Existing foundations retained:** spelling lists, profile-aware storage, cloud sync, offline support, dictionary and Studio tools.
+
+See `docs/ADAPTIVE-LEARNING.md` for data handling, limitations, and verification details.
