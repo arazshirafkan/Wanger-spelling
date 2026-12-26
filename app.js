@@ -136,19 +136,20 @@ function say(w){const m=wordMeta(w)||{};let pv=m.pv||cfg().pron||'auto',vu;if(pv
 async function initCloud(){
   if(!FIREBASE_CONFIG)return;
   const B='https://www.gstatic.com/firebasejs/10.12.2/';
-  const [{initializeApp},A,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
-  const app=initializeApp(FIREBASE_CONFIG),auth=A.getAuth(app),db=F.getFirestore(app);let unsub,unsubIn;
+  const [{initializeApp},A,F,CF]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js'),import(B+'firebase-functions.js')]);
+  const app=initializeApp(FIREBASE_CONFIG),auth=A.getAuth(app),db=F.getFirestore(app),functions=CF.getFunctions(app,'us-central1'),call=name=>CF.httpsCallable(functions,name);let unsub,unsubIn;
   cloud={
     login:async()=>{const p=new A.GoogleAuthProvider();try{await A.signInWithPopup(auth,p)}catch(e){if(/popup|operation-not-supported/.test(e.code))A.signInWithRedirect(auth,p);else alert(e.message)}},
     logout:()=>A.signOut(auth),
     send:(to,p)=>F.addDoc(F.collection(db,'shares'),{to,fromUid:user.uid,from:user.email,name:p.name,words:p.words,status:'pending',at:Date.now()}),
     drop:id=>F.deleteDoc(F.doc(db,'shares',id)).catch(console.error),
-    pub:o=>F.setDoc(F.doc(db,'boards',user.uid),o).catch(console.error),
-    unpub:()=>F.deleteDoc(F.doc(db,'boards',user.uid)).catch(console.error),
-    board:()=>F.getDocs(F.query(F.collection(db,'boards'),F.orderBy('w7','desc'),F.limit(20))),
+    pub:o=>call('setLeaderboardOptIn')({enabled:true,name:o.name}).then(r=>r.data),
+    unpub:()=>call('setLeaderboardOptIn')({enabled:false}).then(r=>r.data),
+    board:()=>{const d=new Date(),day=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-day);const weekKey=d.toISOString().slice(0,10);return F.getDocs(F.query(F.collection(db,'boards'),F.where('weekKey','==',weekKey),F.limit(100)))},
     chNew:o=>F.addDoc(F.collection(db,'challenges'),o),
     chGet:id=>F.getDoc(F.doc(db,'challenges',id)),
-    chScore:(id,o)=>F.updateDoc(F.doc(db,'challenges',id),{['scores.'+user.uid]:o}),
+    chStart:id=>call('startChallenge')({challengeId:id}).then(r=>r.data),
+    chScore:(id,o)=>call('submitChallengeScore')({challengeId:id,attemptId:o.attemptId,answers:o.answers,name:o.name}).then(r=>r.data),
     push:(k,d)=>F.setDoc(F.doc(db,'users',user.uid,'items',k),{v:JSON.stringify(d.v),u:d.u}).then(()=>{SYNC.last=Date.now();SYNC.err=false}).catch(e=>{SYNC.err=true;console.error(e)})
   };
   A.getRedirectResult(auth).catch(()=>{});
@@ -368,11 +369,11 @@ function navHTML(){
   return `<div class="nav-brand"><span class="nav-mark">W</span><span><strong>Wanger Spelling</strong><small>Learn with confidence</small></span></div>`+T.map(([a,i,l])=>`<button data-a=${a} class="${cur===a?'on':''}" aria-label="${l}" aria-current="${cur===a?'page':'false'}"><b aria-hidden="true">${i}</b><span>${l}</span></button>`).join('');
 }
 function chPost(q,score){
-  if(!q.ch||!cloud||!user)return;const nm=(cfg().lbn||user.displayName||user.email.split('@')[0]).slice(0,24);
-  cloud.chScore(q.ch,{name:nm,score,total:q.res.length,at:Date.now()}).catch(()=>{}).then(()=>cloud.chGet(q.ch)).then(sn=>{
+  if(!q.ch||!q.attemptId||!cloud||!user)return;const nm=(cfg().lbn||user.displayName||user.email.split('@')[0]).slice(0,24);
+  cloud.chScore(q.ch,{attemptId:q.attemptId,answers:q.res.map(r=>String(r.a||'')),name:nm}).then(()=>cloud.chGet(q.ch)).then(sn=>{
     const sc=Object.values((sn.data()||{}).scores||{}).sort((a,b)=>b.score-a.score),e=$('#chx');
-    if(e)e.innerHTML=tr(sc.map((x,i)=>`<div class=w><span>${['🥇','🥈','🥉'][i]||i+1} ${U(x.name)}</span><small>${x.score}/${x.total}</small></div>`).join('')||'—')}).catch(()=>{})}
-function pubBoard(){const c=cfg();if(!(cloud&&user&&c.lb&&c.lbn))return;cloud.pub({name:c.lbn.slice(0,24),w7:sessions().filter(s=>Date.now()-s.d<7*DAY).reduce((a,s)=>a+s.total,0),xp:xp(),at:Date.now()})}
+    if(e)e.innerHTML=tr(sc.map((x,i)=>'<div class=w><span>'+(['🥇','🥈','🥉'][i]||i+1)+' '+U(x.name)+'</span><small>'+x.score+'/'+x.total+'</small></div>').join('')||'—')}).catch(()=>toast('ثبت نتیجه‌ی معتبر انجام نشد؛ آزمون را کامل و دوباره بررسی کن.'))}
+function pubBoard(){const c=cfg();if(!(cloud&&user&&c.lb&&c.lbn))return;cloud.pub({name:c.lbn.slice(0,24)}).catch(()=>toast('ذخیره‌ی تنظیم رتبه‌بندی انجام نشد.'))}
 const INTRO=[['📚','لیست خودت را بساز','کلمه‌ها را تایپ کن یا از فرهنگ لغت اضافه کن.'],['🎧','تمرین و آزمون','در تمرین کلمه را می‌بینی؛ در آزمون فقط می‌شنوی و می‌نویسی.'],['☁️','همگام‌سازی و اشتراک','با Google وارد شو تا روی همه‌ی دستگاه‌ها باشد و لیست‌ها را با دیگران به اشتراک بگذار.']];
 function drawIntro(){let e=$('#intro');if(!e){e=document.createElement('div');e.id='intro';document.body.appendChild(e)}
   const [ic,h,p]=INTRO[UI_STATE.introStep];e.hidden=false;e.innerHTML=tr(`<div class=big>${ic}</div><h1>${h}</h1><p class=mut>${p}</p><div>${INTRO.map((_,k)=>`<span class=chip style="opacity:${k===UI_STATE.introStep?1:.3};margin:2px">•</span>`).join('')}</div><button class=cta data-a=inext>${UI_STATE.introStep<2?'بعدی':'شروع'}</button><button class=link data-a=iclose>رد کردن</button>`)}
@@ -597,12 +598,12 @@ const H={
   async dictclr(){XW=[];try{await dbSet('xwords',[])}catch(e){}WLP=null;WL=null;WLD={};await loadWL();toast('دیکشنری اضافی پاک شد');render()},
   challenge(v){if(!cloud||!user){alert('ابتدا با Google وارد شو');return}
     const l=getL(v),ws=l.words.map(w=>w.t).sort(()=>Math.random()-.5).slice(0,10);if(!ws.length)return;
-    cloud.chNew({fromUid:user.uid,fromName:(cfg().lbn||user.displayName||'').slice(0,24),words:ws,scores:{},at:Date.now()}).then(r=>{
-      const url=location.origin+location.pathname+'#c='+r.id;
+    cloud.chNew({fromUid:user.uid,fromName:(cfg().lbn||user.displayName||'').slice(0,24),words:ws,scores:{},at:Date.now()}).then(async r=>{
+      const attempt=await cloud.chStart(r.id);const url=location.origin+location.pathname+'#c='+r.id;
       (navigator.share?navigator.share({text:url}):navigator.clipboard.writeText(url).then(()=>toast('لینک چالش کپی شد؛ برای دوستت بفرست'))).catch(()=>prompt('لینک چالش',url));
-      begin('*',ws,0,[],{},'test');Q.ch=r.id}).catch(()=>toast('ارسال انجام نشد'))},
+      begin('*',ws,0,[],{},'test');Q.ch=r.id;Q.attemptId=attempt.attemptId}).catch(()=>toast('ساخت چالش یا شروع امن آن انجام نشد'))},
   chstart(id){if(!cloud||!user){PCH=id;toast('ابتدا با Google وارد شو تا چالش باز شود');return}
-    cloud.chGet(id).then(sn=>{if(!sn.exists()){toast('چالش پیدا نشد');return}begin('*',(sn.data().words||[]).slice(0,20),0,[],{},'test');Q.ch=id}).catch(()=>toast('چالش پیدا نشد'))},
+    cloud.chGet(id).then(async sn=>{if(!sn.exists()){toast('چالش پیدا نشد');return}const attempt=await cloud.chStart(id);begin('*',(sn.data().words||[]).slice(0,20),0,[],{},'test');Q.ch=id;Q.attemptId=attempt.attemptId}).catch(()=>toast('چالش پیدا نشد یا امکان شروع امن آن نبود'))},
   mmore(){MN+=100;render()},
   vtest(){say('colour')},
   async remind(){try{const p=await Notification.requestPermission();if(p!=='granted'){toast('اجازه‌ی اعلان داده نشد');return}
