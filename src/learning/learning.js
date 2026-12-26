@@ -22,7 +22,8 @@ export function initLearning(X) {
   const shuffle = (a) => a.slice().sort(()=>Math.random()-.5);
   const startReview = (source='due') => {
     const pool = source==='hard' ? hardWords() : source==='new' ? newWords() : source==='forgotten' ? forgottenWords() : dueWords();
-    const selected = pool.slice(0, Math.max(1, meta().goal));
+    const seen = new Set();
+    const selected = pool.filter(w=>{const key=w.t.toLowerCase();if(seen.has(key))return false;seen.add(key);return true;}).slice(0, Math.max(1, meta().goal));
     if (!selected.length) { toast(source==='due'?'امروز واژه‌ی سررسیدشده‌ای نداری.':'برای این تمرین واژه‌ای پیدا نشد.'); return; }
     const map = Object.fromEntries(selected.map(w=>[w.t,w.listId]));
     begin('*', selected.map(w=>w.t), 0, [], map, 'review');
