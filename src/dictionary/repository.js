@@ -9,6 +9,7 @@ export function createDictionaryRepository(options = {}) {
   const fetchEntry = options.fetchEntry || fetchDictionaryEntry;
   const now = options.now || Date.now;
   const ttl = Math.max(60_000, Number(options.ttl) || DEFAULT_TTL);
+  const pending = new Map();
 
   const keyFor = word => CACHE_PREFIX + String(word).trim().toLowerCase();
 
@@ -25,29 +26,35 @@ export function createDictionaryRepository(options = {}) {
   async function lookup(word, lookupOptions = {}) {
     const normalized = String(word || '').trim().toLowerCase();
     if (!/^[a-z][a-z'-]{0,39}$/.test(normalized)) throw new TypeError('Enter one valid English word');
-    const cached = await getCached(normalized);
-    const currentTime = now();
-    if (!lookupOptions.forceRefresh && cached && cached.expiresAt > currentTime) {
-      return { ...cached.entry, cache: { status: 'hit', fetchedAt: cached.fetchedAt } };
-    }
+    const key = keyFor(normalized);
+    if (!lookupOptions.forceRefresh && pending.has(key)) return pending.get(key);
 
-    try {
-      const entry = await fetchEntry(normalized, { fetchImpl: options.fetchImpl, now });
-      if (!entry) {
-        if (cached) return { ...cached.entry, cache: { status: 'stale', fetchedAt: cached.fetchedAt } };
-        return null;
+    const operation = (async () => {
+      const cached = await getCached(normalized);
+      const currentTime = now();
+      if (!lookupOptions.forceRefresh && cached && cached.expiresAt > currentTime) {
+        return { ...cached.entry, cache: { status: 'hit', fetchedAt: cached.fetchedAt } };
       }
-      const record = {
-        schemaVersion: 1, word: normalized, fetchedAt: currentTime,
-        expiresAt: currentTime + ttl, entry
-      };
-      try { await put(keyFor(normalized), record); } catch (_) { /* Keep the live result usable if storage is unavailable. */ }
-      return { ...entry, cache: { status: 'miss', fetchedAt: currentTime } };
-    } catch (error) {
-      if (cached) return { ...cached.entry, cache: { status: 'stale', fetchedAt: cached.fetchedAt } };
-      throw error;
-    }
+      try {
+        const entry = await fetchEntry(normalized, { fetchImpl: options.fetchImpl, now });
+        if (!entry) {
+          if (cached) return { ...cached.entry, cache: { status: 'stale', fetchedAt: cached.fetchedAt } };
+          return null;
+        }
+        const record = {
+          schemaVersion: 1, word: normalized, fetchedAt: currentTime,
+          expiresAt: currentTime + ttl, entry
+        };
+        try { await put(key, record); } catch (_) { /* Keep the live result usable if storage is unavailable. */ }
+        return { ...entry, cache: { status: 'miss', fetchedAt: currentTime } };
+      } catch (error) {
+        if (cached) return { ...cached.entry, cache: { status: 'stale', fetchedAt: cached.fetchedAt } };
+        throw error;
+      }
+    })();
+    pending.set(key, operation);
+    try { return await operation; }
+    finally { if (pending.get(key) === operation) pending.delete(key); }
   }
-
   return { lookup, getCached: async word => (await getCached(word))?.entry || null, keyFor };
 }
