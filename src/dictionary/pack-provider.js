@@ -18,7 +18,8 @@ export async function fetchLexicalPackEntry(word, options = {}) {
   if(!baseUrl || !/^[a-z][a-z'-]{0,39}$/.test(normalized))return null;
   const prefix=normalized.length===1?normalized+'_':normalized.slice(0,2);
   const cacheKey='lexpack:v1:'+prefix;
-  let content=memory.get(prefix)||'';
+  const memoryKey=baseUrl+'|'+prefix;
+  let content=memory.get(memoryKey)||'';
   if(!content){
     let binary=null;
     try{
@@ -35,8 +36,8 @@ export async function fetchLexicalPackEntry(word, options = {}) {
       try{await options.put?.(cacheKey,{schemaVersion:1,data:binary,fetchedAt:Date.now()});}catch(_){}
     }
     content=await decompressGzip(binary);
-    memory.delete(prefix);
-    memory.set(prefix,content);
+    memory.delete(memoryKey);
+    memory.set(memoryKey,content);
     while(memory.size>4)memory.delete(memory.keys().next().value);
   }
   const entries=[],translations=[];
