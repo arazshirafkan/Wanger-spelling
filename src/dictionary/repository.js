@@ -1,4 +1,5 @@
 import { fetchDictionaryEntry } from './provider.js';
+import { fetchLexicalPackEntry } from './pack-provider.js';
 
 const CACHE_PREFIX = 'lexical:v1:';
 const DEFAULT_TTL = 180 * 24 * 60 * 60 * 1000;
@@ -6,7 +7,16 @@ const DEFAULT_TTL = 180 * 24 * 60 * 60 * 1000;
 export function createDictionaryRepository(options = {}) {
   const get = options.get || (async () => undefined);
   const put = options.put || (async () => {});
-  const fetchEntry = options.fetchEntry || fetchDictionaryEntry;
+  const fetchEntry = options.fetchEntry || (async (word, fetchOptions = {}) => {
+    try {
+      const packed = await fetchLexicalPackEntry(word, {
+        ...fetchOptions, baseUrl: options.packBaseUrl || globalThis.WANGER_LEXICAL_PACK_BASE_URL,
+        get, put
+      });
+      if (packed) return packed;
+    } catch (_) { /* The public API remains the fallback if the optional pack is unavailable. */ }
+    return fetchDictionaryEntry(word, fetchOptions);
+  });
   const now = options.now || Date.now;
   const ttl = Math.max(60_000, Number(options.ttl) || DEFAULT_TTL);
   const pending = new Map();
