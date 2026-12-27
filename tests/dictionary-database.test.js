@@ -79,7 +79,7 @@ const fixture = {
   assert.equal(stale.cache.status, 'stale', 'stale data remains available offline');
   assert.equal(stale.definitions[0].definition, 'To organise things.');
   assert.equal(providerCalls, 2);
-  assert.throws(() => repository.lookup('bad word'), /valid English word/);
+  await assert.rejects(() => repository.lookup('bad word'), /valid English word/);
 
   const morphology = analyseMorphology('organise', normalized);
   assert.ok(morphology.verifiedForms.some(form => form.form === 'organised'));
