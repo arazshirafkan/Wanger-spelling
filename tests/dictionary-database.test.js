@@ -3,6 +3,8 @@ const assert = require('node:assert/strict');
 const { normalizeDictionaryEntry, normalizeTranslations } = require('../src/dictionary/schema.js');
 const { fetchDictionaryEntry } = require('../src/dictionary/provider.js');
 const { createDictionaryRepository } = require('../src/dictionary/repository.js');
+const { fetchLexicalPackEntry, clearLexicalPackMemory } = require('../src/dictionary/pack-provider.js');
+const { normalizeWiktextractRecord, buildLexicalPack } = await import('../scripts/build-lexical-pack.mjs');
 const { analyseMorphology } = require('../src/domain/morphology.js');
 
 const fixture = {
@@ -89,6 +91,51 @@ const fixture = {
   const heuristic = analyseMorphology('unhelpful', null);
   assert.ok(heuristic.possibleAffixes.some(item => item.affix === 'un'));
   assert.ok(heuristic.possibleAffixes.every(item => item.verified === false), 'heuristic affixes must be marked unverified');
+
+  const rawBaby = {
+    word:'baby', lang:'English', lang_code:'en', pos:'noun',
+    etymology_text:'From Middle English.',
+    forms:[{form:'babies',tags:['plural']}],
+    sounds:[{ipa:'/ˈbeɪ.bi/',tags:['General-American']}],
+    senses:[{glosses:['A very young human.'],examples:[{text:'The baby smiled.'}],synonyms:[{word:'infant'}]}],
+    translations:[{lang_code:'fa',word:'نوزاد'}],
+    synonyms:[{word:'infant'}], antonyms:[], derived:[{word:'babyhood'}]
+  };
+  const rawRecord=normalizeWiktextractRecord(rawBaby);
+  assert.equal(rawRecord.word,'baby');
+  assert.equal(rawRecord.entry.partsOfSpeech[0].senses[0].definition,'A very young human.');
+  assert.equal(rawRecord.entry.partsOfSpeech[0].forms[0].form,'babies');
+
+  const fs=require('node:fs/promises');
+  const os=require('node:os');
+  const path=require('node:path');
+  const {gunzipSync,gzipSync}=require('node:zlib');
+  const temp=await fs.mkdtemp(path.join(os.tmpdir(),'wanger-lexical-pack-'));
+  const inputPath=path.join(temp,'source.jsonl');
+  const outputDir=path.join(temp,'pack');
+  const rawFrench={word:'bonjour',lang:'French',lang_code:'fr',pos:'interjection',senses:[{glosses:['hello']} ]};
+  await fs.writeFile(inputPath,[rawBaby,rawFrench].map(JSON.stringify).join('\n')+'\n');
+  const manifest=await buildLexicalPack(inputPath,outputDir);
+  assert.equal(manifest.englishRecords,1);
+  assert.equal(manifest.uniqueWords,1);
+  assert.ok(manifest.shards.ba);
+  const shardBytes=await fs.readFile(path.join(outputDir,'ba.jsonl.gz'));
+  const shardRows=gunzipSync(shardBytes).toString('utf8').trim().split(/\r?\n/).map(JSON.parse);
+  assert.equal(shardRows[0].word,'baby');
+
+  clearLexicalPackMemory();
+  const packCache=new Map();
+  const packed=await fetchLexicalPackEntry('baby',{
+    baseUrl:'https://pack.example/lexical',
+    fetchImpl:async url=>({ok:true,status:200,arrayBuffer:async()=>gzipSync(Buffer.from(shardRows.map(JSON.stringify).join('\n')+'\n'))}),
+    get:async key=>packCache.get(key),
+    put:async (key,value)=>packCache.set(key,value)
+  });
+  assert.equal(packed.definitions[0].definition,'A very young human.');
+  assert.equal(packed.forms[0].form,'babies');
+  assert.equal(packed.translations.fa[0].translation,'نوزاد');
+  assert.equal(packed.relations.synonyms[0],'infant');
+  await fs.rm(temp,{recursive:true,force:true});
 
   console.log('Lexical dictionary database tests passed');
 })().catch(error => { console.error(error); process.exitCode = 1; });
