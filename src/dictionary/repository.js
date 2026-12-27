@@ -2,7 +2,7 @@ import { fetchDictionaryEntry } from './provider.js';
 import { fetchLexicalPackEntry } from './pack-provider.js';
 
 const CACHE_PREFIX = 'lexical:v1:';
-const DEFAULT_TTL = 180 * 24 * 60 * 60 * 1000;
+const DEFAULT_TTL = 30 * 24 * 60 * 60 * 1000;
 
 export function createDictionaryRepository(options = {}) {
   const get = options.get || (async () => undefined);
