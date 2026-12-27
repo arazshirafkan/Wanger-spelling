@@ -32,7 +32,7 @@ Structured entries are cached in IndexedDB:
 - Database: \`sp_dict\`
 - Object store: \`d\`
 - Key prefix: \`lexical:v1:\`
-- Cache policy: six-month refresh window
+- Cache policy: 30-day refresh window
 - Offline behaviour: a previously cached entry is returned when the network is unavailable, even after its refresh time has passed.
 
 The full lexical record is not added to a user's Firestore vocabulary document. This avoids inflating synced user data and keeps the existing account-sync schema unchanged. The cache is device-local and can be evicted by the browser; it is not a permanent backup.
@@ -56,10 +56,10 @@ Kaikki's English machine-readable dictionary page currently reports 1,396,111 di
 Build a pack from a downloaded raw Wiktextract JSONL or JSONL.GZ file:
 
 ```bash
-node scripts/build-lexical-pack.mjs ./enwiktionary-extract.jsonl.gz ./dist/lexical-pack
+node scripts/build-lexical-pack.mjs ./enwiktionary-extract.jsonl.gz ./dist/lexical-pack 2026-10-01
 ```
 
-The streaming builder emits two-letter-prefix shards such as `ba.jsonl.gz`, plus `manifest.json`. It does not load the complete source dump into memory. Each shard contains normalized, per-part-of-speech records. The browser loads only the matching prefix shard, caches the compressed shard in IndexedDB, and resolves the requested word from it.
+The streaming builder emits two-letter-prefix shards such as `ba.jsonl.gz`, plus `manifest.json`, including the supplied source revision. It does not load the complete source dump into memory. Each shard contains normalized, per-part-of-speech records. The browser loads only the matching prefix shard, caches the compressed shard in IndexedDB, and resolves the requested word from it.
 
 To enable a hosted pack, publish the generated directory to a static HTTPS object store with CORS enabled, then set `globalThis.WANGER_LEXICAL_PACK_BASE_URL` to the directory URL before `app.js` loads. The repository tries the configured pack first and falls back to the public API when no pack is configured or a word is missing. Do not commit the multi-gigabyte source dump or generated shards into Git history.
 
