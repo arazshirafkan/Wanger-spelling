@@ -76,7 +76,7 @@ function prefixFor(word) {
   return word.length === 1 ? word + '_' : word.slice(0,2);
 }
 
-export async function buildLexicalPack(inputPath, outputDir) {
+export async function buildLexicalPack(inputPath, outputDir, sourceRevision = process.env.WIKTEXTRACT_SOURCE_REVISION || null) {
   if (!inputPath || !outputDir) throw new TypeError('Usage: buildLexicalPack(input.jsonl[.gz], output-directory)');
   await fs.promises.mkdir(outputDir, {recursive:true});
   const input = fs.createReadStream(inputPath);
@@ -132,6 +132,7 @@ export async function buildLexicalPack(inputPath, outputDir) {
     sourceUrl:'https://kaikki.org/dictionary/English/',
     sourceLicense:'CC BY-SA 4.0',
     generatedAt:new Date().toISOString(),
+    sourceRevision:sourceRevision||null,
     inputFile:path.basename(inputPath),
     inputLines:lines,
     englishRecords,
@@ -146,9 +147,9 @@ export async function buildLexicalPack(inputPath, outputDir) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  const [, , inputPath, outputDir] = process.argv;
+  const [, , inputPath, outputDir, sourceRevision] = process.argv;
   try {
-    const manifest=await buildLexicalPack(inputPath,outputDir);
+    const manifest=await buildLexicalPack(inputPath,outputDir,sourceRevision);
     process.stdout.write(JSON.stringify({
       inputLines:manifest.inputLines,englishRecords:manifest.englishRecords,
       uniqueWords:manifest.uniqueWords,shards:manifest.shardCount,
