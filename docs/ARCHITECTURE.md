@@ -106,7 +106,7 @@ The spelling lexicon and the lexical knowledge database are deliberately separat
 
 - `schema.js` normalizes provider responses into a versioned, provider-independent record.
 - `provider.js` retrieves structured English entries and translation metadata from Open Dictionary API v3.
-- `repository.js` provides cache-first lookup, a six-month refresh window, and stale-cache fallback when offline.
+- `repository.js` provides cache-first lookup, a 30-day refresh window, and stale-cache fallback when offline.
 - `src/domain/morphology.js` separates source-verified inflections and derived words from explicitly heuristic spelling patterns.
 
 Full lexical records are stored in IndexedDB (`sp_dict` / `d`) under `lexical:v1:<word>`. They are not copied into user vocabulary documents or synced to Firestore. User-authored word lists keep their existing compact data shape. The service worker caches the local dictionary modules; fetched lexical entries remain in IndexedDB.
