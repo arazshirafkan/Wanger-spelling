@@ -10,6 +10,8 @@ async function decompressGzip(data) {
   return new Response(stream).text();
 }
 
+export function clearLexicalPackMemory() { memory.clear(); }
+
 export async function fetchLexicalPackEntry(word, options = {}) {
   const normalized=String(word||'').trim().toLowerCase();
   const baseUrl=String(options.baseUrl||'').replace(/\/+$/,'');
@@ -33,7 +35,9 @@ export async function fetchLexicalPackEntry(word, options = {}) {
       try{await options.put?.(cacheKey,{schemaVersion:1,data:binary,fetchedAt:Date.now()});}catch(_){}
     }
     content=await decompressGzip(binary);
+    memory.delete(prefix);
     memory.set(prefix,content);
+    while(memory.size>4)memory.delete(memory.keys().next().value);
   }
   const entries=[],translations=[];
   for(const line of content.split(/\r?\n/)){
