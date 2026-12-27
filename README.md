@@ -225,3 +225,12 @@ Wanger Spelling is evolving from a spelling-practice app into a connected vocabu
 - **Existing foundations retained:** spelling lists, profile-aware storage, cloud sync, offline support, dictionary and Studio tools.
 
 See `docs/ADAPTIVE-LEARNING.md` for data handling, limitations, and verification details.
+
+
+## Bundled offline English word list
+
+The current release bundles **371,526 unique spelling entries** across `words-part-01.txt` through `words-part-08.txt`. These files merge the previous Wanger vocabulary with eligible single-word entries from Moby Words II. The Moby source contains 354,984 entries; entries incompatible with the application's single-token spelling format are excluded during the merge.
+
+The service worker precaches all eight files. The app loads them locally and no longer needs to download the large `dwyl/english-words` list from a third-party host. Source history, merge rules and notices are documented in `DICTIONARY-SOURCES.md` and `MOBY-WORDS-II-NOTICE.txt`.
+
+**Scope:** this is a spelling lexicon, not a complete lexical database. It does not embed definitions, IPA pronunciations, example sentences, translations, or part-of-speech metadata for every entry. Those remain separate word-detail capabilities.
