@@ -4,7 +4,6 @@ const { normalizeDictionaryEntry, normalizeTranslations } = require('../src/dict
 const { fetchDictionaryEntry } = require('../src/dictionary/provider.js');
 const { createDictionaryRepository } = require('../src/dictionary/repository.js');
 const { fetchLexicalPackEntry, clearLexicalPackMemory } = require('../src/dictionary/pack-provider.js');
-const { normalizeWiktextractRecord, buildLexicalPack } = await import('../scripts/build-lexical-pack.mjs');
 const { analyseMorphology } = require('../src/domain/morphology.js');
 
 const fixture = {
@@ -31,6 +30,7 @@ const fixture = {
 };
 
 (async () => {
+  const { normalizeWiktextractRecord, buildLexicalPack } = await import('../scripts/build-lexical-pack.mjs');
   const normalized = normalizeDictionaryEntry(fixture, 'organise', 1234);
   assert.equal(normalized.word, 'organise');
   assert.equal(normalized.etymologies[0].text, 'From French organiser.');
