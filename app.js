@@ -739,7 +739,7 @@ const H={
   export(){localStorage.setItem('sp_bk',Date.now());const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='spelling-backup-'+day(Date.now())+'.json';a.click()},
   imp(){$('#fi').click()},csv(){$('#cf').click()}
 };
-const LEARN=initLearning({get,put,lists,getL,sessions,begin,info,say,tts,sched,retrievability,esc,U,tr,toast,lang:()=>lang,logger,render,setView:v=>{view=v},dictionaryLookup:word=>dictionaryRepository.lookup(word)});
+const LEARN=initLearning({get,put,lists,getL,sessions,begin,info,say,tts,sched,retrievability,esc,U,tr,toast,lang:()=>lang,logger,render,setView:v=>{view=v},dictionaryLookup:word=>dictionaryRepository.lookup(word),meaningLanguage:()=>mlang()});
 Object.assign(views,LEARN.views);
 Object.assign(H,LEARN.actions);
 Object.assign(H,createSocialActions({getCloud:()=>cloud,getUser:()=>user,getSocial:()=>SOCIAL,setSocial:value=>{SOCIAL=value},setView:value=>{view=value},render,toast,query:s=>$(s),promptUser:(message,initial)=>prompt(message,initial),logger,translate:tr,isModerator:()=>moderator}));
