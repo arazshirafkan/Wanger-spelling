@@ -16,6 +16,10 @@ export function normalizeDictionaryEntry(payload, requestedWord, fetchedAt = Dat
   const antonyms = new Set();
   const related = new Set();
   const derived = new Set();
+  const hypernyms = new Set();
+  const hyponyms = new Set();
+  const meronyms = new Set();
+  const holonyms = new Set();
   const pronunciations = [];
   const audio = [];
   const etymologies = [];
@@ -46,6 +50,10 @@ export function normalizeDictionaryEntry(payload, requestedWord, fetchedAt = Dat
       for (const value of relations.antonyms || []) if (text(value.word)) antonyms.add(text(value.word));
       for (const value of relations.related || []) if (text(value.word)) related.add(text(value.word));
       for (const value of relations.derived || []) if (text(value.word)) derived.add(text(value.word));
+      for (const value of relations.hypernyms || []) if (text(value.word)) hypernyms.add(text(value.word));
+      for (const value of relations.hyponyms || []) if (text(value.word)) hyponyms.add(text(value.word));
+      for (const value of relations.meronyms || []) if (text(value.word)) meronyms.add(text(value.word));
+      for (const value of relations.holonyms || []) if (text(value.word)) holonyms.add(text(value.word));
       for (const sense of part.senses || []) {
         const definition = text(sense.definition);
         if (!definition) continue;
@@ -76,7 +84,7 @@ export function normalizeDictionaryEntry(payload, requestedWord, fetchedAt = Dat
     forms: [...new Map(forms.map(item => [item.form.toLowerCase() + '|' + item.partOfSpeech, item])).values()],
     relations: {
       synonyms: [...synonyms], antonyms: [...antonyms], related: [...related], derived: [...derived],
-      hypernyms: [], hyponyms: [], meronyms: [], holonyms: []
+      hypernyms: [...hypernyms], hyponyms: [...hyponyms], meronyms: [...meronyms], holonyms: [...holonyms]
     },
     rhymes: strings(payload.entries.flatMap(entry => entry.rhymes || [])),
     homophones: strings(payload.entries.flatMap(entry => entry.homophones || [])),
