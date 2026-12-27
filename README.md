@@ -234,3 +234,15 @@ The current release bundles **371,526 unique spelling entries** across `words-pa
 The service worker precaches all eight files. The app loads them locally and no longer needs to download the large `dwyl/english-words` list from a third-party host. Source history, merge rules and notices are documented in `DICTIONARY-SOURCES.md` and `MOBY-WORDS-II-NOTICE.txt`.
 
 **Scope:** this is a spelling lexicon, not a complete lexical database. It does not embed definitions, IPA pronunciations, example sentences, translations, or part-of-speech metadata for every entry. Those remain separate word-detail capabilities.
+
+
+## Version 21: structured lexical dictionary
+
+- The 371,526-entry spelling lexicon remains independent from detailed lexical records.
+- Word lookup now uses Open Dictionary API v3 (Wiktionary via Wiktextract/kaikki.org) for definitions, parts of speech, examples, IPA, etymology, inflected forms, synonyms, antonyms, derived words and translations where available.
+- Structured records are normalized into a versioned schema and cached in IndexedDB for offline reuse. A six-month refresh policy is used, with stale-cache fallback when offline.
+- Word profiles distinguish source-verified forms from heuristic morphology. Heuristic prefix/suffix suggestions are explicitly labelled as unverified, not presented as proven etymology.
+- Attribution links to the original Wiktionary entry and the CC BY-SA 4.0 license are retained. Audio assets have separate licenses and are not bulk-copied.
+- Full lexical records stay in the local dictionary cache; user vocabulary sync documents retain their compact existing shape.
+
+See [docs/DICTIONARY-SOURCES.md](docs/DICTIONARY-SOURCES.md) for source and licensing details.
