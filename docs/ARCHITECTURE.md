@@ -98,3 +98,17 @@ The main `app.js` remains the legacy application shell and still contains routin
 - The server-side checks deter casual score forgery but cannot prove a human completed the challenge unaided. No financial or prize-based competition should rely on this system.
 - Reports are private and rate-limited. Moderator-only list/resolve callables and an in-app moderator dashboard are available. An operational review policy, escalation path and moderator onboarding process still need to be established. Moderator access requires the custom Auth claim moderator=true, assigned only through trusted Firebase Admin SDK operations.
 - Notifications currently appear inside the app. Operating-system push delivery is not configured.
+
+
+## Lexical dictionary data layer
+
+The spelling lexicon and the lexical knowledge database are deliberately separate. The bundled word-list files power fast offline spelling search. The lexical data layer lives in `src/dictionary/`:
+
+- `schema.js` normalizes provider responses into a versioned, provider-independent record.
+- `provider.js` retrieves structured English entries and translation metadata from Open Dictionary API v3.
+- `repository.js` provides cache-first lookup, a six-month refresh window, and stale-cache fallback when offline.
+- `src/domain/morphology.js` separates source-verified inflections and derived words from explicitly heuristic spelling patterns.
+
+Full lexical records are stored in IndexedDB (`sp_dict` / `d`) under `lexical:v1:<word>`. They are not copied into user vocabulary documents or synced to Firestore. User-authored word lists keep their existing compact data shape. The service worker caches the local dictionary modules; fetched lexical entries remain in IndexedDB.
+
+Wiktionary content is provided through Open Dictionary API and is licensed CC BY-SA 4.0. Each word profile must retain a source URL and display attribution. Audio files carry separate per-file licenses and must not be redistributed without preserving those individual terms. See `docs/DICTIONARY-SOURCES.md`.
