@@ -1,7 +1,7 @@
 import { analyseMorphology } from '../domain/morphology.js';
 // Vocabulary learning extension: discovery, contextual reading and productive use.
 export function initVocabulary(X) {
-  const { get, put, lists, getL, info, say, sched, esc, toast, setView, render, dictionaryLookup } = X;
+  const { get, put, lists, getL, info, say, sched, esc, toast, setView, render, dictionaryLookup, meaningLanguage } = X;
   const $ = (s) => document.querySelector(s);
   const safe = (value) => esc(String(value ?? ''));
   const seeds = [
@@ -29,7 +29,9 @@ export function initVocabulary(X) {
     const first=entry.definitions?.[0]||{};
     const example=entry.definitions?.flatMap(x=>x.examples||[]).find(x=>x.text)?.text||'';
     const translations=entry.translations||{};
-    const translation=(translations.fa||translations.ru||translations.zh||[])[0]?.translation||'';
+    const preferred=typeof meaningLanguage==='function'?meaningLanguage():'en';
+    const languageCode=preferred==='zh'?'zh':preferred;
+    const translation=(translations[languageCode]||[])[0]?.translation||'';
     return {
       word:entry.word, meaning:first.definition||'', fa:translation,
       ipa:entry.pronunciations?.find(x=>x.ipa)?.ipa||'',
@@ -93,12 +95,14 @@ export function initVocabulary(X) {
     const derived=(d.derivedWords||morphology.derivedWords||[]).map(x=>'<span>'+safe(x)+'</span>').join('');
     const source=(d.sourceUrls||[])[0];
     const etymology=d.etymology||'';
+    const definitions=(lexical?.definitions||[]).map(item=>'<div class="vocab-sense"><b>'+safe(item.partOfSpeech)+'</b><p>'+safe(item.definition)+'</p>'+(item.examples||[]).map(example=>'<blockquote dir="ltr">'+safe(example.text)+'</blockquote>').join('')+'</div>').join('');
+    const license=lexical?.license?.name||'CC BY-SA 4.0';
     const possibleAffixes=morphology.possibleAffixes.map(x=>'<span>'+safe(x.type)+': '+safe(x.affix)+' + '+safe(x.remainder)+' (heuristic)</span>').join('');
     const possibleForms=morphology.possibleForms.slice(0,8).map(x=>'<span>'+safe(x.form)+'</span>').join('');
     return '<section class="learning-page vocabulary-page"><button class="link" data-a="vocab-discover">← Word discovery</button>'+
       '<span class="learning-eyebrow">WORD PROFILE</span><div class="learning-card vocab-detail"><div class="vocab-word-heading"><div><h1 dir="ltr">'+safe(d.word)+'</h1><p dir="ltr">'+safe(d.ipa||'')+'</p></div><button class="learning-icon-btn" data-a="vocab-say" data-v="'+safe(d.word)+'" aria-label="Play pronunciation">🔊</button></div>'+
-      '<h3>Meaning</h3><p>'+safe(d.meaning||d.d||'Definition not available.')+'</p>'+(d.fa?'<p class="vocab-translation">'+safe(d.fa)+'</p>':'')+
-      '<h3>Example in context</h3><blockquote dir="ltr">'+safe(d.example||d.x||'No example is available yet.')+'</blockquote>'+
+      '<h3>Meaning and senses</h3>'+(definitions||'<p>'+safe(d.meaning||d.d||'Definition not available.')+'</p>')+(d.fa?'<p class="vocab-translation">'+safe(d.fa)+'</p>':'')+
+      (!definitions?'<h3>Example in context</h3><blockquote dir="ltr">'+safe(d.example||d.x||'No example is available yet.')+'</blockquote>':'')+
       '<div class="vocab-columns"><div><h3>Synonyms</h3><p>'+safe((d.synonyms||[]).join(' · ')||'Not available')+'</p></div><div><h3>Antonyms</h3><p>'+safe((d.antonyms||[]).join(' · ')||'Not available')+'</p></div></div>'+
       '<h3>Common collocations</h3><div class="vocab-chips">'+((d.collocations||[]).map(x=>'<span>'+safe(x)+'</span>').join('')||'<span>Explore examples to discover common combinations.</span>')+'</div>'+
       (etymology?'<h3>Etymology</h3><p>'+safe(etymology)+'</p>':'')+
