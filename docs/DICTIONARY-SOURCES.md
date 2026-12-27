@@ -49,6 +49,18 @@ The bundled 371,526-entry spelling lexicon is maintained separately in the repos
 - Heuristic segmentation is not presented as an etymology or as proof of a word's historical root.
 - A missing source form must not be silently inferred for irregular words.
 
-## Future full-dump import
+## Full offline lexical pack build
 
-A complete offline lexical pack must be built from the official/source-linked kaikki English dump, not by crawling millions of API endpoints. Before distributing a bulk pack, record the exact dump revision/date, retain the upstream attribution and licence, validate the extracted schema, and measure compressed/uncompressed sizes. Large data packs should be distributed as versioned release assets or a dedicated data host, not committed as hundreds of thousands of individual source files.
+Kaikki's English machine-readable dictionary page currently reports 1,396,111 distinct word forms. Its post-processed English JSONL download is about 3.2 GB; the raw Wiktextract download is about 2.9 GB compressed and contains entries from many languages. The builder filters the raw data to English entries.
+
+Build a pack from a downloaded raw Wiktextract JSONL or JSONL.GZ file:
+
+```bash
+node scripts/build-lexical-pack.mjs ./enwiktionary-extract.jsonl.gz ./dist/lexical-pack
+```
+
+The streaming builder emits two-letter-prefix shards such as `ba.jsonl.gz`, plus `manifest.json`. It does not load the complete source dump into memory. Each shard contains normalized, per-part-of-speech records. The browser loads only the matching prefix shard, caches the compressed shard in IndexedDB, and resolves the requested word from it.
+
+To enable a hosted pack, publish the generated directory to a static HTTPS object store with CORS enabled, then set `globalThis.WANGER_LEXICAL_PACK_BASE_URL` to the directory URL before `app.js` loads. The repository tries the configured pack first and falls back to the public API when no pack is configured or a word is missing. Do not commit the multi-gigabyte source dump or generated shards into Git history.
+
+The repository includes the builder and runtime reader, but the complete source dump has not yet been downloaded, processed, or hosted. The current production behaviour therefore remains on-demand API lookup plus per-word offline caching until that data-pack build and hosting operation is completed. Record the exact upstream dump revision/date in the generated manifest before release.
