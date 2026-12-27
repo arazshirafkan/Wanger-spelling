@@ -12,6 +12,7 @@ import {createSocialActions} from './src/community/social-actions.js';
 import {loadNamespace, namespaceStorageKey, readSelectedProfile, removeNamespace, saveNamespace, writeSelectedProfile} from './src/data/local-storage.js';
 import {openDatabase as openIndexedDatabase, getValue as indexedDbGet, putValue as indexedDbPut, getAllValues as indexedDbGetAll, getAllKeys as indexedDbGetAllKeys, deleteValue as indexedDbDelete} from './src/data/indexed-db.js';
 import {createRecordingStore} from './src/data/recording-store.js';
+import {createDictionaryRepository} from './src/dictionary/repository.js';
 import {initStudio} from './studio.js';
 import {initLearning} from './src/learning/learning.js';
 import {listEnglishVoices, selectPreferredEnglishVoice} from './src/speech/voice-selection.js';
@@ -275,6 +276,7 @@ const disp=x=>WLD[x]||x;
 const dbo=()=>openIndexedDatabase('sp_dict','d');
 const dbGet=k=>indexedDbGet('sp_dict','d',k);
 const dbSet=(k,v)=>indexedDbPut('sp_dict','d',k,v);
+const dictionaryRepository=createDictionaryRepository({get:dbGet,put:dbSet});
 function mergeWL(lines){const S=new Set(WL||[]);for(const raw of lines){const w=String(raw).trim();if(!w||w.length>40||!/^[A-Za-z][A-Za-z'-]*$/.test(w))continue;const k=w.toLowerCase();if(!S.has(k)){S.add(k);if(w!==k)WLD[k]=w}else if(w===k)delete WLD[k]}WL=[...S].sort()}
 function loadWL(){return WLP||(WLP=(async()=>{WL=null;
   try{
@@ -374,15 +376,18 @@ async function autoTr(id,ws){
 }
 async function showDef(w){
   let e=$('#sheet');if(!e){e=document.createElement('div');e.id='sheet';e.dataset.a='closesheet';document.body.appendChild(e)}
-  const l=getL(lid),o=l&&l.words.find(x=>x.t.toLowerCase()===w.toLowerCase()),has=!!o,mp=morph(w),wst=(o?`<p class=mut dir=ltr>📈 ${esc(o.h||'—')} · ⏱ ${o.ms?(o.ms/1000).toFixed(1)+'s':'—'} · 🔁 ${o.due>Date.now()?new Date(o.due).toLocaleDateString(LOC[lang]):'—'}</p>`:'')+(mp.length?`<p dir=ltr class=mut>🧩 ${esc(mp.join(' + '))}</p>`:'');
-  const draw=x=>{e.innerHTML=tr(`<div class=sh data-a=noop><div class=row style="justify-content:space-between;margin:0"><button class=link data-a=closesheet aria-label="بستن">✕</button><button class=sec data-a=sayx data-v="${esc(w)}" aria-label="پخش صدا">🔊</button></div><h1 dir=ltr>${esc(w)}</h1>${x}${has?`<button class="cta sec" data-a=pronsheet data-v="${esc(w)}">🗣 گزینه‌های تلفظ</button>`:''}${l&&!has?`<button class=cta data-a=addone data-v="${esc(w)}">افزودن</button>`:''}</div>`);e.hidden=false};
+  const l=getL(lid),o=l&&l.words.find(x=>x.t.toLowerCase()===w.toLowerCase()),has=!!o,mp=morph(w),wst=(o?'<p class=mut dir=ltr>📈 '+esc(o.h||'—')+' · ⏱ '+(o.ms?(o.ms/1000).toFixed(1)+'s':'—')+' · 🔁 '+(o.due>Date.now()?new Date(o.due).toLocaleDateString(LOC[lang]):'—')+'</p>':'')+(mp.length?'<p dir=ltr class=mut>🧩 '+esc(mp.join(' + '))+'</p>':'');
+  const draw=x=>{e.innerHTML=tr('<div class=sh data-a=noop><div class=row style="justify-content:space-between;margin:0"><button class=link data-a=closesheet aria-label="بستن">✕</button><button class=sec data-a=sayx data-v="'+esc(w)+'" aria-label="پخش صدا">🔊</button></div><h1 dir=ltr>'+esc(w)+'</h1>'+x+(has?'<button class="cta sec" data-a=pronsheet data-v="'+esc(w)+'">🗣 گزینه‌های تلفظ</button>':'')+(l&&!has?'<button class=cta data-a=addone data-v="'+esc(w)+'">افزودن</button>':'')+'</div>');e.hidden=false};
   draw('<p class=mut>…</p>');
-  try{const j=await (await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(w))).json();
-    const ms=(j[0]&&j[0].meanings||[]).slice(0,3).map(m=>{const d=m.definitions[0];return `<p dir=ltr><b>${esc(m.partOfSpeech)}</b> — ${esc(d.definition)}${d.example?`<br><small>“${esc(d.example)}”</small>`:''}</p>`}).join('');
-    let t='',dt='';if(mlang()!=='en'){try{t=await mm(w,{fa:'fa',ru:'ru',zh:'zh-CN'}[mlang()]);}catch(x){}
-    const d0=j[0]&&j[0].meanings&&j[0].meanings[0]&&j[0].meanings[0].definitions[0];if(d0){try{dt=await mm(d0.definition.slice(0,400),{fa:'fa',ru:'ru',zh:'zh-CN'}[mlang()])}catch(x){}}}
-    draw(wst+(t?`<p style="font-size:20px">${esc(t)} <small>(ترجمه‌ی ماشینی (ممکن است دقیق نباشد))</small></p>`:'')+(dt?`<p>${esc(dt)}</p>`:'')+(ms||'<p class=mut>—</p>'))}
-  catch(x){draw('<p class=mut>—</p>')}
+  try{
+    const entry=await dictionaryRepository.lookup(w);
+    if(!entry){draw('<p class=mut>برای این واژه مدخلی پیدا نشد.</p>');return}
+    const ms=(entry.definitions||[]).slice(0,6).map(d=>'<p dir=ltr><b>'+esc(d.partOfSpeech)+'</b> — '+esc(d.definition)+(d.examples?.[0]?.text?'<br><small>“'+esc(d.examples[0].text)+'”</small>':'')+'</p>').join('');
+    const ipa=(entry.pronunciations||[]).map(p=>p.ipa).filter(Boolean).join(' · ');
+    const origin=(entry.etymologies||[]).map(x=>x.text).filter(Boolean).join(' ');
+    const source=(entry.sourceUrls||[])[0];
+    draw(wst+(ipa?'<p dir=ltr class=mut>'+esc(ipa)+'</p>':'')+(origin?'<h3>ریشه‌شناسی</h3><p dir=ltr>'+esc(origin)+'</p>':'')+(ms||'<p class=mut>تعریفی در منبع پیدا نشد.</p>')+(source?'<p class=mut><a href="'+esc(source)+'" target=_blank rel=noopener>منبع: Wiktionary · CC BY-SA 4.0</a></p>':''));
+  }catch(x){draw('<p class=mut>اطلاعات فرهنگ لغت در حال حاضر در دسترس نیست. اگر قبلاً ذخیره شده باشد، نسخه‌ی آفلاین نمایش داده می‌شود.</p>')}
 }
 function histView(){
   const l=getL(lid),ss=sessions().filter(s=>s.listId===l.id).sort((a,b)=>b.d-a.d);
@@ -734,7 +739,7 @@ const H={
   export(){localStorage.setItem('sp_bk',Date.now());const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='spelling-backup-'+day(Date.now())+'.json';a.click()},
   imp(){$('#fi').click()},csv(){$('#cf').click()}
 };
-const LEARN=initLearning({get,put,lists,getL,sessions,begin,info,say,tts,sched,retrievability,esc,U,tr,toast,lang:()=>lang,logger,render,setView:v=>{view=v}});
+const LEARN=initLearning({get,put,lists,getL,sessions,begin,info,say,tts,sched,retrievability,esc,U,tr,toast,lang:()=>lang,logger,render,setView:v=>{view=v},dictionaryLookup:word=>dictionaryRepository.lookup(word)});
 Object.assign(views,LEARN.views);
 Object.assign(H,LEARN.actions);
 Object.assign(H,createSocialActions({getCloud:()=>cloud,getUser:()=>user,getSocial:()=>SOCIAL,setSocial:value=>{SOCIAL=value},setView:value=>{view=value},render,toast,query:s=>$(s),promptUser:(message,initial)=>prompt(message,initial),logger,translate:tr,isModerator:()=>moderator}));
