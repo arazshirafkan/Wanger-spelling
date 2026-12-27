@@ -287,12 +287,12 @@ function loadWL(){return WLP||(WLP=(async()=>{WL=null;
   try{const x=await dbGet('xwords');if(x&&x.length){XW=x;mergeWL(x)}}catch(e){}
   return WL})())}
 async function downloadDict(){
-  toast('در حال بارگذاری دیکشنری داخلی…');
+  toast('در حال بارگذاری فرهنگ لغت…');
   try{
     await loadWL();
     if(WL_BUNDLED){
       localStorage.setItem('sp_dl','1');
-      toast('✓ '+WL.length.toLocaleString(LOC[lang])+' واژه از دیکشنری داخلی آماده است');
+      toast('✓ فرهنگ لغت داخلی آماده است');
     }else{
       toast('فهرست کامل در دسترس نیست؛ اتصال را بررسی و برنامه را دوباره بارگذاری کن');
     }
@@ -459,7 +459,7 @@ function settingsView(){
   <label>زمان هر کلمه به ثانیه (۰ = بدون زمان)</label><input type=number min=0 data-s=t value="${c.t}">
   <label><input type=checkbox style="width:auto" ${c.cs?'checked':''} data-s=cs> حساس به حروف بزرگ و کوچک</label></div>
   <div class=card><b>پشتیبان</b><div class=row><button data-a=export>دانلود پشتیبان</button><button class=sec data-a=imp>بازیابی از فایل</button></div><input type=file id=fi accept=".json" hidden></div>
-  <div class=card><b>دیکشنری کامل آفلاین</b><p class=mut><small>۳۷۱٬۵۲۶ واژه در هشت فایل داخل خود مخزن قرار دارد. دیکشنری هنگام ورود به بخش افزودن کلمه بارگذاری و توسط سرویس‌ورکر برای استفاده‌ی آفلاین ذخیره می‌شود.</small></p><div class=row><button class=sec data-a=dictdl>بارگذاری و بررسی دیکشنری</button></div></div>
+  <div class=card><b>دیکشنری کامل</b><p class=mut><small>واژگان گسترده‌ی انگلیسی در هشت فایل داخل مخزن ذخیره شده‌اند و برای جست‌وجوی آفلاین آماده‌اند.</small></p><div class=row><button class=sec data-a=dictdl>بارگذاری دیکشنری</button></div></div>
   <div class=card><b>✨ هوش مصنوعی استودیو (اختیاری)</b><p class=mut><small>کلید Gemini فقط روی همین دستگاه ذخیره می‌شود و به حساب یا پشتیبان منتقل نمی‌شود. هنگام استفاده، متن و واژه‌های انتخاب‌شده برای پردازش به Google فرستاده می‌شوند. بدون کلید، ابزارهای آفلاین استودیو همچنان کار می‌کنند.</small></p><label>کلید Gemini</label><input id=gk type=password autocomplete=off placeholder="${localStorage.getItem('sp_gk')?'••••••••':''}"><label>نام مدل (خالی = انتخاب خودکار)</label><input id=gm dir=ltr value="${esc(localStorage.getItem('sp_gm')||'')}"></div>
   <div class=card><b>دیکشنری اضافی</b> <small>${XW.length?XW.length+' کلمه':''}</small><p class=mut><small>یک فایل متنی (هر کلمه در یک خط) را وارد کن تا به دیکشنری آفلاین اضافه شود؛ مثلاً یک فهرست کامل کلمات انگلیسی.</small></p><div class=row><button class=sec data-a=dictimp>وارد کردن فایل دیکشنری</button><button class=link data-a=dictclr>پاک‌کردن</button></div><input type=file id=dfi accept=".txt" hidden></div>
   <div class=card><b>یادآوری روزانه</b><div class=row><input type=time id=rt value="18:00" style="width:auto"><button data-a=ics>افزودن به تقویم</button></div><small>یک فایل تقویم دانلود می‌شود؛ با بازکردنش یادآوری روزانه در تقویم دستگاه ثبت می‌شود.</small></div></section>`;
