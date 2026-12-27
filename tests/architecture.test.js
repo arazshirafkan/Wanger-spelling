@@ -90,7 +90,7 @@ assert.ok(dictionarySchema.includes('export function normalizeDictionaryEntry(')
 assert.ok(dictionaryProvider.includes('export async function fetchDictionaryEntry('));
 assert.ok(dictionaryRepository.includes('export function createDictionaryRepository('));
 assert.ok(morphology.includes('export function analyseMorphology('));
-assert.ok(learningModule.includes('dictionaryLookup'));
+assert.ok(app.includes('dictionaryLookup:word=>dictionaryRepository.lookup(word)'));
 assert.ok(recordingStore.includes('export function createRecordingStore('));
 assert.ok(app.includes("from './studio.js'"));
 assert.ok(studio.includes('export function initStudio('));
