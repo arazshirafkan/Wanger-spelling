@@ -269,28 +269,35 @@ function menuView(){
 }
 const AS=UI_STATE.search;
 const LOCAL=()=>[...new Set([...Object.values(PACKS).flatMap(p=>p[1]).map(x=>(Array.isArray(x)?x[0]:x.split('=')[0]).toLowerCase()).filter(x=>/^[a-z][a-z'-]*$/.test(x)),...Object.keys(UKUS),...Object.values(UKUS)])];
-let WLD={},XW=[],WLP=null;
+let WLD={},XW=[],WLP=null,WL_BUNDLED=false;
+const DICT_PARTS=Array.from({length:8},(_,i)=>`words-part-${String(i+1).padStart(2,'0')}.txt`);
 const disp=x=>WLD[x]||x;
 const dbo=()=>openIndexedDatabase('sp_dict','d');
 const dbGet=k=>indexedDbGet('sp_dict','d',k);
 const dbSet=(k,v)=>indexedDbPut('sp_dict','d',k,v);
 function mergeWL(lines){const S=new Set(WL||[]);for(const raw of lines){const w=String(raw).trim();if(!w||w.length>40||!/^[A-Za-z][A-Za-z'-]*$/.test(w))continue;const k=w.toLowerCase();if(!S.has(k)){S.add(k);if(w!==k)WLD[k]=w}else if(w===k)delete WLD[k]}WL=[...S].sort()}
 function loadWL(){return WLP||(WLP=(async()=>{WL=null;
-  try{const r=await fetch('words.txt');if(!r.ok)throw 0;mergeWL([...(await r.text()).split('\n'),...Object.keys(UKUS)])}catch(e){mergeWL(LOCAL())}
+  try{
+    const chunks=await Promise.all(DICT_PARTS.map(async path=>{const r=await fetch(path);if(!r.ok)throw new Error('Missing '+path);return r.text()}));
+    mergeWL([...chunks.join('\\n').split('\\n'),...Object.keys(UKUS)]);WL_BUNDLED=true;
+  }catch(e){
+    try{const r=await fetch('words.txt');if(!r.ok)throw 0;mergeWL([...(await r.text()).split('\\n'),...Object.keys(UKUS)])}
+    catch(e2){mergeWL(LOCAL())}
+  }
   try{const x=await dbGet('xwords');if(x&&x.length){XW=x;mergeWL(x)}}catch(e){}
   return WL})())}
-const DICT_URL='https://raw.githubusercontent.com/dwyl/english-words/master/words_alpha.txt';
 async function downloadDict(){
-  if(localStorage.getItem('sp_dl')==='1'){toast('دیکشنری کامل قبلاً دانلود شده است');return}
-  toast('در حال دانلود دیکشنری…');
+  toast('در حال بارگذاری دیکشنری داخلی…');
   try{
-    const r=await fetch(DICT_URL);if(!r.ok)throw new Error('HTTP '+r.status);
-    const tx=await r.text();await loadWL();
-    const seen=new Set(WL),fresh=[...new Set(tx.split(/\r?\n/).map(x=>x.trim().toLowerCase()).filter(x=>/^[a-z]{3,25}$/.test(x)&&/[aeiouy]/.test(x)&&!seen.has(x)))];
-    mergeWL(fresh);XW=[...new Set([...XW,...fresh])];
-    await dbSet('xwords',XW);
-    localStorage.setItem('sp_dl','1');toast('✓ '+fresh.length+' کلمه اضافه شد');render();refreshRes();
-  }catch(e){toast('دانلود یا ذخیره‌ی دیکشنری انجام نشد؛ فضای دستگاه و اتصال اینترنت را بررسی کن')}
+    await loadWL();
+    if(WL_BUNDLED){
+      localStorage.setItem('sp_dl','1');
+      toast('✓ '+WL.length.toLocaleString(LOC[lang])+' واژه از دیکشنری داخلی آماده است');
+    }else{
+      toast('فهرست کامل در دسترس نیست؛ اتصال را بررسی و برنامه را دوباره بارگذاری کن');
+    }
+    render();refreshRes();
+  }catch(e){toast('بارگذاری دیکشنری انجام نشد')}
 }
 async function onlineSearch(q){
   q=q.trim().toLowerCase();if(q.length<2){AS.on=[];return}
@@ -452,7 +459,7 @@ function settingsView(){
   <label>زمان هر کلمه به ثانیه (۰ = بدون زمان)</label><input type=number min=0 data-s=t value="${c.t}">
   <label><input type=checkbox style="width:auto" ${c.cs?'checked':''} data-s=cs> حساس به حروف بزرگ و کوچک</label></div>
   <div class=card><b>پشتیبان</b><div class=row><button data-a=export>دانلود پشتیبان</button><button class=sec data-a=imp>بازیابی از فایل</button></div><input type=file id=fi accept=".json" hidden></div>
-  <div class=card><b>دیکشنری کامل</b><p class=mut><small>حدود ۴۶۰ هزار واژه‌ی انگلیسی از پروژه‌ی dwyl/english-words. پس از دانلود، روی همین دستگاه آفلاین در دسترس می‌ماند. واژه‌های نادر و قدیمی هم ممکن است داشته باشد.</small></p><div class=row><button class=sec data-a=dictdl>دانلود دیکشنری کامل</button></div></div>
+  <div class=card><b>دیکشنری کامل آفلاین</b><p class=mut><small>۳۷۱٬۵۲۶ واژه در هشت فایل داخل خود مخزن قرار دارد. دیکشنری هنگام ورود به بخش افزودن کلمه بارگذاری و توسط سرویس‌ورکر برای استفاده‌ی آفلاین ذخیره می‌شود.</small></p><div class=row><button class=sec data-a=dictdl>بارگذاری و بررسی دیکشنری</button></div></div>
   <div class=card><b>✨ هوش مصنوعی استودیو (اختیاری)</b><p class=mut><small>کلید Gemini فقط روی همین دستگاه ذخیره می‌شود و به حساب یا پشتیبان منتقل نمی‌شود. هنگام استفاده، متن و واژه‌های انتخاب‌شده برای پردازش به Google فرستاده می‌شوند. بدون کلید، ابزارهای آفلاین استودیو همچنان کار می‌کنند.</small></p><label>کلید Gemini</label><input id=gk type=password autocomplete=off placeholder="${localStorage.getItem('sp_gk')?'••••••••':''}"><label>نام مدل (خالی = انتخاب خودکار)</label><input id=gm dir=ltr value="${esc(localStorage.getItem('sp_gm')||'')}"></div>
   <div class=card><b>دیکشنری اضافی</b> <small>${XW.length?XW.length+' کلمه':''}</small><p class=mut><small>یک فایل متنی (هر کلمه در یک خط) را وارد کن تا به دیکشنری آفلاین اضافه شود؛ مثلاً یک فهرست کامل کلمات انگلیسی.</small></p><div class=row><button class=sec data-a=dictimp>وارد کردن فایل دیکشنری</button><button class=link data-a=dictclr>پاک‌کردن</button></div><input type=file id=dfi accept=".txt" hidden></div>
   <div class=card><b>یادآوری روزانه</b><div class=row><input type=time id=rt value="18:00" style="width:auto"><button data-a=ics>افزودن به تقویم</button></div><small>یک فایل تقویم دانلود می‌شود؛ با بازکردنش یادآوری روزانه در تقویم دستگاه ثبت می‌شود.</small></div></section>`;
