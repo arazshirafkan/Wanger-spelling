@@ -110,7 +110,7 @@ export function initVocabulary(X) {
       (derived?'<h3>Derived words</h3><div class="vocab-chips">'+derived+'</div>':'')+
       (possibleAffixes?'<h3>Possible word structure</h3><div class="vocab-chips">'+possibleAffixes+'</div><p class="learning-note">Possible segmentation only. It is not a verified etymology.</p>':'')+
       (possibleForms?'<h3>Possible regular forms</h3><div class="vocab-chips">'+possibleForms+'</div><p class="learning-note">Automatically inferred spelling patterns. Irregular forms require a source entry.</p>':'')+
-      (source?'<p class="learning-note">Dictionary data: <a href="'+safe(source)+'" target="_blank" rel="noopener">Wiktionary</a> · CC BY-SA 4.0 · <a href="https://opendictionary.dev/" target="_blank" rel="noopener">Open Dictionary API</a></p>':'')+
+      (source?'<p class="learning-note">Dictionary data: <a href="'+safe(source)+'" target="_blank" rel="noopener">Wiktionary</a> · '+safe(license)+' · <a href="https://opendictionary.dev/" target="_blank" rel="noopener">Open Dictionary API</a></p>':'')+
       '<div class="learning-actions">'+(owned?'<span class="learning-chip">Saved in '+safe(owned.listName)+'</span>':'<button class="cta" data-a="vocab-add" data-v="'+safe(d.word)+'">Add to my vocabulary</button>')+
       '<button class="sec" data-a="vocab-recall" data-v="'+safe(d.word)+'">Practise recall</button><button class="sec" data-a="vocab-sentence" data-v="'+safe(d.word)+'">Use in a sentence</button></div>'+
       '</div></section>';
