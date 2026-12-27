@@ -279,9 +279,9 @@ function mergeWL(lines){const S=new Set(WL||[]);for(const raw of lines){const w=
 function loadWL(){return WLP||(WLP=(async()=>{WL=null;
   try{
     const chunks=await Promise.all(DICT_PARTS.map(async path=>{const r=await fetch(path);if(!r.ok)throw new Error('Missing '+path);return r.text()}));
-    mergeWL([...chunks.join('\\n').split('\\n'),...Object.keys(UKUS)]);WL_BUNDLED=true;
+    mergeWL([...chunks.join('\n').split('\n'),...Object.keys(UKUS)]);WL_BUNDLED=true;
   }catch(e){
-    try{const r=await fetch('words.txt');if(!r.ok)throw 0;mergeWL([...(await r.text()).split('\\n'),...Object.keys(UKUS)])}
+    try{const r=await fetch('words.txt');if(!r.ok)throw 0;mergeWL([...(await r.text()).split('\n'),...Object.keys(UKUS)])}
     catch(e2){mergeWL(LOCAL())}
   }
   try{const x=await dbGet('xwords');if(x&&x.length){XW=x;mergeWL(x)}}catch(e){}
