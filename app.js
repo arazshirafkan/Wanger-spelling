@@ -276,7 +276,6 @@ const disp=x=>WLD[x]||x;
 const dbo=()=>openIndexedDatabase('sp_dict','d');
 const dbGet=k=>indexedDbGet('sp_dict','d',k);
 const dbSet=(k,v)=>indexedDbPut('sp_dict','d',k,v);
-const dictionaryRepository=createDictionaryRepository({get:dbGet,put:dbSet,fetchImpl:fetch});
 function mergeWL(lines){const S=new Set(WL||[]);for(const raw of lines){const w=String(raw).trim();if(!w||w.length>40||!/^[A-Za-z][A-Za-z'-]*$/.test(w))continue;const k=w.toLowerCase();if(!S.has(k)){S.add(k);if(w!==k)WLD[k]=w}else if(w===k)delete WLD[k]}WL=[...S].sort()}
 function loadWL(){return WLP||(WLP=(async()=>{WL=null;
   try{
@@ -739,6 +738,7 @@ const H={
   export(){localStorage.setItem('sp_bk',Date.now());const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='spelling-backup-'+day(Date.now())+'.json';a.click()},
   imp(){$('#fi').click()},csv(){$('#cf').click()}
 };
+const dictionaryRepository=createDictionaryRepository({get:dbGet,put:dbSet,fetchImpl:fetch});
 const LEARN=initLearning({get,put,lists,getL,sessions,begin,info,say,tts,sched,retrievability,esc,U,tr,toast,lang:()=>lang,logger,render,setView:v=>{view=v},dictionaryLookup:word=>dictionaryRepository.lookup(word),meaningLanguage:()=>mlang()});
 Object.assign(views,LEARN.views);
 Object.assign(H,LEARN.actions);
