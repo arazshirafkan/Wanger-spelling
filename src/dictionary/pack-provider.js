@@ -17,7 +17,7 @@ export async function fetchLexicalPackEntry(word, options = {}) {
   const baseUrl=String(options.baseUrl||'').replace(/\/+$/,'');
   if(!baseUrl || !/^[a-z][a-z'-]{0,39}$/.test(normalized))return null;
   const prefix=normalized.length===1?normalized+'_':normalized.slice(0,2);
-  const cacheKey='lexpack:v1:'+prefix;
+  const cacheKey='lexpack:v1:'+baseUrl+':'+prefix;
   const memoryKey=baseUrl+'|'+prefix;
   let content=memory.get(memoryKey)||'';
   if(!content){
