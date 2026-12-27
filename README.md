@@ -244,5 +244,6 @@ The service worker precaches all eight files. The app loads them locally and no 
 - Word profiles distinguish source-verified forms from heuristic morphology. Heuristic prefix/suffix suggestions are explicitly labelled as unverified, not presented as proven etymology.
 - Attribution links to the original Wiktionary entry and the CC BY-SA 4.0 license are retained. Audio assets have separate licenses and are not bulk-copied.
 - Full lexical records stay in the local dictionary cache; user vocabulary sync documents retain their compact existing shape.
+- An optional streaming builder creates two-letter gzip shards from the full Wiktextract dump; the browser can read a hosted pack first and fall back to the public API. The full dump is not yet hosted. See [docs/DICTIONARY-SOURCES.md](docs/DICTIONARY-SOURCES.md).
 
 See [docs/DICTIONARY-SOURCES.md](docs/DICTIONARY-SOURCES.md) for source and licensing details.
