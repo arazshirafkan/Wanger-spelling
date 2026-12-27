@@ -122,6 +122,6 @@ export function initLearning(X) {
   };
   document.addEventListener('change',e=>{if(e.target.id==='learn-goal')actions.learnGoal(e.target.value);if(e.target.id==='learn-accent')actions.learnAccent(e.target.value);});
   document.addEventListener('submit',e=>{if(e.target.id==='learn-tutor-form'){e.preventDefault();const input=$('#learn-prompt'),value=input?.value||'';if(input)input.value='';actions.learnTutorSubmit(value);}});
-  const vocabulary = initVocabulary(X);
+  const vocabulary = initVocabulary({...X, dictionaryLookup:X.dictionaryLookup, meaningLanguage:X.meaningLanguage});
   return { views: { ...views, ...vocabulary.views }, actions: { ...actions, ...vocabulary.actions } };
 }
