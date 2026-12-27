@@ -628,7 +628,6 @@ Daily profile search limit reached.|به سقف روزانه‌ی جست‌وج�
 هیچ صدای انگلیسی نصب‌شده‌ای در این دستگاه پیدا نشد|No installed English voices were found on this device|На устройстве не найдено установленных голосов английского языка|此设备未找到已安装的英语语音
 گزینه‌ها از صداهای نصب‌شده در دستگاه و مرورگر می‌آیند؛ نام و تنوع صدا در iPhone، Android، Windows و macOS متفاوت است. انتخابت ذخیره می‌شود.|Options come from voices installed on your device and browser; available voices vary across iPhone, Android, Windows and macOS. Your choice is saved.|Варианты берутся из голосов, установленных на устройстве и в браузере; набор голосов различается на iPhone, Android, Windows и macOS. Выбор сохраняется.|选项来自设备和浏览器中安装的语音；iPhone、Android、Windows 和 macOS 上的语音名称与种类可能不同。你的选择会被保存。
 پیش‌شنوی صدای انتخاب‌شده|Preview selected voice|Прослушать выбранный голос|试听所选语音
-
 فرهنگ لغت داخلی آماده است|The built-in dictionary is ready|Встроенный словарь готов|内置词典已准备就绪
 فهرست کامل در دسترس نیست؛ اتصال را بررسی کن|The full word list is unavailable; check your connection|Полный список слов недоступен; проверьте подключение|完整词表不可用；请检查网络连接
 بارگذاری دیکشنری انجام نشد|Could not load the dictionary|Не удалось загрузить словарь|无法加载词典
