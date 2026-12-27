@@ -16,6 +16,7 @@ for (const word of words) {
 const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 assert.ok(app.includes("const DICT_PARTS=Array.from({length:8}"), 'application must enumerate all eight dictionary parts');
+assert.ok(app.includes("chunks.join('\\n').split('\\n')"), 'dictionary chunks must be joined and split on newline characters');
 assert.ok(app.includes("words-part-${String(i+1).padStart(2,'0')}.txt"), 'application must construct the expected dictionary part paths');
 for (let i = 1; i <= 8; i++) {
   const name = 'words-part-' + String(i).padStart(2, '0') + '.txt';
