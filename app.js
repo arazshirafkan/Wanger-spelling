@@ -294,7 +294,7 @@ async function downloadDict(){
       localStorage.setItem('sp_dl','1');
       toast('✓ فرهنگ لغت داخلی آماده است');
     }else{
-      toast('فهرست کامل در دسترس نیست؛ اتصال را بررسی و برنامه را دوباره بارگذاری کن');
+      toast('فهرست کامل در دسترس نیست؛ اتصال را بررسی کن');
     }
     render();refreshRes();
   }catch(e){toast('بارگذاری دیکشنری انجام نشد')}
