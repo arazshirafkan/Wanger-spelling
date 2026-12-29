@@ -78,7 +78,7 @@ CSS focus/reduced-motion rules are present. There is not yet evidence here of a 
 ## Latest isolated quality branch verification
 
 Working branch: `feat/world-class-product-experience`
-Verified head: `f2b4b0f31230066f55ae60c1c44faeef464263bd`
+Verified head: `fd657e12e1a1c04c5f06976b918f47d44d5b7436`
 
 - Unit and smoke suite: passed.
 - Firestore security rules tests: passed.
