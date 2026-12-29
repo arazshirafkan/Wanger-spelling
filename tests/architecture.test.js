@@ -32,6 +32,7 @@ const studio = read('studio.js');
 const stateTests = read('tests/state.test.js');
 const pkg = JSON.parse(read('package.json'));
 const workflow = read('.github/workflows/test.yml');
+const serviceWorker = read('sw.js');
 const firebase = JSON.parse(read('firebase.json'));
 const functionsPkg = JSON.parse(read('functions/package.json'));
 
@@ -90,6 +91,8 @@ assert.match(localeRegistry, /export function resolveLocale/);
 assert.match(localeRegistry, /export function formatLocaleNumber/);
 assert.match(localeRegistry, /export function formatLocaleDate/);
 assert.ok(loader.includes('src/i18n/locale-registry.js'));
+assert.match(serviceWorker, /src\/i18n\/locale-registry\.js/);
+assert.match(serviceWorker, /const C='sp-v26'/);
 assert.ok(recordingStore.includes('export function createRecordingStore('));
 assert.ok(app.includes("from './studio.js'"));
 assert.ok(studio.includes('export function initStudio('));
