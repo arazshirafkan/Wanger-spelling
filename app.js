@@ -152,7 +152,7 @@ async function initCloud(){
   const authReady=Promise.all([
     import(B+'firebase-app.js'),
     import(B+'firebase-auth.js')
-  ]).then(([App,A])=>({app:App.initializeApp(FIREBASE_CONFIG),A,auth:A.getAuth(App.initializeApp(FIREBASE_CONFIG))}));
+  ]).then(([App,A])=>{const app=App.initializeApp(FIREBASE_CONFIG);return {app,A,auth:A.getAuth(app)}});
   let firestorePromise,functionsPromise,unsub,unsubIn;
   const ensureFunctions=()=>{
     if(!functionsPromise)functionsPromise=authReady.then(({app})=>
