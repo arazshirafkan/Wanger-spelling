@@ -112,3 +112,40 @@ jobs:
           path: lighthouse-report.json
           if-no-files-found: ignore
           retention-days: 14
+
+  safari:
+    name: Native Safari WebDriver smoke
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install app dependencies
+        run: npm install --no-audit --no-fund
+      - name: Enable Safari automation
+        run: sudo safaridriver --enable
+      - name: Start app and Safari WebDriver
+        run: |
+          npx http-server . -p 8123 -s > /tmp/wanger-safari-http.log 2>&1 &
+          safaridriver --port 4444 > /tmp/wanger-safaridriver.log 2>&1 &
+          for attempt in $(seq 1 45); do
+            if curl --fail --silent http://127.0.0.1:8123/ > /dev/null && curl --fail --silent http://127.0.0.1:4444/status > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/wanger-safari-http.log
+          cat /tmp/wanger-safaridriver.log
+          exit 1
+      - name: Run native Safari smoke and responsive checks
+        run: node tests/safari-smoke.mjs
+      - name: Upload Safari driver diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: safari-driver-diagnostics
+          path: |
+            /tmp/wanger-safari-http.log
+            /tmp/wanger-safaridriver.log
+          if-no-files-found: ignore
+          retention-days: 7
