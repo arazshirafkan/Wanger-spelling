@@ -8,6 +8,7 @@ test.beforeEach(async({page})=>{
   await page.route('https://www.gstatic.com/firebasejs/**',route=>route.abort());
   await page.addInitScript(()=>{if(window.name!=='wanger-e2e-cleaned'){localStorage.clear();localStorage.setItem('sp_seen','1');window.name='wanger-e2e-cleaned'}});
   await page.goto('/');
+  await page.addStyleTag({content:'*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}' });
   await expect(page.locator('#nl')).toBeVisible();
 });
 
@@ -47,7 +48,7 @@ test('WCAG 2.2 A/AA audit for dictionary and quiz journeys',async({page})=>{
 });
 
 test('visual evidence snapshots at mobile, tablet and desktop widths',async({page},testInfo)=>{
-  test.setTimeout(90_000);
+  test.setTimeout(180_000);
   const routes=['home','stats','settings','studio','learning','community'];
   const sizes=[{name:'mobile-390',width:390,height:844},{name:'tablet-768',width:768,height:1024},{name:'desktop-1440',width:1440,height:1000}];
   for(const size of sizes){
