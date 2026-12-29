@@ -331,7 +331,7 @@ test('locale switching updates document language and writing direction',async({p
   await expect(root).toHaveAttribute('lang','ru');
   await expect(root).toHaveAttribute('dir','ltr');
   await page.selectOption('#lng','zh');
-  await expect(root).toHaveAttribute('lang','zh');
+  await expect(root).toHaveAttribute('lang','zh-Hans');
   await expect(root).toHaveAttribute('dir','ltr');
   await page.selectOption('#lng','fa');
   await expect(root).toHaveAttribute('lang','fa');
