@@ -82,7 +82,7 @@ jobs:
           node-version: 22
       - name: Start local static server
         run: |
-          python3 -m http.server 8123 --directory . > /tmp/wanger-http.log 2>&1 &
+          npx --yes http-server@14.1.1 . -p 8123 -s > /tmp/wanger-http.log 2>&1 &
           for attempt in $(seq 1 30); do
             if curl --fail --silent http://127.0.0.1:8123/ > /dev/null; then exit 0; fi
             sleep 1
@@ -131,7 +131,7 @@ jobs:
         run: sudo safaridriver --enable
       - name: Start app and Safari WebDriver
         run: |
-          python3 -m http.server 8123 --directory . > /tmp/wanger-safari-http.log 2>&1 &
+          npx --yes http-server@14.1.1 . -p 8123 -s > /tmp/wanger-safari-http.log 2>&1 &
           safaridriver --port 4444 > /tmp/wanger-safaridriver.log 2>&1 &
           for attempt in $(seq 1 45); do
             if curl --fail --silent http://127.0.0.1:8123/ > /dev/null && curl --fail --silent http://127.0.0.1:4444/status > /dev/null; then exit 0; fi
