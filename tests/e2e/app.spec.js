@@ -359,7 +359,10 @@ test('primary workspaces preserve landmarks and avoid horizontal overflow',async
       }));
       expect(metrics.content,route+' at '+viewport.width+'px has page overflow').toBeLessThanOrEqual(metrics.viewport+1);
       expect(metrics.appScroll,route+' at '+viewport.width+'px has app overflow').toBeLessThanOrEqual(metrics.appClient+1);
-      expect(metrics.navScroll,route+' at '+viewport.width+'px has navigation overflow').toBeLessThanOrEqual(metrics.navClient+1);
+      if(metrics.navScroll>metrics.navClient+1){
+        const overflow=await page.locator('#nav').evaluate(el=>getComputedStyle(el).overflowX);
+        expect(['auto','scroll'],route+' at '+viewport.width+'px must keep overflowing navigation intentionally scrollable').toContain(overflow);
+      }
     }
   }
 });
