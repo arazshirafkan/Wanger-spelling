@@ -1,7 +1,7 @@
 name: tests
 on:
   push:
-    branches: [main, V17, repair/v17-normalize, fix/ci-and-firestore-security, feat/world-class-product-experience]
+    branches: [main, V17, repair/v17-normalize, fix/ci-and-firestore-security]
   pull_request:
   workflow_dispatch:
 
@@ -106,7 +106,7 @@ jobs:
             const score = report.categories?.[name]?.score ?? 0;
             return { name, score, minimum, passed: score >= minimum };
           });
-          const summary = rows.map(row => `| ${row.name} | ${Math.round(row.score * 100)} | ${Math.round(row.minimum * 100)} | ${row.passed ? 'PASS' : 'FAIL'} |`).join('\\n');
+          const summary = rows.map(row => `| ${row.name} | ${Math.round(row.score * 100)} | ${Math.round(row.minimum * 100)} | ${row.passed ? 'PASS' : 'FAIL'} |`).join('\n');
           fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Lighthouse quality budget (mobile)\\n\\n| Category | Score | Minimum | Result |\\n|---|---:|---:|---|\\n${summary}\\n`);
           console.log(summary);
           if (rows.some(row => !row.passed)) process.exit(1);
