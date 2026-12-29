@@ -370,7 +370,7 @@ test('primary workspaces preserve landmarks and avoid horizontal overflow',async
 test('primary navigation exposes names and current-page state',async({page})=>{
   const nav=page.locator('#nav');
   for(const button of await nav.locator('button').all()){
-    await expect(button).toHaveAttribute('aria-label',/\\S+/);
+    await expect(button).toHaveAttribute('aria-label',/\S+/);
     await expect(button).toHaveAttribute('aria-current',/^(page|false)$/);
   }
   await nav.locator('[data-a=stats]').focus();
