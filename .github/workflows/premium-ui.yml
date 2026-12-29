@@ -8,7 +8,6 @@ on:
       - 'index.html'
       - 'style.css'
       - 'app.js'
-      - 'package.json'
       - 'tests/premium-ui.test.js'
       - '.github/workflows/premium-ui.yml'
 jobs:
@@ -19,4 +18,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm run test:premium-ui
+      - run: node tests/premium-ui.test.js
