@@ -118,7 +118,11 @@ const fixture = {
   const manifest=await buildLexicalPack(inputPath,outputDir);
   assert.equal(manifest.englishRecords,1);
   assert.equal(manifest.uniqueWords,1);
+  assert.equal(manifest.duplicateWordRecords,0);
+  assert.match(manifest.inputSha256,/^[a-f0-9]{64}$/);
+  assert.ok(manifest.inputBytes>0);
   assert.ok(manifest.shards.ba);
+  assert.match(manifest.shards.ba.sha256,/^[a-f0-9]{64}$/);
   const shardBytes=await fs.readFile(path.join(outputDir,'ba.jsonl.gz'));
   const shardRows=gunzipSync(shardBytes).toString('utf8').trim().split(/\r?\n/).map(JSON.parse);
   assert.equal(shardRows[0].word,'baby');
@@ -135,6 +139,10 @@ const fixture = {
   assert.equal(packed.forms[0].form,'babies');
   assert.equal(packed.translations.fa[0].translation,'نوزاد');
   assert.equal(packed.relations.synonyms[0],'infant');
+  const malformedPath=path.join(temp,'malformed.jsonl');
+  await fs.writeFile(malformedPath,'{"word":"baby"}\\n{not-json}\\n');
+  await assert.rejects(()=>buildLexicalPack(malformedPath,path.join(temp,'bad-pack'),'fixture-revision'),/Invalid JSONL at line 2/);
+
   await fs.rm(temp,{recursive:true,force:true});
 
   console.log('Lexical dictionary database tests passed');
