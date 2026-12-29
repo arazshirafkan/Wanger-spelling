@@ -409,13 +409,16 @@ test('light and dark semantic text tokens meet WCAG AA contrast on surfaces',asy
         return .2126*channels[0]+.7152*channels[1]+.0722*channels[2];
       };
       const root=getComputedStyle(document.documentElement);
-      const surface=parse(root.getPropertyValue('--surface').trim());
+      const surfaces=['--surface','--surface-2'];
       const names=['--text','--muted','--primary','--accent','--success','--danger'];
-      return names.map(name=>{
-        const foreground=parse(root.getPropertyValue(name).trim());
-        if(!surface||!foreground)return {name,ratio:0};
-        const a=luminance(foreground),b=luminance(surface);
-        return {name,ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+      return surfaces.flatMap(surfaceName=>{
+        const surface=parse(root.getPropertyValue(surfaceName).trim());
+        return names.map(name=>{
+          const foreground=parse(root.getPropertyValue(name).trim());
+          if(!surface||!foreground)return {name:name+' on '+surfaceName,ratio:0};
+          const a=luminance(foreground),b=luminance(surface);
+          return {name:name+' on '+surfaceName,ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+        });
       });
     });
   };
