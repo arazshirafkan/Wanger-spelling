@@ -110,13 +110,4 @@ Wanger Spelling is only considered ready for a broad international launch when i
 - [ ] Execute remaining Tracks A–H and record evidence for each exit gate.
 
 
-
-- [x] Confirm repository and default branch.
-- [x] Confirm latest main SHA and latest main CI run.
-- [x] Confirm open lexical-dictionary PR is separate and must not be overwritten.
-- [x] Create isolated working branch from current main.
-- [ ] Complete full route/component and interaction inventory.
-- [ ] Complete real browser visual audit and baseline screenshots.
-- [ ] Execute Tracks A–H and record evidence for each exit gate.
-
 A gate is complete only when supported by test output, screenshots, source review, deployment evidence or human review as appropriate. Documentation or a green unit-test run alone is not proof of completion.
