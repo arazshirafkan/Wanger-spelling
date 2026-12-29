@@ -27,6 +27,7 @@ const socialActions = read('src/community/social-actions.js');
 const localStorageModule = read('src/data/local-storage.js');
 const indexedDbModule = read('src/data/indexed-db.js');
 const recordingStore = read('src/data/recording-store.js');
+const localeRegistry = read('src/i18n/locale-registry.js');
 const studio = read('studio.js');
 const stateTests = read('tests/state.test.js');
 const pkg = JSON.parse(read('package.json'));
@@ -83,6 +84,12 @@ assert.ok(state.includes('export function resetSearchState('));
 assert.ok(app.includes("from './src/data/local-storage.js'"));
 assert.ok(app.includes("from './src/data/indexed-db.js'"));
 assert.ok(app.includes("from './src/data/recording-store.js'"));
+assert.ok(app.includes("from './src/i18n/locale-registry.js'"));
+assert.match(localeRegistry, /export const LOCALES/);
+assert.match(localeRegistry, /export function resolveLocale/);
+assert.match(localeRegistry, /export function formatLocaleNumber/);
+assert.match(localeRegistry, /export function formatLocaleDate/);
+assert.ok(loader.includes('src/i18n/locale-registry.js'));
 assert.ok(recordingStore.includes('export function createRecordingStore('));
 assert.ok(app.includes("from './studio.js'"));
 assert.ok(studio.includes('export function initStudio('));
@@ -148,6 +155,7 @@ for (const file of [
   'src/data/local-storage.js',
   'src/data/indexed-db.js',
   'src/data/recording-store.js',
+  'src/i18n/locale-registry.js',
   'src/domain/statistics.js',
   'tests/smoke.test.js',
   'tests/e2e/app.spec.js',
