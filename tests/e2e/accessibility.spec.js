@@ -1,0 +1,49 @@
+const {test,expect}=require('@playwright/test');
+const AxeBuilder=require('@axe-core/playwright').default;
+
+async function audit(page,route){
+  const results=await new AxeBuilder({page})
+    .withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'])
+    .analyze();
+  const violations=results.violations.map(item=>({
+    id:item.id,
+    impact:item.impact,
+    help:item.help,
+    helpUrl:item.helpUrl,
+    nodes:item.nodes.map(node=>({target:node.target,summary:node.failureSummary}))
+  }));
+  expect(violations,route+' WCAG axe violations').toEqual([]);
+}
+
+test('WCAG 2.2 A/AA automated audit across primary workspaces',async({page})=>{
+  await audit(page,'home');
+  for(const route of ['settings','stats','studio','learning','community']){
+    await page.locator('#nav [data-a='+route+']').click();
+    await audit(page,route);
+  }
+});
+
+test('WCAG 2.2 A/AA audit for dictionary and quiz journeys',async({page})=>{
+  await page.fill('#nl','Accessibility audit');
+  await page.locator('[data-a=newlist]').click();
+  await audit(page,'dictionary');
+  await page.fill('#sq','cat');
+  await page.locator('[data-a=addone][data-v=cat]').click();
+  await page.locator('.add-page [data-a=open]').first().click();
+  await page.locator('[data-a=quiz][data-m=test]').click();
+  await audit(page,'quiz');
+});
+
+test('visual evidence snapshots at mobile, tablet and desktop widths',async({page},testInfo)=>{
+  const routes=['home','stats','settings','studio','learning','community'];
+  const sizes=[{name:'mobile-390',width:390,height:844},{name:'tablet-768',width:768,height:1024},{name:'desktop-1440',width:1440,height:1000}];
+  for(const size of sizes){
+    await page.setViewportSize({width:size.width,height:size.height});
+    for(const route of routes){
+      if(route!=='home')await page.locator('#nav [data-a='+route+']').click();
+      else await page.locator('#nav [data-a=home]').click();
+      await expect(page.locator('#app')).toBeVisible();
+      await page.screenshot({path:testInfo.outputPath(size.name+'-'+route+'.png'),fullPage:true,animations:'disabled'});
+    }
+  }
+});
