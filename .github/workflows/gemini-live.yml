@@ -1,0 +1,30 @@
+name: Live Gemini API contract
+on:
+  push:
+    branches: [feat/world-class-product-experience]
+    paths:
+      - 'tests/gemini.integration.test.js'
+      - '.github/workflows/gemini-live.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: spelling-gemini-live-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  gemini:
+    name: External Gemini API availability and response contract
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Run live Gemini contract test
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: npm run test:gemini
