@@ -27,6 +27,11 @@ const socialActions = read('src/community/social-actions.js');
 const localStorageModule = read('src/data/local-storage.js');
 const indexedDbModule = read('src/data/indexed-db.js');
 const recordingStore = read('src/data/recording-store.js');
+const dictionarySchema = read('src/dictionary/schema.js');
+const dictionaryProvider = read('src/dictionary/provider.js');
+const dictionaryRepository = read('src/dictionary/repository.js');
+const dictionaryPackProvider = read('src/dictionary/pack-provider.js');
+const morphology = read('src/domain/morphology.js');
 const studio = read('studio.js');
 const stateTests = read('tests/state.test.js');
 const pkg = JSON.parse(read('package.json'));
@@ -81,6 +86,14 @@ assert.ok(state.includes('export function resetSearchState('));
 assert.ok(app.includes("from './src/data/local-storage.js'"));
 assert.ok(app.includes("from './src/data/indexed-db.js'"));
 assert.ok(app.includes("from './src/data/recording-store.js'"));
+assert.ok(app.includes("from './src/dictionary/repository.js'"));
+assert.ok(dictionarySchema.includes('export function normalizeDictionaryEntry('));
+assert.ok(dictionaryProvider.includes('export async function fetchDictionaryEntry('));
+assert.ok(dictionaryRepository.includes('export function createDictionaryRepository('));
+assert.ok(dictionaryRepository.includes('fetchLexicalPackEntry'));
+assert.ok(dictionaryPackProvider.includes('export async function fetchLexicalPackEntry('));
+assert.ok(morphology.includes('export function analyseMorphology('));
+assert.ok(app.includes('dictionaryLookup:word=>dictionaryRepository.lookup(word)'));
 assert.ok(recordingStore.includes('export function createRecordingStore('));
 assert.ok(app.includes("from './studio.js'"));
 assert.ok(studio.includes('export function initStudio('));
@@ -136,6 +149,13 @@ for (const file of [
   'src/data/local-storage.js',
   'src/data/indexed-db.js',
   'src/data/recording-store.js',
+  'src/dictionary/schema.js',
+  'src/dictionary/provider.js',
+  'src/dictionary/repository.js',
+  'src/dictionary/pack-provider.js',
+  'scripts/build-lexical-pack.mjs',
+  'src/domain/morphology.js',
+  'tests/dictionary-database.test.js',
   'src/domain/statistics.js',
   'tests/smoke.test.js',
   'tests/e2e/app.spec.js',

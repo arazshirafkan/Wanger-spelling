@@ -23,7 +23,7 @@ for (let i = 1; i <= 8; i++) {
   assert.ok(sw.includes(name), 'service worker must precache ' + name);
 }
 assert.doesNotMatch(app, /raw\.githubusercontent\.com\/dwyl\/english-words/, 'runtime must not depend on the external dwyl dictionary');
-assert.match(sw, /sp-v25/, 'dictionary release must invalidate the previous service-worker cache');
+assert.match(sw, /sp-v27/, 'dictionary release must invalidate the previous service-worker cache');
 assert.ok(fs.existsSync(path.join(root, 'DICTIONARY-SOURCES.md')), 'dictionary provenance must be documented');
 assert.ok(fs.existsSync(path.join(root, 'MOBY-WORDS-II-NOTICE.txt')), 'original Moby notice must be preserved');
 console.log('Bundled dictionary passed: ' + words.length.toLocaleString('en-US') + ' unique entries');

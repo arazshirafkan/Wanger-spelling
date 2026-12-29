@@ -1,6 +1,7 @@
+import { analyseMorphology } from '../domain/morphology.js';
 // Vocabulary learning extension: discovery, contextual reading and productive use.
 export function initVocabulary(X) {
-  const { get, put, lists, getL, info, say, sched, esc, toast, setView, render } = X;
+  const { get, put, lists, getL, info, say, sched, esc, toast, setView, render, dictionaryLookup, meaningLanguage } = X;
   const $ = (s) => document.querySelector(s);
   const safe = (value) => esc(String(value ?? ''));
   const seeds = [
@@ -23,7 +24,35 @@ export function initVocabulary(X) {
   let selected = seeds[0], query = '', lookup = null, contextId = 'work', sentence = '', recallRevealed = false, recallPassed = false;
   const words = () => lists().flatMap(list => (list.words || []).map(word => ({...word, listId:list.id, listName:list.name})));
   const findWord = term => words().find(w => String(w.t).toLowerCase() === String(term).toLowerCase());
-  const detail = term => { const key=String(term).toLowerCase(),seed=seeds.find(w=>w.word.toLowerCase()===key); if(seed)return seed; if(lookup?.word?.toLowerCase()===key)return lookup; const owned=findWord(term); if(owned)return {word:owned.t,meaning:owned.definition||info(term)?.d||'Definition is not available offline.',fa:owned.tr||'',ipa:owned.ipa||'',example:owned.ex||info(term)?.x||'',synonyms:owned.synonyms||[],antonyms:owned.antonyms||[],collocations:owned.collocations||[]}; return {word:term,meaning:info(term)?.d||'Definition is not available offline.',fa:'',example:info(term)?.x||'',synonyms:[],antonyms:[],collocations:[]}; };
+  const detail = term => { const key=String(term).toLowerCase(),seed=seeds.find(w=>w.word.toLowerCase()===key); if(lookup?.word?.toLowerCase()===key)return lookup; if(seed)return seed; const owned=findWord(term); if(owned)return {word:owned.t,meaning:owned.definition||info(term)?.d||'Definition is not available offline.',fa:owned.tr||'',ipa:owned.ipa||'',example:owned.ex||info(term)?.x||'',synonyms:owned.synonyms||[],antonyms:owned.antonyms||[],collocations:owned.collocations||[]}; return {word:term,meaning:info(term)?.d||'Definition is not available offline.',fa:'',example:info(term)?.x||'',synonyms:[],antonyms:[],collocations:[]}; };
+  const toVocabularyEntry = entry => {
+    const first=entry.definitions?.[0]||{};
+    const example=entry.definitions?.flatMap(x=>x.examples||[]).find(x=>x.text)?.text||'';
+    const translations=entry.translations||{};
+    const preferred=typeof meaningLanguage==='function'?meaningLanguage():'en';
+    const languageCode=preferred==='zh'?'zh':preferred;
+    const translation=(translations[languageCode]||[])[0]?.translation||'';
+    return {
+      word:entry.word, meaning:first.definition||'', fa:translation,
+      ipa:entry.pronunciations?.find(x=>x.ipa)?.ipa||'',
+      example, synonyms:entry.relations?.synonyms||[], antonyms:entry.relations?.antonyms||[],
+      collocations:[], etymology:entry.etymologies?.map(x=>x.text).filter(Boolean).join('\n')||'',
+      derivedWords:entry.relations?.derived||[], sourceUrls:entry.sourceUrls||[],
+      lexicalEntry:entry, audio:entry.audio||[]
+    };
+  };
+  const enrichWord = async term => {
+    if(typeof dictionaryLookup!=='function')return;
+    try{
+      const entry=await dictionaryLookup(term);
+      if(!entry)return;
+      lookup=toVocabularyEntry(entry);
+      if(String(selected?.word||'').toLowerCase()===String(term).toLowerCase()){
+        selected=lookup;
+        if(typeof render==='function')render();
+      }
+    }catch(_){}
+  };
   const ensureList = () => {
     const existing = lists()[0];
     if (existing) return existing;
@@ -60,15 +89,31 @@ export function initVocabulary(X) {
   };
   const detailView = () => {
     const term=selected?.word || selected?.t || 'reluctant';
-    const d=detail(term), owned=findWord(term);
-    return `<section class="learning-page vocabulary-page"><button class="link" data-a="vocab-discover">← Word discovery</button>
-      <span class="learning-eyebrow">WORD PROFILE</span><div class="learning-card vocab-detail"><div class="vocab-word-heading"><div><h1 dir="ltr">${safe(d.word)}</h1><p dir="ltr">${safe(d.ipa || '')}</p></div><button class="learning-icon-btn" data-a="vocab-say" data-v="${safe(d.word)}" aria-label="Play pronunciation">🔊</button></div>
-      <h3>Meaning</h3><p>${safe(d.meaning || d.d || 'Definition not available.')}</p>${d.fa?'<p class="vocab-translation">'+safe(d.fa)+'</p>':''}
-      <h3>Example in context</h3><blockquote dir="ltr">${safe(d.example || d.x || 'No example is available yet.')}</blockquote>
-      <div class="vocab-columns"><div><h3>Synonyms</h3><p>${safe((d.synonyms||[]).join(' · ') || 'Not available')}</p></div><div><h3>Antonyms</h3><p>${safe((d.antonyms||[]).join(' · ') || 'Not available')}</p></div></div>
-      <h3>Common collocations</h3><div class="vocab-chips">${(d.collocations||[]).map(x=>'<span>'+safe(x)+'</span>').join('') || '<span>Explore examples to discover common combinations.</span>'}</div>
-      <div class="learning-actions">${owned?'<span class="learning-chip">Saved in '+safe(owned.listName)+'</span>':'<button class="cta" data-a="vocab-add" data-v="'+safe(d.word)+'">Add to my vocabulary</button>'}<button class="sec" data-a="vocab-recall" data-v="${safe(d.word)}">Practise recall</button><button class="sec" data-a="vocab-sentence" data-v="${safe(d.word)}">Use in a sentence</button></div>
-      </div></section>`;
+    const d=detail(term), owned=findWord(term), lexical=d.lexicalEntry||null;
+    const morphology=analyseMorphology(term,lexical);
+    const verified=morphology.verifiedForms.map(x=>'<span>'+safe(x.form)+' · '+safe(x.tags.join(', '))+'</span>').join('');
+    const derived=(d.derivedWords||morphology.derivedWords||[]).map(x=>'<span>'+safe(x)+'</span>').join('');
+    const source=(d.sourceUrls||[])[0];
+    const etymology=d.etymology||'';
+    const definitions=(lexical?.definitions||[]).map(item=>'<div class="vocab-sense"><b>'+safe(item.partOfSpeech)+'</b><p>'+safe(item.definition)+'</p>'+(item.examples||[]).map(example=>'<blockquote dir="ltr">'+safe(example.text)+'</blockquote>').join('')+'</div>').join('');
+    const license=lexical?.license?.name||'CC BY-SA 4.0';
+    const possibleAffixes=morphology.possibleAffixes.map(x=>'<span>'+safe(x.type)+': '+safe(x.affix)+' + '+safe(x.remainder)+' (heuristic)</span>').join('');
+    const possibleForms=morphology.possibleForms.slice(0,8).map(x=>'<span>'+safe(x.form)+'</span>').join('');
+    return '<section class="learning-page vocabulary-page"><button class="link" data-a="vocab-discover">← Word discovery</button>'+
+      '<span class="learning-eyebrow">WORD PROFILE</span><div class="learning-card vocab-detail"><div class="vocab-word-heading"><div><h1 dir="ltr">'+safe(d.word)+'</h1><p dir="ltr">'+safe(d.ipa||'')+'</p></div><button class="learning-icon-btn" data-a="vocab-say" data-v="'+safe(d.word)+'" aria-label="Play pronunciation">🔊</button></div>'+
+      '<h3>Meaning and senses</h3>'+(definitions||'<p>'+safe(d.meaning||d.d||'Definition not available.')+'</p>')+(d.fa?'<p class="vocab-translation">'+safe(d.fa)+'</p>':'')+
+      (!definitions?'<h3>Example in context</h3><blockquote dir="ltr">'+safe(d.example||d.x||'No example is available yet.')+'</blockquote>':'')+
+      '<div class="vocab-columns"><div><h3>Synonyms</h3><p>'+safe((d.synonyms||[]).join(' · ')||'Not available')+'</p></div><div><h3>Antonyms</h3><p>'+safe((d.antonyms||[]).join(' · ')||'Not available')+'</p></div></div>'+
+      '<h3>Common collocations</h3><div class="vocab-chips">'+((d.collocations||[]).map(x=>'<span>'+safe(x)+'</span>').join('')||'<span>Explore examples to discover common combinations.</span>')+'</div>'+
+      (etymology?'<h3>Etymology</h3><p>'+safe(etymology)+'</p>':'')+
+      (verified?'<h3>Verified word forms</h3><div class="vocab-chips">'+verified+'</div>':'')+
+      (derived?'<h3>Derived words</h3><div class="vocab-chips">'+derived+'</div>':'')+
+      (possibleAffixes?'<h3>Possible word structure</h3><div class="vocab-chips">'+possibleAffixes+'</div><p class="learning-note">Possible segmentation only. It is not a verified etymology.</p>':'')+
+      (possibleForms?'<h3>Possible regular forms</h3><div class="vocab-chips">'+possibleForms+'</div><p class="learning-note">Automatically inferred spelling patterns. Irregular forms require a source entry.</p>':'')+
+      (source?'<p class="learning-note">Dictionary data: <a href="'+safe(source)+'" target="_blank" rel="noopener">Wiktionary</a> · '+safe(license)+' · <a href="https://opendictionary.dev/" target="_blank" rel="noopener">Open Dictionary API</a></p>':'')+
+      '<div class="learning-actions">'+(owned?'<span class="learning-chip">Saved in '+safe(owned.listName)+'</span>':'<button class="cta" data-a="vocab-add" data-v="'+safe(d.word)+'">Add to my vocabulary</button>')+
+      '<button class="sec" data-a="vocab-recall" data-v="'+safe(d.word)+'">Practise recall</button><button class="sec" data-a="vocab-sentence" data-v="'+safe(d.word)+'">Use in a sentence</button></div>'+
+      '</div></section>';
   };
   const recallView = () => `<section class="learning-page vocabulary-page"><button class="link" data-a="vocab-open" data-v="${safe(selected.word)}">← Word profile</button><span class="learning-eyebrow">ACTIVE RECALL</span><h1>Remember without hints</h1><div class="learning-card vocab-recall"><p>What does this word mean?</p><h2 dir="ltr">${safe(selected.word)}</h2><button class="sec" data-a="vocab-reveal">Reveal meaning</button>${recallRevealed?'<div class="vocab-answer"><b>'+safe(selected.fa || selected.meaning || 'Meaning unavailable')+'</b><p>'+safe(selected.example || '')+'</p><div class="learning-actions"><button class="sec" data-a="vocab-rate" data-v="again">Again</button><button class="sec" data-a="vocab-rate" data-v="hard">Hard</button><button class="cta" data-a="vocab-rate" data-v="good">Good</button><button class="cta" data-a="vocab-rate" data-v="easy">Easy</button></div></div>':''}</div></section>`;
   const sentenceView = () => `<section class="learning-page vocabulary-page"><button class="link" data-a="vocab-open" data-v="${safe(selected.word)}">← Word profile</button><span class="learning-eyebrow">LEARN TO USE IT</span><h1>Build your own sentence</h1><div class="learning-card vocab-recall"><p>Write a natural sentence using this word:</p><h2 dir="ltr">${safe(selected.word)}</h2><textarea id="vocab-sentence" rows="3" maxlength="500" placeholder="Write your own sentence in English…">${safe(sentence)}</textarea><div class="learning-actions"><button class="cta" data-a="vocab-sentence-save">Save sentence</button></div><p class="learning-note">The app checks that the target word appears in a meaningful-length sentence. Grammar feedback is not claimed unless a tutor or human reviewer checks it.</p>${sentence?'<div class="vocab-answer" dir="ltr">'+safe(sentence)+'</div><label class="vocab-confirm"><input type="checkbox" id="vocab-usage-confirm"> I can use this word naturally and correctly.</label><button class="cta" data-a="vocab-usage-submit">Confirm usage</button>':''}</div></section>`;
@@ -82,9 +127,18 @@ export function initVocabulary(X) {
     vocabdiscover(){query='';setView('vocabdiscover');render();},
     vocabreading(){contextId='work';setView('vocabreading');render();},
     'vocab-search-submit'(){query=$('#vocab-search')?.value||'';render();},
-    vocabOpen(term){selected=detail(term);setView('worddetail');render();},
-    'vocab-open'(term){selected=detail(term);setView('worddetail');render();},
-    async vocabLookup(term){const value=String(term||$('#vocab-lookup-input')?.value||'').trim().toLowerCase();if(!/^[a-z][a-z'-]{1,39}$/.test(value)){toast('Enter a valid English word.');return;}try{const response=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(value));if(!response.ok)throw new Error('not found');const data=await response.json(),entry=data[0],meaning=entry?.meanings?.[0],def=meaning?.definitions?.[0];lookup={word:value,meaning:def?.definition||'',fa:'',ipa:entry?.phonetic||entry?.phonetics?.find(x=>x.text)?.text||'',example:def?.example||'',synonyms:def?.synonyms||meaning?.synonyms||[],antonyms:def?.antonyms||meaning?.antonyms||[],collocations:[]};selected=lookup;setView('worddetail');render();}catch(_){toast('No dictionary entry found. Check the spelling or try again online.');}},
+    vocabOpen(term){selected=detail(term);setView('worddetail');render();if(!selected.lexicalEntry)enrichWord(term);},
+    'vocab-open'(term){selected=detail(term);setView('worddetail');render();if(!selected.lexicalEntry)enrichWord(term);},
+    async vocabLookup(term){
+      const value=String(term||$('#vocab-lookup-input')?.value||'').trim().toLowerCase();
+      if(!/^[a-z][a-z'-]{0,39}$/.test(value)){toast('Enter a valid English word.');return;}
+      try{
+        if(typeof dictionaryLookup!=='function')throw new Error('Dictionary service unavailable');
+        const entry=await dictionaryLookup(value);
+        if(!entry)throw new Error('not found');
+        lookup=toVocabularyEntry(entry);selected=lookup;setView('worddetail');render();
+      }catch(_){toast('No dictionary entry found. Check the spelling or try again online.');}
+    },
     'vocab-add'(term){const d=detail(term);addWord(d);},
     'vocab-say'(term){say(term);},
     'vocab-recall'(term){selected=detail(term);recallRevealed=false;recallPassed=false;setView('vocabrecall');render();},

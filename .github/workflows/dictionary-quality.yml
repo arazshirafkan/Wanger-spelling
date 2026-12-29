@@ -1,0 +1,45 @@
+name: Dictionary data quality
+
+on:
+  push:
+    branches:
+      - feat/lexical-dictionary-database
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/dictionary-quality.yml'
+      - 'scripts/build-lexical-pack.mjs'
+      - 'src/dictionary/**'
+      - 'src/domain/morphology.js'
+      - 'tests/dictionary*.test.js'
+      - 'docs/DICTIONARY-SOURCES.md'
+      - 'package.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dictionary-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dictionary:
+    name: Lexical schema, cache, pack and provenance tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Validate localization and architecture contracts
+        run: |
+          node tests/i18n.test.js
+          node tests/architecture.test.js
+      - name: Run dictionary, pack builder and morphology tests
+        run: |
+          node tests/dictionary.test.js
+          node tests/dictionary-database.test.js

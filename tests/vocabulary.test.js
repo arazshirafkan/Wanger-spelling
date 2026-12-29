@@ -27,7 +27,19 @@ global.document = {
     esc: value => String(value).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),
     toast() {},
     setView: value => { currentView = value; },
-    render() {}
+    render() {},
+    async dictionaryLookup(term) {
+      if(term!=='thoughtful')return null;
+      return {
+        word:'thoughtful',
+        definitions:[{partOfSpeech:'adjective',definition:'Showing careful consideration for the needs of others.',examples:[{text:'That was a thoughtful gesture.'}]}],
+        pronunciations:[{ipa:'/ˈθɔːt.fəl/'}],
+        relations:{synonyms:['considerate'],antonyms:['thoughtless'],derived:['thoughtfully']},
+        etymologies:[{text:'From thought + -ful.'}],
+        sourceUrls:['https://en.wiktionary.org/wiki/thoughtful'],
+        translations:{fa:[{translation:'با ملاحظه'}]}
+      };
+    }
   });
   assert.match(api.views.vocabdiscover(), /WORD DISCOVERY/);
   assert.match(api.views.vocabreading(), /VOCABULARY IN CONTEXT/);
@@ -70,7 +82,6 @@ global.document = {
   const easyWord = listValues()[0].words.find(item => item.t === 'approach');
   assert.equal(easyWord.mastery.recall, true);
   assert.deepEqual(ratings.at(-1), {ok:true, fast:true}, 'Easy uses the scheduler fast interval');
-  global.fetch = async () => ({ok:true,json:async()=>[{phonetic:'/ˈθɔːt.fəl/',meanings:[{definitions:[{definition:'Showing careful consideration for the needs of others.',example:'That was a thoughtful gesture.'}]}]}]});
   await api.actions.vocabLookup('thoughtful');
   api.actions['vocab-add']('thoughtful');
   const savedLookup = listValues()[0].words.find(item => item.t === 'thoughtful');
