@@ -385,25 +385,25 @@ async function testBackupAndCloudSourceContracts() {
   assert.throws(() => parseBackup(JSON.stringify({ 'constructor': { v: {}, u: 1 } })), /invalid record key/);
   assert.throws(() => createBackup(sample, -1), /timestamp/);
 
-  assert.match(app, /localStorage\\.setItem\\('sp_bk',Date\\.now\\(\\)\\)/,
+  assert.ok(app.includes("localStorage.setItem('sp_bk',Date.now())"),
     'backup export records the current backup timestamp');
-  assert.match(app, /createBackup\\(D\\)/,
+  assert.ok(app.includes('createBackup(D)'),
     'backup export uses the versioned and validated backup serializer');
-  assert.match(app, /parseBackup\\(r\\.result\\)/,
+  assert.ok(app.includes('parseBackup(r.result)'),
     'backup import validates the complete file before applying any records');
-  assert.match(app, /mergeBackup\\(D,incoming\\)/,
+  assert.ok(app.includes('mergeBackup(D,incoming)'),
     'backup import merges using per-record update timestamps');
-  assert.match(app, /merged\\.updatedKeys\\.forEach\\(push\\)/,
+  assert.ok(app.includes('merged.updatedKeys.forEach(push)'),
     'restored records are queued through the existing cloud sync adapter');
-  assert.match(app, /users',user\\.uid,'items',k/,
+  assert.ok(app.includes("users',user.uid,'items',k"),
     'cloud records remain under the existing per-user items collection');
-  assert.match(app, /if\\(!D\\[d\\.id\\]\\|\\|r\\.u>D\\[d\\.id\\]\\.u\\)/,
+  assert.ok(app.includes('if(!D[d.id]||r.u>D[d.id].u)'),
     'cloud snapshots only replace missing or older local records');
-  assert.match(app, /for\\(const k in D\\)if\\(seen\\[k\\]===undefined\\|\\|D\\[k\\]\\.u>seen\\[k\\]\\)push\\(k\\)/,
+  assert.ok(app.includes('for(const k in D)if(seen[k]===undefined||D[k].u>seen[k].u)push(k)'),
     'local records missing or newer remotely are pushed during snapshot reconciliation');
-  assert.match(app, /namespaceStorageKey/,
+  assert.ok(app.includes('namespaceStorageKey'),
     'app uses the extracted namespace storage key primitive');
-  assert.match(localStorageModule, /'sp2_'\\s*\\+\\s*namespace/,
+  assert.ok(localStorageModule.includes("'sp2_'+namespace"),
     'namespace naming remains sp2_<namespace> in the storage module');
 }
 
