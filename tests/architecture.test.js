@@ -1,4 +1,6 @@
 'use strict';
+assert.ok((functionsPkg.dependencies?.['firebase-admin'] || '').startsWith('^14.'), 'Firebase Admin must remain on the patched v14 line');
+assert.ok((functionsPkg.dependencies?.['firebase-functions'] || '').startsWith('^7.'), 'Cloud Functions SDK must remain on the patched v7 line');
 
 // Guard the migration contract before production code is split into modules.
 const assert = require('node:assert/strict');
