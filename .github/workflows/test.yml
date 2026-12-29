@@ -66,3 +66,34 @@ jobs:
             playwright-report/
           if-no-files-found: ignore
           retention-days: 14
+
+  lighthouse:
+    name: Lighthouse performance and accessibility baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install app dependencies
+        run: npm install --no-audit --no-fund
+      - name: Start local static server
+        run: |
+          npx http-server . -p 8123 -s > /tmp/wanger-http.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8123/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/wanger-http.log
+          exit 1
+      - name: Run Lighthouse audit
+        run: npx --yes lighthouse http://127.0.0.1:8123/ --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=./lighthouse-report.json
+      - name: Upload Lighthouse report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: lighthouse-audit
+          path: lighthouse-report.json
+          if-no-files-found: ignore
+          retention-days: 14
