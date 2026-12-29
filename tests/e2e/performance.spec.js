@@ -49,3 +49,15 @@ test('collect reproducible initial-load performance baseline',async({page},testI
   fs.mkdirSync(testInfo.outputPath(),{recursive:true});
   fs.writeFileSync(testInfo.outputPath('performance-baseline.json'),JSON.stringify(metrics,null,2));
 });
+
+
+test('guest startup defers Firestore and Functions SDK downloads',async({page},testInfo)=>{
+  test.skip(testInfo.project.name!=='chromium-desktop','Cloud SDK deferral is verified once on desktop Chromium.');
+  const requests=[];
+  page.on('request',request=>requests.push(request.url()));
+  await page.reload({waitUntil:'load'});
+  await page.waitForTimeout(750);
+  expect(requests.some(url=>url.includes('/firebase-firestore.js'))).toBe(false);
+  expect(requests.some(url=>url.includes('/firebase-functions.js'))).toBe(false);
+  expect(requests.some(url=>url.includes('/firebase-auth.js'))).toBe(true);
+});
