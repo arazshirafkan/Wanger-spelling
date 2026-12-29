@@ -32,7 +32,8 @@ async function audit(page,route){
   await root.evaluate((el,value)=>{if(value)el.dataset.theme=value;else delete el.dataset.theme},previous);
 }
 
-test('WCAG 2.2 A/AA automated audit across primary workspaces',async({page})=>{
+test('WCAG 2.2 A/AA automated audit across primary workspaces',async({page},testInfo)=>{
+  test.skip(testInfo.project.name!=='chromium-desktop','Run the complete multi-theme axe audit once; other browser projects retain keyboard and route smoke coverage.');
   test.setTimeout(120_000);
   await audit(page,'home');
   for(const route of ['settings','stats','studio','learning','community']){
@@ -41,7 +42,8 @@ test('WCAG 2.2 A/AA automated audit across primary workspaces',async({page})=>{
   }
 });
 
-test('WCAG 2.2 A/AA audit for dictionary and quiz journeys',async({page})=>{
+test('WCAG 2.2 A/AA audit for dictionary and quiz journeys',async({page},testInfo)=>{
+  test.skip(testInfo.project.name!=='chromium-desktop','Run the complete multi-theme axe audit once; other browser projects retain keyboard and route smoke coverage.');
   test.setTimeout(90_000);
   await page.fill('#nl','Accessibility audit');
   await page.locator('[data-a=newlist]').click();
@@ -54,6 +56,7 @@ test('WCAG 2.2 A/AA audit for dictionary and quiz journeys',async({page})=>{
 });
 
 test('visual evidence snapshots at mobile, tablet and desktop widths',async({page},testInfo)=>{
+  test.skip(testInfo.project.name!=='chromium-desktop','Capture the full responsive screenshot matrix once; other browser projects retain functional responsive checks.');
   test.setTimeout(180_000);
   const routes=['home','stats','settings','studio','learning','community'];
   const sizes=[{name:'mobile-390',width:390,height:844},{name:'tablet-768',width:768,height:1024},{name:'desktop-1440',width:1440,height:1000}];
