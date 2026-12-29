@@ -511,3 +511,42 @@ test('offline startup keeps local lists and precached runtime modules available'
     await context.setOffline(false);
   }
 });
+
+
+test('backup export and restore round-trip data and reject malformed files safely',async({page},testInfo)=>{
+  test.skip(testInfo.project.name!=='chromium-desktop','Run backup file interaction once on desktop Chromium.');
+  test.setTimeout(60_000);
+  await page.fill('#nl','Backup recovery');
+  await page.locator('[data-a=newlist]').click();
+  await expect(page.getByText('Backup recovery')).toBeVisible();
+  await page.locator('#nav [data-a=settings]').click();
+
+  const [download]=await Promise.all([
+    page.waitForEvent('download'),
+    page.locator('[data-a=export]').click()
+  ]);
+  const backupPath=await download.path();
+  expect(backupPath).toBeTruthy();
+
+  await page.evaluate(()=>localStorage.clear());
+  await page.reload();
+  await page.locator('#nav [data-a=settings]').click();
+  const restoredDialog=page.waitForEvent('dialog');
+  await page.locator('#fi').setInputFiles(backupPath);
+  const restored=await restoredDialog;
+  await restored.accept();
+  await page.locator('#nav [data-a=home]').click();
+  await expect(page.getByText('Backup recovery')).toBeVisible();
+
+  await page.locator('#nav [data-a=settings]').click();
+  const invalidDialog=page.waitForEvent('dialog');
+  await page.locator('#fi').setInputFiles({
+    name:'malformed-backup.json',
+    mimeType:'application/json',
+    buffer:Buffer.from('{"records":')
+  });
+  const invalid=await invalidDialog;
+  await invalid.accept();
+  await page.locator('#nav [data-a=home]').click();
+  await expect(page.getByText('Backup recovery')).toBeVisible();
+});
