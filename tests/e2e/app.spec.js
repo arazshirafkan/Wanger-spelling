@@ -320,3 +320,54 @@ test('contextual reading opens tappable vocabulary profiles',async({page})=>{
   await expect(page.locator('.vocab-detail h1')).toContainText('approach');
 });
 
+
+
+test('locale switching updates document language and writing direction',async({page})=>{
+  const root=page.locator('html');
+  await page.selectOption('#lng','en');
+  await expect(root).toHaveAttribute('lang','en');
+  await expect(root).toHaveAttribute('dir','ltr');
+  await page.selectOption('#lng','ru');
+  await expect(root).toHaveAttribute('lang','ru');
+  await expect(root).toHaveAttribute('dir','ltr');
+  await page.selectOption('#lng','zh');
+  await expect(root).toHaveAttribute('lang','zh');
+  await expect(root).toHaveAttribute('dir','ltr');
+  await page.selectOption('#lng','fa');
+  await expect(root).toHaveAttribute('lang','fa');
+  await expect(root).toHaveAttribute('dir','rtl');
+});
+
+test('primary workspaces preserve landmarks and avoid horizontal overflow',async({page})=>{
+  const viewports=[{width:360,height:800},{width:390,height:844},{width:768,height:1024},{width:1024,height:900},{width:1440,height:1000}];
+  const routes=['stats','settings','studio','learning','community','home'];
+  await expect(page.locator('main#app')).toBeVisible();
+  await expect(page.locator('.skip-link')).toHaveAttribute('href','#app');
+  const nav=page.locator('#nav');
+  for(const viewport of viewports){
+    await page.setViewportSize(viewport);
+    for(const route of routes){
+      await nav.locator('[data-a='+route+']').click();
+      await expect(page.locator('main#app')).toBeVisible();
+      const metrics=await page.evaluate(()=>({
+        viewport:document.documentElement.clientWidth,
+        content:document.documentElement.scrollWidth,
+        app:document.querySelector('#app').scrollWidth,
+        nav:document.querySelector('#nav').scrollWidth
+      }));
+      expect(metrics.content,route+' at '+viewport.width+'px has page overflow').toBeLessThanOrEqual(metrics.viewport+1);
+      expect(metrics.app,route+' at '+viewport.width+'px has app overflow').toBeLessThanOrEqual(metrics.viewport+1);
+    }
+  }
+});
+
+test('primary navigation exposes names and current-page state',async({page})=>{
+  const nav=page.locator('#nav');
+  for(const button of await nav.locator('button').all()){
+    await expect(button).toHaveAttribute('aria-label',/\\S+/);
+    await expect(button).toHaveAttribute('aria-current',/^(page|false)$/);
+  }
+  await nav.locator('[data-a=stats]').focus();
+  await page.keyboard.press('Enter');
+  await expect(nav.locator('[data-a=stats]')).toHaveAttribute('aria-current','page');
+});
