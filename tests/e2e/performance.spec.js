@@ -59,7 +59,8 @@ test('guest startup defers Firestore and Functions SDK downloads',async({page},t
   await page.waitForTimeout(750);
   expect(requests.some(url=>url.includes('/firebase-firestore.js'))).toBe(false);
   expect(requests.some(url=>url.includes('/firebase-functions.js'))).toBe(false);
-  expect(requests.some(url=>url.includes('/firebase-auth.js'))).toBe(true);
+  expect(requests.some(url=>url.includes('/firebase-auth.js'))).toBe(false);
+  await expect.poll(()=>requests.some(url=>url.includes('/firebase-auth.js')),{timeout:8_000}).toBe(true);
 });
 
 
