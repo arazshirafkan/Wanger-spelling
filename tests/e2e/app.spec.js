@@ -566,3 +566,19 @@ test('core workspaces render in every browser project without horizontal overflo
     expect(metrics.app,route+' app overflow').toBeLessThanOrEqual(metrics.appClient+1);
   }
 });
+
+
+test('first-run onboarding is a labelled modal with managed focus',async({page})=>{
+  await page.evaluate(()=>localStorage.removeItem('sp_seen'));
+  await page.reload({waitUntil:'domcontentloaded'});
+  await expect(page.locator('#intro')).toBeVisible();
+  await expect(page.locator('#intro')).toHaveAttribute('role','dialog');
+  await expect(page.locator('#intro')).toHaveAttribute('aria-modal','true');
+  await expect(page.locator('#intro h1')).toContainText('لیست خودت را بساز');
+  await expect(page.locator('#nl')).toBeVisible();
+  await expect(page.locator('#intro [data-a=inext]')).toBeFocused();
+  await page.locator('#intro [data-a=iclose]').click();
+  await expect(page.locator('#intro')).toBeHidden();
+  await expect(page.locator('#app')).toBeFocused();
+  await expect(page.locator('#app')).not.toHaveAttribute('inert');
+});
