@@ -23,7 +23,7 @@ async function script(source, args = []) {
     script: source,
     args
   });
-  return result.value?.value;
+  return result.value;
 }
 
 async function waitFor(check, description, timeoutMs = 15000) {
