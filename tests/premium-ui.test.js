@@ -11,13 +11,13 @@ assert.ok(!html.includes('premium.css'), 'no extra stylesheet request is require
 for (const token of ['class="hero"', 'class="card', 'class=qtop', 'class="card qcard', 'class="fbp']) {
   assert.ok(app.includes(token), 'application markup includes ' + token);
 }
-for (const selector of ['.hero', '.card', 'nav#nav', '.qtop', '.qcard', '.fbp', '#sheet .sh', '#toast', '#intro']) {
+for (const selector of ['#app .hero', '.hero', '.card', 'nav#nav', '.qtop', '.qcard', '.fbp', '#sheet .sh', '#toast', '#intro']) {
   assert.ok(css.includes(selector), 'premium visual contract styles ' + selector);
 }
 for (const token of ['--premium-radius', '--premium-glow', '--premium-ease']) {
   assert.ok(css.includes(token), 'premium design token ' + token + ' exists');
 }
-for (const animation of ['premium-page-in', 'premium-card-in', 'premium-float', 'premium-orbit']) {
+for (const animation of ['premium-page-in', 'premium-card-in', 'premium-float', 'hero-arrive', 'hero-breathe', 'hero-orbit']) {
   assert.ok(css.includes('@keyframes ' + animation), 'animation ' + animation + ' is defined');
 }
 assert.match(css, /prefers-reduced-motion:\s*reduce/, 'reduced-motion preference is respected');
