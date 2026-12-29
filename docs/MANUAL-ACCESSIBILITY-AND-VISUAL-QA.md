@@ -33,6 +33,10 @@ For each supported platform above, test:
 - Verify icon-only buttons, progress indicators, charts, status messages and errors have meaningful names or alternatives.
 - Verify modal/dialog focus entry, containment and restoration.
 
+## Automated screenshot evidence
+
+CI now captures repeatable screenshots at 390px mobile, 768px tablet and 1440px desktop for Home, Stats, Settings, Studio, Learning, Community, Dictionary Search, List Menu, History, Word List, Quiz, Quiz Feedback and Results. The artifacts are uploaded as `browser-audit-evidence` and retained for 14 days. Review them manually before marking the visual gate complete.
+
 ## Human visual review matrix
 
 | View | 390px mobile | 768px tablet | 1440px desktop | Reviewer / notes |
