@@ -1,5 +1,5 @@
 const {test,expect}=require('@playwright/test');
-const AxeBuilder=require('@axe-core/playwright');
+const AxeBuilder=require('@axe-core/playwright').default;
 
 async function audit(page,route){
   const results=await new AxeBuilder({page})
