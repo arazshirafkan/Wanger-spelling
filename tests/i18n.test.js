@@ -1,3 +1,4 @@
+const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const source = fs.readFileSync(path.join(__dirname, '..', 'i18n.js'), 'utf8');
@@ -74,3 +75,27 @@ if (errors.length) {
   process.exit(1);
 }
 console.log('Localization structure passed: ' + rows.length + ' four-language entries (fa/en/ru/zh).');
+
+
+(async () => {
+  const {
+    LOCALES, resolveLocale, formatLocaleNumber, formatLocaleDate,
+    selectLocaleFallback, getPluralCategory
+  } = await import('../src/i18n/locale-registry.js');
+  assert.deepEqual(Object.keys(LOCALES), ['fa', 'en', 'ru', 'zh']);
+  assert.equal(resolveLocale('fa-IR').direction, 'rtl');
+  assert.equal(resolveLocale('en-GB').direction, 'ltr');
+  assert.equal(resolveLocale('zh-CN').tag, 'zh-Hans');
+  assert.equal(resolveLocale('unknown').id, 'fa');
+  assert.equal(selectLocaleFallback('en', ['fa']), 'fa');
+  assert.equal(selectLocaleFallback('ru', ['ru']), 'ru');
+  assert.equal(getPluralCategory(2, 'ru'), 'few');
+  assert.equal(getPluralCategory(1, 'en'), 'one');
+  assert.ok(formatLocaleNumber(1234.5, 'en').includes('1'));
+  assert.ok(formatLocaleDate(new Date('2026-12-29T12:00:00Z'), 'zh').length > 0);
+  assert.throws(() => formatLocaleDate('not-a-date', 'en'), /valid date/);
+  console.log('Locale registry tests passed: direction, fallback, formatting and plural rules.');
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
