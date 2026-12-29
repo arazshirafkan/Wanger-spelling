@@ -13,6 +13,8 @@ const app = read('app.js');
 assert.match(app, /firebasejs\/13\.5\.1\//, 'browser Firebase CDN imports must match the patched SDK version');
 assert.doesNotMatch(app, /from ['"]\.\/i18n\.js['"]/, 'the full translation catalog must not be a startup dependency');
 assert.match(app, /import\('\.\/i18n\.js'\)/, 'non-Persian locales must load the legacy translation catalog on demand');
+assert.match(app, /classList\.remove\('sp-seen'\)/, 'opening onboarding must reveal the dialog after first-run suppression');
+assert.match(app, /querySelector\('\[data-a=inext\]'\)\?\.focus\(\)/, 'onboarding must move focus into its modal controls');
 const loader = read('tests/load.js');
 const unit = read('tests/unit.test.js');
 const fsrs = read('src/domain/fsrs.js');
@@ -39,6 +41,8 @@ const serviceWorker = read('sw.js');
 const firebase = JSON.parse(read('firebase.json'));
 const functionsPkg = JSON.parse(read('functions/package.json'));
 
+assert.match(html, /id=["']intro["'][^>]*role=["']dialog["']/, 'first-run onboarding must be present in the initial HTML');
+assert.match(html, /rel=["']preload["'] href=["']style\.css["'] as=["']style["']/, 'the main stylesheet must be preloaded without blocking first paint');
 assert.match(html, /<script\s+type=["']module["']\s+src=["'](?:\.\/)?app\.js["']\s*>/i,
   'index.html must load app.js as a native ES module');
 
