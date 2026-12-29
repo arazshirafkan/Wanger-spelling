@@ -102,6 +102,19 @@ Wanger Spelling is only considered ready for a broad international launch when i
 - [x] Confirm latest main SHA and latest main CI run.
 - [x] Confirm open lexical-dictionary PR is separate and must not be overwritten.
 - [x] Create isolated working branch from current main.
+- [x] Add responsive, locale, keyboard, contrast and programmatic accessible-name browser checks.
+- [x] Verify current PR branch CI: unit/smoke, Firestore rules, Firestore emulator integration, Premium UI contract and 27/27 Playwright tests passed at `f2b4b0f31230066f55ae60c1c44faeef464263bd`.
+- [x] Upgrade Firebase Functions runtime to Node.js 22, Firebase CLI to 16.0.1 and emulator CI Java to 25.
+- [ ] Complete full route/component and interaction inventory.
+- [ ] Complete real browser visual audit and baseline screenshots.
+- [ ] Execute remaining Tracks A–H and record evidence for each exit gate.
+
+
+
+- [x] Confirm repository and default branch.
+- [x] Confirm latest main SHA and latest main CI run.
+- [x] Confirm open lexical-dictionary PR is separate and must not be overwritten.
+- [x] Create isolated working branch from current main.
 - [ ] Complete full route/component and interaction inventory.
 - [ ] Complete real browser visual audit and baseline screenshots.
 - [ ] Execute Tracks A–H and record evidence for each exit gate.
