@@ -1,6 +1,16 @@
 const {test,expect}=require('@playwright/test');
 const fs=require('node:fs');
 
+test.beforeEach(async({page})=>{
+  await page.route('https://api.datamuse.com/**',route=>route.abort());
+  await page.route('https://api.dictionaryapi.dev/**',route=>route.abort());
+  await page.route('https://api.mymemory.translated.net/**',route=>route.abort());
+  await page.route('https://www.gstatic.com/firebasejs/**',route=>route.abort());
+  await page.addInitScript(()=>{if(window.name!=='wanger-e2e-cleaned'){localStorage.clear();localStorage.setItem('sp_seen','1');window.name='wanger-e2e-cleaned'}});
+  await page.goto('/');
+  await expect(page.locator('#nl')).toBeVisible();
+});
+
 test('collect reproducible initial-load performance baseline',async({page},testInfo)=>{
   test.skip(testInfo.project.name!=='chromium-desktop','Performance baseline is collected on Chromium desktop only to keep measurements comparable.');
   const response=await page.reload({waitUntil:'load'});
