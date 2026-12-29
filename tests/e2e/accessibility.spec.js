@@ -70,3 +70,59 @@ test('visual evidence snapshots at mobile, tablet and desktop widths',async({pag
     }
   }
 });
+
+
+test('visual and WCAG evidence covers vocabulary, history, quiz and result states',async({page},testInfo)=>{
+  test.skip(testInfo.project.name!=='chromium-desktop','Deep multi-theme accessibility and screenshot evidence runs once on canonical Chromium.');
+  test.setTimeout(240_000);
+  const sizes=[
+    {name:'mobile-390',width:390,height:844},
+    {name:'tablet-768',width:768,height:1024},
+    {name:'desktop-1440',width:1440,height:1000}
+  ];
+  for(const size of sizes){
+    await page.evaluate(()=>{
+      localStorage.clear();
+      localStorage.setItem('sp_seen','1');
+    });
+    await page.reload();
+    await page.setViewportSize({width:size.width,height:size.height});
+    await page.fill('#nl','Visual QA sample');
+    await page.locator('[data-a=newlist]').click();
+    await expect(page.locator('.add-page')).toBeVisible();
+    await page.screenshot({path:testInfo.outputPath(size.name+'-dictionary-search.png'),fullPage:true,animations:'disabled'});
+    await audit(page,size.name+' dictionary search');
+    await page.fill('#sq','cat');
+    await page.locator('[data-a=addone][data-v=cat]').click();
+    await page.locator('.add-page [data-a=open]').first().click();
+    await expect(page.locator('.menu-page')).toBeVisible();
+    await page.screenshot({path:testInfo.outputPath(size.name+'-list-menu.png'),fullPage:true,animations:'disabled'});
+    await audit(page,size.name+' list menu');
+    await page.locator('.menu-page .mrow[data-a=hist]').click();
+    await expect(page.locator('#app')).toContainText('تاریخچه');
+    await page.screenshot({path:testInfo.outputPath(size.name+'-history.png'),fullPage:true,animations:'disabled'});
+    await audit(page,size.name+' history');
+    await page.locator('#nav [data-a=home]').click();
+    await page.locator('.home-lists [data-a=open]').last().click();
+    await page.locator('[data-a=edit]').click();
+    await expect(page.locator('#wl')).toContainText('cat');
+    await page.screenshot({path:testInfo.outputPath(size.name+'-word-list.png'),fullPage:true,animations:'disabled'});
+    await audit(page,size.name+' word list');
+    await page.locator('[data-a=open]').first().click().catch(()=>{});
+    if(await page.locator('[data-a=quiz][data-m=test]').count()===0){
+      await page.locator('#nav [data-a=home]').click();
+      await page.locator('.home-lists [data-a=open]').last().click();
+    }
+    await page.locator('[data-a=quiz][data-m=test]').click();
+    await expect(page.locator('#ans')).toBeVisible();
+    await page.screenshot({path:testInfo.outputPath(size.name+'-quiz.png'),fullPage:true,animations:'disabled'});
+    await audit(page,size.name+' quiz');
+    await page.fill('#ans','cat');
+    await page.locator('[data-a=check]').click();
+    await expect(page.locator('.fbp')).toBeVisible();
+    await page.screenshot({path:testInfo.outputPath(size.name+'-quiz-feedback.png'),fullPage:true,animations:'disabled'});
+    await page.locator('[data-a=next]').click();
+    await page.screenshot({path:testInfo.outputPath(size.name+'-results.png'),fullPage:true,animations:'disabled'});
+    await audit(page,size.name+' results');
+  }
+});
