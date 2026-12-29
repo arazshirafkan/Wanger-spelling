@@ -75,6 +75,23 @@ CSS focus/reduced-motion rules are present. There is not yet evidence here of a 
 - Add a browser visual regression suite based on reviewed reference screenshots, not CSS string assertions alone.
 - Verify current GitHub Pages deployment and Firebase configuration separately from repository contents.
 
+## Latest isolated quality branch verification
+
+Working branch: `feat/world-class-product-experience`
+Verified head: `f2b4b0f31230066f55ae60c1c44faeef464263bd`
+
+- Unit and smoke suite: passed.
+- Firestore security rules tests: passed.
+- Firestore emulator integration: passed, including per-user sync/restore, live listeners, list send/receive, challenges, leaderboard and cross-user isolation.
+- Playwright browser suite: 27/27 passed.
+- Premium UI contract: passed.
+- A new browser audit checks programmatic names for visible form controls, buttons, links and image alt attributes across Home, Settings, Stats, Studio, Learning, Community, Dictionary and Quiz.
+- Firebase Functions runtime and CI were moved from decommissioned Node.js 20 to supported Node.js 22; Firebase CLI was upgraded to 16.0.1 and the emulator CI uses Java 25.
+- The live Gemini integration test was skipped because `GEMINI_API_KEY` is not configured. This is not a pass for the live Gemini service.
+- These results apply to the isolated PR branch, not to `main`; no merge or production deployment was performed.
+
+This is stronger automated evidence, but it still does not replace full WCAG/axe review, screen-reader testing, cross-browser validation, or real screenshot review of the deployed product.
+
 ## Audit conclusion
 
 The repository has a substantial feature set and meaningful automated coverage. It is not yet evidence-based to call it world-class. The largest structural gaps are internationalization architecture, dictionary completeness/provenance, maintainability of the main application module, and missing end-to-end visual proof. These are the next engineering targets, not cosmetic extras.
