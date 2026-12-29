@@ -473,7 +473,7 @@ function render(fromPop){
   try{
     const app=$('#app');
     app.innerHTML=tr(views[view]());
-    app.querySelectorAll('input,select,textarea').forEach(control=>{
+    app.querySelectorAll?.('input,select,textarea').forEach(control=>{
       if(control.type==='hidden'||control.labels?.length||control.hasAttribute('aria-label')||control.hasAttribute('aria-labelledby'))return;
       const label=control.previousElementSibling;
       if(label?.tagName==='LABEL'&&label.textContent.trim())control.setAttribute('aria-label',label.textContent.trim());
