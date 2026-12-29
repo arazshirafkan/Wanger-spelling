@@ -122,7 +122,7 @@ assert.equal(firebase.functions?.runtime, 'nodejs22',
   'Firebase Functions must use the currently supported Node.js 22 runtime');
 assert.equal(functionsPkg.engines?.node, '22',
   'Functions package engine must match the Firebase runtime');
-assert.match(pkg.devDependencies?.['firebase-tools'] || '', /^\\^16\\./,
+assert.ok((pkg.devDependencies?.['firebase-tools'] || '').startsWith('^16.'),
   'Firebase CLI must stay on the Node.js 22 / Java 25 compatible major');
 assert.match(workflow, /node-version:\s*22/,
   'CI must test the Node.js 22 Functions toolchain');
