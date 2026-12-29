@@ -1,0 +1,41 @@
+const {test,expect}=require('@playwright/test');
+const fs=require('node:fs');
+
+test('collect reproducible initial-load performance baseline',async({page},testInfo)=>{
+  test.skip(testInfo.project.name!=='chromium-desktop','Performance baseline is collected on Chromium desktop only to keep measurements comparable.');
+  const response=await page.reload({waitUntil:'load'});
+  expect(response&&response.ok()).toBeTruthy();
+  const metrics=await page.evaluate(()=>{
+    const nav=performance.getEntriesByType('navigation')[0];
+    const resources=performance.getEntriesByType('resource');
+    const byType={};
+    for(const item of resources){
+      const type=item.initiatorType||'other';
+      byType[type]=(byType[type]||0)+(item.transferSize||0);
+    }
+    return {
+      capturedAt:new Date().toISOString(),
+      url:location.href,
+      navigation:nav?{
+        dnsMs:Math.round(nav.domainLookupEnd-nav.domainLookupStart),
+        connectMs:Math.round(nav.connectEnd-nav.connectStart),
+        responseMs:Math.round(nav.responseEnd-nav.requestStart),
+        domContentLoadedMs:Math.round(nav.domContentLoadedEventEnd-nav.startTime),
+        loadEventMs:Math.round(nav.loadEventEnd-nav.startTime),
+        transferBytes:nav.transferSize||0
+      }:null,
+      resourceTransferBytes:resources.reduce((sum,item)=>sum+(item.transferSize||0),0),
+      resourceBytesByInitiator:byType,
+      scriptCount:document.scripts.length,
+      styleSheetCount:document.styleSheets.length,
+      domNodeCount:document.querySelectorAll('*').length,
+      horizontalOverflow:document.documentElement.scrollWidth>document.documentElement.clientWidth,
+      viewport:{width:innerWidth,height:innerHeight}
+    };
+  });
+  expect(metrics.horizontalOverflow).toBe(false);
+  expect(metrics.resourceTransferBytes).toBeLessThan(5_000_000);
+  expect(metrics.domNodeCount).toBeLessThan(20_000);
+  fs.mkdirSync(testInfo.outputPath(),{recursive:true});
+  fs.writeFileSync(testInfo.outputPath('performance-baseline.json'),JSON.stringify(metrics,null,2));
+});
