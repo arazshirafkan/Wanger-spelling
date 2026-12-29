@@ -352,11 +352,14 @@ test('primary workspaces preserve landmarks and avoid horizontal overflow',async
       const metrics=await page.evaluate(()=>({
         viewport:document.documentElement.clientWidth,
         content:document.documentElement.scrollWidth,
-        app:document.querySelector('#app').scrollWidth,
-        nav:document.querySelector('#nav').scrollWidth
+        appClient:document.querySelector('#app').clientWidth,
+        appScroll:document.querySelector('#app').scrollWidth,
+        navClient:document.querySelector('#nav').clientWidth,
+        navScroll:document.querySelector('#nav').scrollWidth
       }));
       expect(metrics.content,route+' at '+viewport.width+'px has page overflow').toBeLessThanOrEqual(metrics.viewport+1);
-      expect(metrics.app,route+' at '+viewport.width+'px has app overflow').toBeLessThanOrEqual(metrics.viewport+1);
+      expect(metrics.appScroll,route+' at '+viewport.width+'px has app overflow').toBeLessThanOrEqual(metrics.appClient+1);
+      expect(metrics.navScroll,route+' at '+viewport.width+'px has navigation overflow').toBeLessThanOrEqual(metrics.navClient+1);
     }
   }
 });
@@ -370,4 +373,14 @@ test('primary navigation exposes names and current-page state',async({page})=>{
   await nav.locator('[data-a=stats]').focus();
   await page.keyboard.press('Enter');
   await expect(nav.locator('[data-a=stats]')).toHaveAttribute('aria-current','page');
+});
+
+
+test('skip navigation link is reachable and visibly focused by keyboard',async({page})=>{
+  const skip=page.locator('.skip-link');
+  await page.keyboard.press('Tab');
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeInViewport();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#app')).toBeFocused();
 });
