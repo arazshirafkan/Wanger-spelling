@@ -528,7 +528,7 @@ test('backup export and restore round-trip data and reject malformed files safel
   const backupPath=await download.path();
   expect(backupPath).toBeTruthy();
 
-  await page.evaluate(()=>localStorage.clear());
+  await page.evaluate(()=>{for(const key of Object.keys(localStorage))if(key.startsWith('sp2_'))localStorage.removeItem(key)});
   await page.reload();
   await page.locator('#nav [data-a=settings]').click();
   const restoredDialog=page.waitForEvent('dialog');
