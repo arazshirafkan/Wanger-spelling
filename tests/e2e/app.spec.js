@@ -390,7 +390,7 @@ test('light and dark semantic text tokens meet WCAG AA contrast on surfaces',asy
   const audit=async()=>{
     return page.evaluate(()=>{
       const parse=value=>{
-        const match=value.match(/\\d+(?:\\.\\d+)?/g);
+        const match=value.match(/\d+(?:\.\d+)?/g);
         if(!match||match.length<3)return null;
         return match.slice(0,3).map(Number);
       };
