@@ -99,7 +99,7 @@ assert.match(backupModule, /export function parseBackup/);
 assert.match(backupModule, /export function mergeBackup/);
 assert.ok(loader.includes('src/data/backup.js'));
 assert.match(serviceWorker, /src\/data\/backup\.js/);
-assert.match(serviceWorker, /const C='sp-v30'/);
+assert.match(serviceWorker, /const C='sp-v31'/);
 assert.doesNotMatch(serviceWorker, /'i18n\.js'/, 'the full translation catalog must not be precached for Persian-first sessions');
 assert.match(localeRegistry, /export const LOCALES/);
 assert.match(localeRegistry, /export function resolveLocale/);
