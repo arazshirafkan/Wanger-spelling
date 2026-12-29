@@ -18,8 +18,8 @@ A multilingual vocabulary and spelling practice app with smart review, pronuncia
 
 ## محیط توسعه و اجرای تست‌ها
 
-- Node.js 22 برای ابزارهای پروژه و Cloud Functions لازم است.
-- Firebase Functions روی runtime برابر `nodejs22` اجرا می‌شود؛ Node.js 20 دیگر runtime پشتیبانی‌شده‌ی این پروژه نیست.
+- Node.js 24.12 یا جدیدتر برای نصب وابستگی‌های ریشه و اجرای تست‌های توسعه لازم است.
+- Firebase Functions در محیط استقرار همچنان روی runtime برابر `nodejs22` اجرا می‌شود؛ نسخه Node ابزارهای توسعه با runtime تابع ابری یکی نیست.
 - Java 25 برای اجرای تست‌های Firestore Emulator در CI استفاده می‌شود.
 - Firebase CLI از شاخه‌ی نسخه‌ی 16 استفاده می‌کند.
 
