@@ -61,3 +61,17 @@ test('guest startup defers Firestore and Functions SDK downloads',async({page},t
   expect(requests.some(url=>url.includes('/firebase-functions.js'))).toBe(false);
   expect(requests.some(url=>url.includes('/firebase-auth.js'))).toBe(true);
 });
+
+
+test('Persian startup defers the full translation catalog until a non-Persian locale is selected',async({page},testInfo)=>{
+  test.skip(testInfo.project.name!=='chromium-desktop','Run translation lazy-load contract once on desktop Chromium.');
+  const requests=[];
+  page.on('request',request=>requests.push(request.url()));
+  await page.reload({waitUntil:'load'});
+  await page.waitForTimeout(500);
+  expect(requests.some(url=>url.endsWith('/i18n.js'))).toBe(false);
+  await page.selectOption('#lng','en');
+  await expect(page.locator('html')).toHaveAttribute('lang','en');
+  await expect(page.locator('#nav')).toContainText('Home');
+  await expect.poll(()=>requests.some(url=>url.endsWith('/i18n.js'))).toBe(true);
+});
