@@ -42,7 +42,9 @@ jobs:
   e2e:
     name: Browser end-to-end tests
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -50,8 +52,10 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-      - name: Install Chromium, Firefox and WebKit
-        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Verify pinned Playwright browsers
+        run: |
+          npx playwright --version
+          test -d /ms-playwright
       - name: Run cross-browser, mobile, accessibility and visual evidence tests
         run: npm run e2e
       - name: Upload browser audit evidence
@@ -68,27 +72,28 @@ jobs:
   lighthouse:
     name: Lighthouse performance and accessibility baseline
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - name: Install app dependencies
-        run: npm install --no-audit --no-fund
       - name: Start local static server
         run: |
-          npx http-server . -p 8123 -s > /tmp/wanger-http.log 2>&1 &
+          python3 -m http.server 8123 --directory . > /tmp/wanger-http.log 2>&1 &
           for attempt in $(seq 1 30); do
             if curl --fail --silent http://127.0.0.1:8123/ > /dev/null; then exit 0; fi
             sleep 1
           done
           cat /tmp/wanger-http.log
           exit 1
-      - name: Install Chromium for Lighthouse
-        run: npx playwright install --with-deps chromium
       - name: Run Lighthouse audit
-        run: npx --yes lighthouse http://127.0.0.1:8123/ --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=./lighthouse-report.json
+        run: |
+          export CHROME_PATH="$(find /ms-playwright -type f -name chrome | grep '/chromium-' | head -n 1)"
+          test -n "$CHROME_PATH"
+          npx --yes lighthouse@12.8.2 http://127.0.0.1:8123/ --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=./lighthouse-report.json
       - name: Enforce Lighthouse quality budgets
         run: |
           node <<'NODE'
@@ -122,13 +127,11 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - name: Install app dependencies
-        run: npm install --no-audit --no-fund
       - name: Enable Safari automation
         run: sudo safaridriver --enable
       - name: Start app and Safari WebDriver
         run: |
-          npx http-server . -p 8123 -s > /tmp/wanger-safari-http.log 2>&1 &
+          python3 -m http.server 8123 --directory . > /tmp/wanger-safari-http.log 2>&1 &
           safaridriver --port 4444 > /tmp/wanger-safaridriver.log 2>&1 &
           for attempt in $(seq 1 45); do
             if curl --fail --silent http://127.0.0.1:8123/ > /dev/null && curl --fail --silent http://127.0.0.1:4444/status > /dev/null; then exit 0; fi
