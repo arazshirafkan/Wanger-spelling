@@ -767,7 +767,7 @@ document.addEventListener('change',e=>{
     mergeWL(lines);XW=[...new Set([...XW,...lines])];try{await dbSet('xwords',XW)}catch(e){}toast('✓ '+(WL.length-n0)+' کلمه');render()})}
   else if(t.id==='of'&&t.files[0])ocrRun(t.files[0]);
   else if(t.id==='cf'&&t.files[0]){const r=new FileReader(),l=getL(lid);r.onload=()=>{r.result.split(/\r?\n/).forEach(ln=>{const p=csvRow(ln);addTo(l,p[0],p[1])});put('L_'+l.id,l);render()};r.readAsText(t.files[0])}
-  else if(t.id==='fi'&&t.files[0]){if(t.files[0].size>50*1024*1024){alert('فایل نامعتبر است');return}const r=new FileReader();r.onload=()=>{try{const incoming=parseBackup(r.result),merged=mergeBackup(D,incoming);D=merged.records;merged.updatedKeys.forEach(push);persist();alert(merged.updatedKeys.length+' مورد بازیابی شد');render()}catch(x){alert('فایل پشتیبان نامعتبر است: '+x.message)}};r.onerror=()=>alert('فایل نامعتبر است');r.readAsText(t.files[0])}
+  else if(t.id==='fi'&&t.files[0]){if(t.files[0].size>50*1024*1024){alert('فایل نامعتبر است');return}const r=new FileReader();r.onload=()=>{try{const incoming=parseBackup(r.result),merged=mergeBackup(D,incoming);D=merged.records;merged.updatedKeys.forEach(push);persist();alert(merged.updatedKeys.length+' مورد بازیابی شد');render()}catch(x){alert('فایل نامعتبر است')}};r.onerror=()=>alert('فایل نامعتبر است');r.readAsText(t.files[0])}
 });
 const recordingStore=createRecordingStore({getAllValues:indexedDbGetAll,getAllKeys:indexedDbGetAllKeys,putValue:indexedDbPut,deleteValue:indexedDbDelete,createObjectURL:blob=>URL.createObjectURL(blob)});
 const {recs}=recordingStore;let mr=null;
