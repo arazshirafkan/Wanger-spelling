@@ -1,5 +1,5 @@
 import {TXT} from './i18n.js';
-import {LOCALES, resolveLocale} from './src/i18n/locale-registry.js';
+import {LOCALES, resolveLocale, formatLocaleNumber, formatLocaleDate} from './src/i18n/locale-registry.js';
 import {SENT,DICT,MEAN} from './data.js';
 import {fsrs, retrievability} from './src/domain/fsrs.js';
 import {isQuizAnswerCorrect, makeMissingPattern, scrambleWord} from './src/domain/quiz.js';
@@ -213,7 +213,7 @@ function home(){
   return `<section class="home-head"><div class="row" style="justify-content:space-between;margin:0 0 15px;align-items:center"><div><div class="mut" style="font-size:12px;font-weight:750;letter-spacing:.1em;text-transform:uppercase">WANGER LEARNING</div><h1 style="margin:3px 0 0">خانه‌ی یادگیری</h1></div><select id=lng class=mini aria-label="زبان">${Object.entries(LANGS).map(([k,n])=>`<option value=${k} ${k===lang?'selected':''}>${n}</option>`).join('')}</select></div></section>
   <div class="hero"><div style="position:relative;flex:none">${ring(pc)}<b class=rc>${pc}٪</b></div><div style="flex:1;min-width:0"><div class=mut2>${pf?U(pn):esc(pn)}</div><div style="font-size:21px;font-weight:850;margin:2px 0">⭐ سطح ${lvl(xp())}</div><small>امروز ${tw} از ${c.goal} کلمه · ${xp()} امتیاز</small><div class="bar" style="margin-top:13px;background:rgba(255,255,255,.22);border:0"><i style="width:${pc}%;background:#fff"></i></div></div><div style="text-align:center;min-width:66px"><div style="font-size:27px;font-weight:850">${streak()}</div><small>روز پیاپی</small></div></div>
   <div class=row style="flex-wrap:nowrap;margin:14px 0 17px"><select id=pfs class=mini aria-label="انتخاب پروفایل" style="flex:1;border-radius:12px;max-width:320px">${profiles().map(x=>`<option value="${esc(x.id)}" ${x.id===pf?'selected':''}>${esc(x.name)}</option>`).join('')}</select><button class=sec data-a=addpf aria-label="افزودن پروفایل">＋ پروفایل</button>${pf?`<button class=sec data-a=delpf aria-label="حذف پروفایل">🗑</button>`:''}</div>
-  <div class="grid" style="margin:0 0 17px"><div class="card tile"><div class="mut" style="font-size:12px;font-weight:700">مجموع واژه‌ها</div><div style="font-size:27px;font-weight:850;margin:4px 0">${totalWords.toLocaleString(LOC[lang])}</div><small>در ${lists().length} لیست</small></div><div class="card tile"><div class="mut" style="font-size:12px;font-weight:700">یادگرفته‌شده</div><div style="font-size:27px;font-weight:850;margin:4px 0;color:var(--success)">${mastered.toLocaleString(LOC[lang])}</div><small>${totalWords?Math.round(mastered/totalWords*100):0}٪ از کل واژه‌ها</small></div></div>
+  <div class="grid" style="margin:0 0 17px"><div class="card tile"><div class="mut" style="font-size:12px;font-weight:700">مجموع واژه‌ها</div><div style="font-size:27px;font-weight:850;margin:4px 0">${formatLocaleNumber(totalWords,lang)}</div><small>در ${lists().length} لیست</small></div><div class="card tile"><div class="mut" style="font-size:12px;font-weight:700">یادگرفته‌شده</div><div style="font-size:27px;font-weight:850;margin:4px 0;color:var(--success)">${formatLocaleNumber(mastered,lang)}</div><small>${totalWords?Math.round(mastered/totalWords*100):0}٪ از کل واژه‌ها</small></div></div>
   <div class=card style="padding:14px 18px">${acct()}</div>
   ${INBOX.length?`<div class=card><b>📨 لیست‌های دریافتی (${INBOX.length})</b>${INBOX.map(x=>`<div class=w><span><b dir=auto>${U(x.name)}</b><br><small dir=ltr>${esc(x.from)} · ${x.words.length} کلمه</small></span><span><button data-a=accept data-v="${x.id}">قبول</button> <button class=sec data-a=decline data-v="${x.id}">رد</button></span></div>`).join('')}</div>`:''}
   ${pl?`<div class="card lc"><div class=row style="justify-content:space-between;margin:0"><b>ادامه‌ی تمرین</b><span class=chip>در حال انجام</span></div><p class=mut>«${U(pl.name)}» — ${p.i+1} از ${p.words.length}</p><button class=cta data-a=resume>ادامه‌ی تمرین</button></div>`:''}
@@ -376,7 +376,7 @@ async function autoTr(id,ws){
 }
 async function showDef(w){
   let e=$('#sheet');if(!e){e=document.createElement('div');e.id='sheet';e.dataset.a='closesheet';document.body.appendChild(e)}
-  const l=getL(lid),o=l&&l.words.find(x=>x.t.toLowerCase()===w.toLowerCase()),has=!!o,mp=morph(w),wst=(o?`<p class=mut dir=ltr>📈 ${esc(o.h||'—')} · ⏱ ${o.ms?(o.ms/1000).toFixed(1)+'s':'—'} · 🔁 ${o.due>Date.now()?new Date(o.due).toLocaleDateString(LOC[lang]):'—'}</p>`:'')+(mp.length?`<p dir=ltr class=mut>🧩 ${esc(mp.join(' + '))}</p>`:'');
+  const l=getL(lid),o=l&&l.words.find(x=>x.t.toLowerCase()===w.toLowerCase()),has=!!o,mp=morph(w),wst=(o?`<p class=mut dir=ltr>📈 ${esc(o.h||'—')} · ⏱ ${o.ms?(o.ms/1000).toFixed(1)+'s':'—'} · 🔁 ${o.due>Date.now()?formatLocaleDate(new Date(o.due),lang):'—'}</p>`:'')+(mp.length?`<p dir=ltr class=mut>🧩 ${esc(mp.join(' + '))}</p>`:'');
   const draw=x=>{e.innerHTML=tr(`<div class=sh data-a=noop><div class=row style="justify-content:space-between;margin:0"><button class=link data-a=closesheet aria-label="بستن">✕</button><button class=sec data-a=sayx data-v="${esc(w)}" aria-label="پخش صدا">🔊</button></div><h1 dir=ltr>${esc(w)}</h1>${x}${has?`<button class="cta sec" data-a=pronsheet data-v="${esc(w)}">🗣 گزینه‌های تلفظ</button>`:''}${l&&!has?`<button class=cta data-a=addone data-v="${esc(w)}">افزودن</button>`:''}</div>`);e.hidden=false};
   draw('<p class=mut>…</p>');
   try{const j=await (await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(w))).json();
@@ -389,7 +389,7 @@ async function showDef(w){
 function histView(){
   const l=getL(lid),ss=sessions().filter(s=>s.listId===l.id).sort((a,b)=>b.d-a.d);
   return `<button class=link data-a=open data-v="${l.id}">← ${U(l.name)}</button><h1>تاریخچه</h1>`
-   +(ss.map(s=>`<div class=card><b>${new Date(s.d).toLocaleString(LOC[lang])}</b> <small>${s.mode==='speaking'?'گفتار':(s.mode==='practice'||s.mode==='practise')?'تمرین':'آزمون'}</small><br>${s.score} / ${s.total} (${Math.round(s.score/s.total*100)}٪)${s.wr&&s.wr.length?`<br><small class=bad dir=ltr>${esc(s.wr.join(', '))}</small>`:''}</div>`).join('')||'<p class=mut>هنوز آزمونی ندادی.</p>');
+   +(ss.map(s=>`<div class=card><b>${formatLocaleDate(new Date(s.d),lang,{dateStyle:'medium',timeStyle:'short'})}</b> <small>${s.mode==='speaking'?'گفتار':(s.mode==='practice'||s.mode==='practise')?'تمرین':'آزمون'}</small><br>${s.score} / ${s.total} (${Math.round(s.score/s.total*100)}٪)${s.wr&&s.wr.length?`<br><small class=bad dir=ltr>${esc(s.wr.join(', '))}</small>`:''}</div>`).join('')||'<p class=mut>هنوز آزمونی ندادی.</p>');
 }
 function navHTML(){
   const T=[['home','⌂','خانه'],['learning','✦','یادگیری هوشمند'],['studio','✧','استودیو'],['plan','◷','امروز'],['community','♧','جامعه'],['stats','▥','گزارش'],['settings','⚙','تنظیمات']];
