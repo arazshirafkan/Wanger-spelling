@@ -13,7 +13,7 @@ Scope: current application entry points, rendered views, navigation, localizatio
 - GitHub Actions workflow definitions and the latest main push run
 - Open pull requests and current branch inventory
 
-This report does not claim a live screenshot or hands-on browser audit. The connected browser session was not available to the audit, and the deployed GitHub Pages URL could not be opened by the available page reader. Visual acceptance therefore remains open.
+Automated Playwright screenshot capture now covers the primary workspaces plus dictionary, list menu, word list, history, quiz, feedback and results at 390px, 768px and 1440px. These artifacts are uploaded by CI for 14 days. They are repeatable browser evidence, not a human visual sign-off or proof that the deployed GitHub Pages build matches this branch. The live/deployed visual acceptance gate remains open.
 
 ## Current user-facing view inventory
 
@@ -37,14 +37,14 @@ Primary navigation currently exposes Home, Smart Learning, Studio, Today, Commun
 
 1. The repository's README advertises four interface languages: Persian, English, Russian and Simplified Chinese.
 2. Runtime locale direction is currently binary: Persian is RTL; the other three locales are LTR.
-3. UI strings are authored primarily in Persian and translated by a runtime string-replacement catalog in `i18n.js`. This is a working four-locale approach, but it is not yet a locale-resource architecture designed for dozens of languages, plural rules, locale-specific formatting or translator workflows.
+3. `src/i18n/locale-registry.js` now centralizes canonical BCP 47 tags, direction, locale metadata, fallback, number/date formatting and plural-category selection. However, the UI catalog still uses Persian source-text keys in `i18n.js`; stable message IDs, per-locale resource files, ICU message formatting and a translator review workflow remain incomplete.
 4. The dictionary search uses a local word-list path and external free services. Definition lookup uses dictionaryapi.dev; automatic meaning translation uses MyMemory. These services need availability, rate-limit, attribution, quality and fallback checks before a global reliability claim.
 5. The main application entry file is large (GitHub tree reports 104,494 bytes for `app.js`). It contains view rendering, event orchestration, Firebase integration, dictionary logic and substantial application state. This is a maintainability and regression-risk hotspot.
-6. The premium UI contract test checks source-level markup and CSS tokens. It does not replace screenshot comparison, visual regression, accessibility-tree inspection or manual interaction review.
-7. The main CI workflow runs unit/smoke tests, Firestore rules, Firestore emulator integration, optional live Gemini checks and Playwright E2E on pull requests. A separate `branch-fast-checks.yml` workflow now runs localization, architecture/runtime and premium-UI contract checks on non-main branch pushes without duplicating the expensive full suite.
+6. The quality branch now includes axe-core WCAG 2.2 A/AA scans across six primary workspaces and dictionary/quiz journeys in light, dark and black themes; cross-browser/mobile Playwright projects; screenshot artifacts; Lighthouse budgets; and a native Safari WebDriver smoke. These automated checks do not replace manual assistive-technology testing or visual review.
+7. The main CI workflow now runs unit/smoke tests, Firestore rules, Firestore emulator integration, optional live Gemini checks, Chromium/Firefox/WebKit and mobile Playwright, Lighthouse, and native macOS Safari smoke. Separate workflows run fast branch checks, dependency audit and CodeQL.
 8. The latest push to main has a successful test workflow run. That result is evidence for that commit and workflow only, not for untested deployments or all product-quality dimensions.
 9. The localization review explicitly states that Russian and Chinese have not received native-human certification.
-10. PR #26 remains open and contains the structured lexical dictionary integration. Its description explicitly says the full Wiktextract source dump has not yet been downloaded, processed or hosted.
+10. The bundled spelling lexicon contains 371,526 unique entries and its source/attribution is documented as the union of the existing Wanger list and Moby Words II public-domain grant. This is a spelling list, not a complete lexical dictionary. PR #26 provides the structured Wiktextract builder/provider but explicitly says the multi-gigabyte source dump has not yet been downloaded, processed or hosted.
 
 ## Risks to resolve
 
@@ -55,7 +55,7 @@ PR #26 (structured lexical dictionary) and PR #28 (world-class quality programme
 
 
 ### P1 — Internationalization architecture
-Adding dozens of locales to a Persian-source string replacement mechanism would create translation, pluralization, date/number, typography and QA risks. First build a proper locale layer and translation-key inventory. Do not promise 100 languages until each advertised locale has a complete, reviewed experience.
+The locale registry is implemented, but the Persian-source string replacement catalog remains. Stable message IDs, per-locale resources, ICU plural/select interpolation, placeholder validation and native review are still required. Do not promise additional locales until each has a complete, reviewed experience.
 
 ### P1 — Dictionary provenance and availability
 Definitions, audio, translations, morphology and examples come from different sources with different licences, coverage and uptime. The product needs source-level provenance and visible confidence/availability states. A word list alone is not a complete lexical dictionary.
@@ -64,18 +64,18 @@ Definitions, audio, translations, morphology and examples come from different so
 The main application file has too many responsibilities. Refactor incrementally behind tests, extracting one bounded domain at a time and preserving storage/sync contracts. Avoid a risky rewrite.
 
 ### P1 — Visual proof
-The premium redesign has automated CSS contract coverage, but current evidence does not establish a world-class visual experience across all views and device sizes. A live visual audit with repeatable screenshots is still required.
+Automated screenshots now cover the primary workspaces and critical learning flows at mobile/tablet/desktop sizes. Human review of those artifacts and a deployed preview remains outstanding; CI cannot certify visual quality.
 
 ### P2 — CI feedback speed
-Full tests currently run on PR events, not every feature branch push. Consider a lightweight fast branch-push workflow plus the full PR gate, while avoiding duplicate expensive jobs.
+A lightweight fast branch-push workflow is implemented. Full PR gates remain separate to avoid duplicate expensive runs.
 
 ### P2 — Accessibility proof
-CSS focus/reduced-motion rules are present. There is not yet evidence here of a complete keyboard, screen-reader, zoom/reflow and automated axe-style audit across every primary flow.
+Automated axe WCAG 2.2 A/AA checks and keyboard/semantic regression tests are present for core flows. Human NVDA, VoiceOver and TalkBack sessions, zoom/reflow verification and manual keyboard sign-off are still not run.
 
 ## Required next audit actions
 
 - Obtain a working browser session or reproducible local preview to inspect the deployed/preview build.
-- Capture desktop (1440px), tablet (768px) and mobile (390px and 360px) screenshots for all primary views.
+- Review the CI screenshot artifacts for desktop (1440px), tablet (768px) and mobile (390px) across all captured primary and learning-flow views; add 360px screenshots if a defect indicates they are needed.
 - Exercise the complete flows: first visit, profile selection, create list, add/search word, word detail, practice, feedback, results, review, progress, settings, sign-in/sync and offline recovery.
 - Record screenshots, console errors, network failures, overflow and keyboard/focus defects.
 - Add a browser visual regression suite based on reviewed reference screenshots, not CSS string assertions alone.
@@ -84,19 +84,17 @@ CSS focus/reduced-motion rules are present. There is not yet evidence here of a 
 ## Latest isolated quality branch verification
 
 Working branch: `feat/world-class-product-experience`
-Verified head: `fd657e12e1a1c04c5f06976b918f47d44d5b7436`
+Latest authored head at this audit update: `0107c35154a0a3cbdab4be67ad8b01f7d00f5c7d`.
 
-- Unit and smoke suite: passed.
-- Firestore security rules tests: passed.
-- Firestore emulator integration: passed, including per-user sync/restore, live listeners, list send/receive, challenges, leaderboard and cross-user isolation.
-- Playwright browser suite: 27/27 passed.
-- Premium UI contract: passed.
-- A new browser audit checks programmatic names for visible form controls, buttons, links and image alt attributes across Home, Settings, Stats, Studio, Learning, Community, Dictionary and Quiz.
-- Firebase Functions runtime and CI were moved from decommissioned Node.js 20 to supported Node.js 22; Firebase CLI was upgraded to 16.0.1 and the emulator CI uses Java 25.
-- The live Gemini integration test was skipped because `GEMINI_API_KEY` is not configured. This is not a pass for the live Gemini service.
-- These results apply to the isolated PR branch, not to `main`; no merge or production deployment was performed.
+- Earlier full-suite checkpoint `cd4afe98fb8d400b8704070863863faba40aa4bb`: unit/smoke, Firestore rules, Firestore emulator integration, Premium UI contract and 27/27 Playwright tests passed.
+- A later full quality checkpoint reported in PR history passed unit/smoke, rules, cloud emulator, dependency audit, native Safari and Lighthouse (98 performance, 100 accessibility, 100 best practices, 100 SEO); the exact report/artifact must be tied to the final head before release.
+- The current head adds deep-flow screenshot and multi-theme axe evidence for dictionary, list menu, history, word list, quiz, feedback and results at 390px, 768px and 1440px. Its full CI is running; no pass is claimed until each job completes.
+- Cross-browser coverage targets Chromium, Firefox, WebKit, Pixel 7/Chromium and iPhone 13/WebKit; native Safari has a separate macOS WebDriver smoke.
+- Dependency audit and CodeQL are configured as separate CI workflows.
+- Live Gemini remains unverified unless the workflow receives a valid `GEMINI_API_KEY` secret and the test passes.
+- All results apply to the isolated PR branch, not `main`; no merge or production deployment was performed.
 
-This was the earlier baseline. New axe, Firefox/WebKit/mobile and screenshot-evidence checks have since been added; their latest CI result must be reviewed before claiming completion. Automated screenshots are not yet a human visual sign-off or deployed-site audit.
+Automated evidence is not a substitute for human screen-reader testing, native editorial review or visual sign-off.
 
 ## Audit conclusion
 
