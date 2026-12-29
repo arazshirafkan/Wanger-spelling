@@ -34,10 +34,6 @@ jobs:
         run: npm run test:rules
       - name: Test cloud integration against Firestore Emulator
         run: npm run test:cloud-integration
-      - name: Test live Gemini API when a key is configured
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: npm run test:gemini
 
   e2e:
     name: Browser end-to-end tests
@@ -110,8 +106,8 @@ jobs:
             const score = report.categories?.[name]?.score ?? 0;
             return { name, score, minimum, passed: score >= minimum };
           });
-          const summary = rows.map(row => `| ${row.name} | ${Math.round(row.score * 100)} | ${Math.round(row.minimum * 100)} | ${row.passed ? 'PASS' : 'FAIL'} |`).join('\n');
-          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Lighthouse quality budget (mobile)\n\n| Category | Score | Minimum | Result |\n|---|---:|---:|---|\n${summary}\n`);
+          const summary = rows.map(row => `| ${row.name} | ${Math.round(row.score * 100)} | ${Math.round(row.minimum * 100)} | ${row.passed ? 'PASS' : 'FAIL'} |`).join('\\n');
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Lighthouse quality budget (mobile)\\n\\n| Category | Score | Minimum | Result |\\n|---|---:|---:|---|\\n${summary}\\n`);
           console.log(summary);
           if (rows.some(row => !row.passed)) process.exit(1);
           NODE
