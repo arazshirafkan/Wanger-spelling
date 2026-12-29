@@ -50,7 +50,7 @@ Primary navigation currently exposes Home, Smart Learning, Studio, Today, Commun
 
 ### P1 — Cross-PR integration order
 
-PR #26 (structured lexical dictionary) and PR #28 (world-class quality programme) both modify `app.js`, `package.json`, `README.md`, and `tests/architecture.test.js`. PR #26 is based on an older base commit. Both PRs currently remain separate and untouched by this audit. When the owner authorizes integration, reconcile/merge the dictionary PR first, then rebase the quality branch onto the updated `main`, resolve the shared-file changes deliberately, and rerun the complete CI suite. Do not merge PR #28 against the old base before this reconciliation.
+PR #26 (structured lexical dictionary) and PR #28 (world-class quality programme) both modify six shared files: `README.md`, `app.js`, `package.json`, `sw.js`, `tests/architecture.test.js` and `tests/load.js`. PR #26 is based on an older base commit. Both PRs currently remain separate and untouched by this audit. When the owner authorizes integration, reconcile/merge the dictionary PR first, then rebase the quality branch onto the updated `main`, resolve the shared-file changes deliberately, and rerun the complete CI suite. Do not merge PR #28 against the old base before this reconciliation.
 
 
 
