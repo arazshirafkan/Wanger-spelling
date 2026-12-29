@@ -59,7 +59,7 @@ Build a pack from a downloaded raw Wiktextract JSONL or JSONL.GZ file:
 node scripts/build-lexical-pack.mjs ./enwiktionary-extract.jsonl.gz ./dist/lexical-pack 2026-10-01
 ```
 
-The streaming builder emits two-letter-prefix shards such as `ba.jsonl.gz`, plus `manifest.json`, including the supplied source revision. It does not load the complete source dump into memory. Each shard contains normalized, per-part-of-speech records. The browser loads only the matching prefix shard, caches the compressed shard in IndexedDB, and resolves the requested word from it.
+The streaming builder emits two-letter-prefix shards such as `ba.jsonl.gz`, plus `manifest.json`, including the supplied source revision, the source file's SHA-256 checksum and each shard's SHA-256 checksum. The manifest also records source byte size, line count, English record count, unique word count, duplicate word-record count, skipped non-English/unsupported records and compressed shard sizes. Malformed JSONL now fails the build with its line number instead of being silently counted as skipped. The builder does not load the complete source dump into memory. Each shard contains normalized, per-part-of-speech records. The browser loads only the matching prefix shard, caches the compressed shard in IndexedDB, and resolves the requested word from it.
 
 To enable a hosted pack, publish the generated directory to a static HTTPS object store with CORS enabled, then set `globalThis.WANGER_LEXICAL_PACK_BASE_URL` to the directory URL before `app.js` loads. The repository tries the configured pack first and falls back to the public API when no pack is configured or a word is missing. Do not commit the multi-gigabyte source dump or generated shards into Git history.
 
