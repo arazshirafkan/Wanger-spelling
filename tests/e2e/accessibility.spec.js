@@ -108,11 +108,8 @@ test('visual and WCAG evidence covers vocabulary, history, quiz and result state
     await expect(page.locator('#wl')).toContainText('cat');
     await page.screenshot({path:testInfo.outputPath(size.name+'-word-list.png'),fullPage:true,animations:'disabled'});
     await audit(page,size.name+' word list');
-    await page.locator('[data-a=open]').first().click().catch(()=>{});
-    if(await page.locator('[data-a=quiz][data-m=test]').count()===0){
-      await page.locator('#nav [data-a=home]').click();
-      await page.locator('.home-lists [data-a=open]').last().click();
-    }
+    await page.locator('#nav [data-a=home]').click();
+    await page.locator('.home-lists [data-a=open]').last().click();
     await page.locator('[data-a=quiz][data-m=test]').click();
     await expect(page.locator('#ans')).toBeVisible();
     await page.screenshot({path:testInfo.outputPath(size.name+'-quiz.png'),fullPage:true,animations:'disabled'});
