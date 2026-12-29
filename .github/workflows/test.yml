@@ -89,6 +89,21 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run Lighthouse audit
         run: npx --yes lighthouse http://127.0.0.1:8123/ --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=./lighthouse-report.json
+      - name: Enforce Lighthouse quality budgets
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const report = JSON.parse(fs.readFileSync('lighthouse-report.json', 'utf8'));
+          const budgets = { performance: 0.90, accessibility: 0.95, 'best-practices': 0.95, seo: 0.95 };
+          const rows = Object.entries(budgets).map(([name, minimum]) => {
+            const score = report.categories?.[name]?.score ?? 0;
+            return { name, score, minimum, passed: score >= minimum };
+          });
+          const summary = rows.map(row => `| ${row.name} | ${Math.round(row.score * 100)} | ${Math.round(row.minimum * 100)} | ${row.passed ? 'PASS' : 'FAIL'} |`).join('\n');
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Lighthouse quality budget (mobile)\n\n| Category | Score | Minimum | Result |\n|---|---:|---:|---|\n${summary}\n`);
+          console.log(summary);
+          if (rows.some(row => !row.passed)) process.exit(1);
+          NODE
       - name: Upload Lighthouse report
         if: always()
         uses: actions/upload-artifact@v6
