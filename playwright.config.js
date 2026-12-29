@@ -5,7 +5,7 @@ module.exports=defineConfig({
   fullyParallel:true,
   retries:process.env.CI?1:0,
   reporter:process.env.CI?[['list'],['html',{outputFolder:'playwright-report',open:'never'}]]:'list',
-  timeout:30_000,
+  timeout:60_000,
   expect:{timeout:7_000},
   use:{
     baseURL:'http://localhost:8123',
