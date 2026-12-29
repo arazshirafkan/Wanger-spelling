@@ -30,7 +30,7 @@ Elevate Wanger Spelling from a functional learning utility into a polished, inte
 
 ## Constraints and implementation calls
 - Keep the app's existing HTML structure and JavaScript view rendering intact.
-- Add a separate stylesheet and link it after style.css.
+- Append a clearly marked premium visual layer to the existing style.css so the current service-worker precache automatically includes it.
 - Keep all animation and styling CSS-only, with no new runtime dependency or remote font requirement.
 - Leave PR #26 (lexical dictionary database) untouched. This branch is based on main and intentionally avoids files modified by PR #26.
 
