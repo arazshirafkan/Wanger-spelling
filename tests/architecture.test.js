@@ -31,6 +31,8 @@ const studio = read('studio.js');
 const stateTests = read('tests/state.test.js');
 const pkg = JSON.parse(read('package.json'));
 const workflow = read('.github/workflows/test.yml');
+const firebase = JSON.parse(read('firebase.json'));
+const functionsPkg = JSON.parse(read('functions/package.json'));
 
 assert.match(html, /<script\s+type=["']module["']\s+src=["'](?:\.\/)?app\.js["']\s*>/i,
   'index.html must load app.js as a native ES module');
@@ -116,6 +118,16 @@ for (const script of ['test', 'e2e', 'test:rules', 'test:statistics', 'test:stat
 assert.match(pkg.scripts.test, /unit\.test\.js/);
 assert.match(pkg.scripts.test, /smoke\.test\.js/);
 assert.match(workflow, /run:\s*npm run e2e/);
+assert.equal(firebase.functions?.runtime, 'nodejs22',
+  'Firebase Functions must use the currently supported Node.js 22 runtime');
+assert.equal(functionsPkg.engines?.node, '22',
+  'Functions package engine must match the Firebase runtime');
+assert.match(pkg.devDependencies?.['firebase-tools'] || '', /^\\^16\\./,
+  'Firebase CLI must stay on the Node.js 22 / Java 25 compatible major');
+assert.match(workflow, /node-version:\s*22/,
+  'CI must test the Node.js 22 Functions toolchain');
+assert.match(workflow, /java-version:\s*'25'/,
+  'Firestore emulator CI must use Java 25');
 assert.doesNotMatch(workflow, /continue-on-error:\s*true/,
   'browser E2E failures must remain fatal to CI');
 
