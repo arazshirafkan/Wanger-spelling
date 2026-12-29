@@ -105,7 +105,7 @@ Wanger Spelling is only considered ready for a broad international launch when i
 - [x] Add responsive, locale, keyboard, contrast and programmatic accessible-name browser checks.
 - [x] Verify current PR branch CI: unit/smoke, Firestore rules, Firestore emulator integration, Premium UI contract and 27/27 Playwright tests passed at `fd657e12e1a1c04c5f06976b918f47d44d5b7436`.
 - [x] Upgrade Firebase Functions runtime to Node.js 22, Firebase CLI to 16.0.1 and emulator CI Java to 25.
-- [x] Identify shared-file overlap between PR #26 and PR #28; preserve both branches and document safe integration order.
+- [x] Identify six-file overlap between PR #26 and PR #28; preserve both branches and document safe integration order.
 - [ ] Complete full route/component and interaction inventory.
 - [x] Add automated axe WCAG 2.2 A/AA scans and capture screenshot evidence at mobile/tablet/desktop sizes; human visual sign-off remains open.
 - [ ] Complete manual screen-reader and native-device visual review; axe and screenshot artifacts are automated evidence, not human certification.
