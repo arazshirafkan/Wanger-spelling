@@ -1,4 +1,5 @@
 import {TXT} from './i18n.js';
+import {LOCALES, resolveLocale} from './src/i18n/locale-registry.js';
 import {SENT,DICT,MEAN} from './data.js';
 import {fsrs, retrievability} from './src/domain/fsrs.js';
 import {isQuizAnswerCorrect, makeMissingPattern, scrambleWord} from './src/domain/quiz.js';
@@ -35,8 +36,9 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const uid=()=>Math.random().toString(36).slice(2,9),day=t=>new Date(t).toLocaleDateString('en-CA');
 
 // ===== i18n: fa (source) / en / ru / zh =====
-const LANGS={fa:'فارسی',en:'English',ru:'Русский',zh:'中文'},LOC={fa:'fa-IR',en:'en-GB',ru:'ru-RU',zh:'zh-CN'};
-let lang=localStorage.getItem('sp_lang')||'fa';
+const LANGS=Object.fromEntries(Object.entries(LOCALES).map(([id,locale])=>[id,locale.name]));
+const LOC=Object.fromEntries(Object.entries(LOCALES).map(([id,locale])=>[id,locale.intl]));
+let lang=resolveLocale(localStorage.getItem('sp_lang')).id;
 
 const TRM={},TRE={};
 const SPL=l=>l.split(/(?<!\\)\|/).map(x=>x.replace(/\\\|/g,'|'));
@@ -466,7 +468,7 @@ function settingsView(){
 }
 const views={rec:recView,menu:menuView,add:addView,hist:histView,home,list:listView,quiz:quizView,result:resultView,stats:statsView,community:communityView,settings:settingsView};
 function render(fromPop){
-  clearInterval(tmr);document.documentElement.dir=lang==='fa'?'rtl':'ltr';document.documentElement.lang=lang;const skip=$('.skip-link');if(skip)skip.textContent=tr('رفتن به محتوا');
+  clearInterval(tmr);const activeLocale=resolveLocale(lang);document.documentElement.dir=activeLocale.direction;document.documentElement.lang=activeLocale.tag;const skip=$('.skip-link');if(skip)skip.textContent=tr('رفتن به محتوا');
   {const c=cfg();c.theme==='auto'?delete document.documentElement.dataset.theme:document.documentElement.dataset.theme=c.theme;document.body.classList.toggle('dys',!!c.dys);$('#app').style.zoom=c.fs||1}
   {const w=readSelectedProfile(localStorage);pf=profiles().some(p=>p.id===w)?w:''}
   if(['list','menu','add','hist','rec'].includes(view)&&!getL(lid))view='home';
