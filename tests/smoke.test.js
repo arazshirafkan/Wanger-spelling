@@ -5,9 +5,21 @@ const root=path.join(__dirname,'..');
 const js=require('./load.js')();
 const words=fs.readFileSync(path.join(root,'words.txt'),'utf8');
 const els={},handlers={};
-const mkEl=()=>({innerHTML:'',style:{},dataset:{},hidden:false,value:'',textContent:'',children:[],classList:{toggle(){},add(){},remove(){}},focus(){},click(){},appendChild(c){this.children.push(c)},remove(){},setAttribute(){},getContext:()=>new Proxy({},{get:()=>()=>{},set:()=>true}),getBoundingClientRect:()=>({left:0,top:0,width:1,height:1})});
+let document;
+const mkEl=()=>{
+  const listeners={},focusable=[mkElBase(),mkElBase()];
+  const el={innerHTML:'',style:{},dataset:{},hidden:false,value:'',textContent:'',children:[],classList:{toggle(){},add(){},remove(){}},
+    addEventListener(type,fn){(listeners[type]=listeners[type]||[]).push(fn)},
+    dispatchEvent(event){for(const fn of listeners[event.type]||[])fn({...event,target:this,currentTarget:this})},
+    querySelector(){return mkEl()},querySelectorAll(){return focusable},
+    contains(node){return node===this||this.children.includes(node)||focusable.includes(node)},
+    focus(){if(document)document.activeElement=this},click(){},appendChild(child){this.children.push(child)},remove(){},setAttribute(){},
+    getContext:()=>new Proxy({},{get:()=>()=>{},set:()=>true}),getBoundingClientRect:()=>({left:0,top:0,width:1,height:1})};
+  return el;
+};
+function mkElBase(){return {offsetParent:{},focus(){if(document)document.activeElement=this}}}
 const q=sel=>els[sel]||(els[sel]=mkEl());
-const document={querySelector:q,querySelectorAll:()=>[],getElementById:id=>q('#'+id),createElement:()=>mkEl(),body:mkEl(),documentElement:mkEl(),addEventListener:(t,f)=>{(handlers[t]=handlers[t]||[]).push(f)}};
+document={activeElement:null,querySelector:q,querySelectorAll:()=>[],getElementById:id=>q('#'+id),createElement:()=>mkEl(),body:mkEl(),documentElement:mkEl(),addEventListener:(t,f)=>{(handlers[t]=handlers[t]||[]).push(f)}};
 const store={},localStorage={getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v)},removeItem:k=>{delete store[k]}};
 const alerts=[],win={},clip=[],printed=[];win.open=()=>({document:{write:h=>printed.push(h),close(){}}});
 const params={document,window:win,localStorage,
