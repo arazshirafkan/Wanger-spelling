@@ -80,6 +80,12 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      - name: Prepare production-like compressed static assets
+        run: |
+          find . -type f \\
+            \\( -name '*.js' -o -name '*.css' -o -name '*.html' -o -name '*.json' -o -name '*.svg' -o -name '*.txt' -o -name '*.xml' -o -name '*.webmanifest' \\) \\
+            -not -path './node_modules/*' -not -path './.git/*' -print0 \\
+            | xargs -0 -r -n1 gzip -k -n -9
       - name: Start local static server
         run: |
           npx --yes http-server@14.1.1 . -p 8123 -s --gzip > /tmp/wanger-http.log 2>&1 &
