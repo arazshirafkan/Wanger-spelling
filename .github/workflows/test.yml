@@ -1,7 +1,7 @@
 name: tests
 on:
   push:
-    branches: [main, V17, repair/v17-normalize, fix/ci-and-firestore-security]
+    branches: ['**']
   pull_request:
   workflow_dispatch:
 
