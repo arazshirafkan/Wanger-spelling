@@ -403,7 +403,7 @@ async function testBackupAndCloudSourceContracts() {
     'local records missing or newer remotely are pushed during snapshot reconciliation');
   assert.ok(app.includes('namespaceStorageKey'),
     'app uses the extracted namespace storage key primitive');
-  assert.ok(localStorageModule.includes("'sp2_'+namespace"),
+  assert.ok(localStorageModule.includes("'sp2_' + namespace"),
     'namespace naming remains sp2_<namespace> in the storage module');
 }
 
