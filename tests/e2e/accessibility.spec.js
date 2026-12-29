@@ -13,17 +13,23 @@ test.beforeEach(async({page})=>{
 });
 
 async function audit(page,route){
-  const results=await new AxeBuilder({page})
-    .withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'])
-    .analyze();
-  const violations=results.violations.map(item=>({
-    id:item.id,
-    impact:item.impact,
-    help:item.help,
-    helpUrl:item.helpUrl,
-    nodes:item.nodes.map(node=>({target:node.target,summary:node.failureSummary}))
-  }));
-  expect(violations,route+' WCAG axe violations').toEqual([]);
+  const root=page.locator('html');
+  const previous=await root.getAttribute('data-theme');
+  for(const theme of ['light','dark','black']){
+    await root.evaluate((el,value)=>{el.dataset.theme=value},theme);
+    const results=await new AxeBuilder({page})
+      .withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa'])
+      .analyze();
+    const violations=results.violations.map(item=>({
+      id:item.id,
+      impact:item.impact,
+      help:item.help,
+      helpUrl:item.helpUrl,
+      nodes:item.nodes.map(node=>({target:node.target,summary:node.failureSummary}))
+    }));
+    expect(violations,route+' ('+theme+') WCAG axe violations').toEqual([]);
+  }
+  await root.evaluate((el,value)=>{if(value)el.dataset.theme=value;else delete el.dataset.theme},previous);
 }
 
 test('WCAG 2.2 A/AA automated audit across primary workspaces',async({page})=>{
