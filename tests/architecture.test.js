@@ -137,6 +137,8 @@ assert.match(workflow, /run:\s*npm run e2e/);
 assert.match(workflow, /runs-on:\s*macos-15/);
 assert.ok((pkg.devDependencies?.firebase || '').startsWith('^13.'), 'Firebase test SDK must remain on the patched v13 line');
 assert.ok((pkg.devDependencies?.['@firebase/rules-unit-testing'] || '').startsWith('^6.'), 'Rules test SDK must remain on the patched v6 line');
+assert.equal(pkg.overrides?.glob, '^14.0.6', 'transitive glob must stay on the patched version');
+assert.equal(pkg.overrides?.minimatch, '^11.0.8', 'transitive minimatch must stay on the patched version');
 assert.equal(firebase.functions?.runtime, 'nodejs22',
   'Firebase Functions must use the currently supported Node.js 22 runtime');
 assert.equal(functionsPkg.engines?.node, '22',
