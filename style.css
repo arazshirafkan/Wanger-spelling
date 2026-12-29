@@ -395,8 +395,6 @@ input[type=checkbox]{accent-color:var(--primary)}
 /* Wanger Spelling · Premium global visual layer
    Additive by design: existing app markup and behavior remain untouched. */
 :root {
-  --premium-ink: #17213a;
-  --premium-muted: #74809a;
   --premium-line: color-mix(in srgb, var(--border) 82%, transparent);
   --premium-glass: color-mix(in srgb, var(--surface) 88%, transparent);
   --premium-glow: color-mix(in srgb, var(--primary) 22%, transparent);
@@ -405,6 +403,7 @@ input[type=checkbox]{accent-color:var(--primary)}
 }
 html { scroll-padding-top: 24px; }
 body {
+  isolation: isolate;
   background:
     radial-gradient(ellipse at 12% 2%, color-mix(in srgb, var(--primary) 8%, transparent), transparent 34rem),
     radial-gradient(ellipse at 92% 18%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 30rem),
