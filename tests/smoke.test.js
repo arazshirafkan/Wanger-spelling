@@ -11,13 +11,13 @@ const mkEl=()=>{
   const el={innerHTML:'',style:{},dataset:{},hidden:false,value:'',textContent:'',children:[],classList:{toggle(){},add(){},remove(){}},
     addEventListener(type,fn){(listeners[type]=listeners[type]||[]).push(fn)},
     dispatchEvent(event){for(const fn of listeners[event.type]||[])fn({...event,target:this,currentTarget:this})},
-    querySelector(){return mkEl()},querySelectorAll(){return focusable},
+    querySelector(){return focusable[0]},querySelectorAll(){return this.id==='intro'?focusable:[]},
     contains(node){return node===this||this.children.includes(node)||focusable.includes(node)},
     focus(){if(document)document.activeElement=this},click(){},appendChild(child){this.children.push(child)},remove(){},setAttribute(){},removeAttribute(){},
     getContext:()=>new Proxy({},{get:()=>()=>{},set:()=>true}),getBoundingClientRect:()=>({left:0,top:0,width:1,height:1})};
   return el;
 };
-function mkElBase(){return {offsetParent:{},focus(){if(document)document.activeElement=this}}}
+function mkElBase(){return {offsetParent:{},type:'button',labels:[],previousElementSibling:null,hasAttribute(){return false},setAttribute(){},focus(){if(document)document.activeElement=this}}}
 const q=sel=>{
   if(els[sel])return els[sel];
   if(sel.startsWith('#')&&document?.body?.children){const found=document.body.children.find(el=>el.id===sel.slice(1));if(found)return found}
