@@ -50,8 +50,6 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-      - name: Install axe accessibility engine
-        run: npm install --no-save --no-package-lock @axe-core/playwright
       - name: Install Chromium, Firefox and WebKit
         run: npx playwright install --with-deps chromium firefox webkit
       - name: Run cross-browser, mobile, accessibility and visual evidence tests
@@ -87,6 +85,8 @@ jobs:
           done
           cat /tmp/wanger-http.log
           exit 1
+      - name: Install Chromium for Lighthouse
+        run: npx playwright install --with-deps chromium
       - name: Run Lighthouse audit
         run: npx --yes lighthouse http://127.0.0.1:8123/ --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=./lighthouse-report.json
       - name: Upload Lighthouse report
