@@ -1,0 +1,30 @@
+name: Branch fast checks
+
+on:
+  push:
+    branches-ignore:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: spelling-fast-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fast:
+    name: Fast source and architecture checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Check localization catalog
+        run: node tests/i18n.test.js
+      - name: Check architecture and runtime contracts
+        run: node tests/architecture.test.js
+      - name: Check premium UI contract
+        run: node tests/premium-ui.test.js
