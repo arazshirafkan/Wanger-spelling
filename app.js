@@ -148,7 +148,7 @@ function say(w){const m=wordMeta(w)||{};let pv=m.pv||(cfg().voice?'dev':cfg().pr
 // ===== Cloud sync: one Firestore doc per item (free tier friendly) =====
 async function initCloud(){
   if(!FIREBASE_CONFIG)return;
-  const B='https://www.gstatic.com/firebasejs/10.12.2/';
+  const B='https://www.gstatic.com/firebasejs/13.5.1/';
   const [{initializeApp},A,F,CF]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js'),import(B+'firebase-functions.js')]);
   const app=initializeApp(FIREBASE_CONFIG),auth=A.getAuth(app),db=F.getFirestore(app),functions=CF.getFunctions(app,'us-central1'),call=name=>CF.httpsCallable(functions,name);const social=createSocialClient({db,firestore:F,call,getUid:()=>user?.uid});let unsub,unsubIn;
   cloud={
