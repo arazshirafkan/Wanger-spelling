@@ -471,3 +471,43 @@ test('primary learning forms expose programmatic labels',async({page})=>{
   await page.locator('[data-a=quiz][data-m=test]').click();
   await audit('quiz');
 });
+
+
+test('offline startup keeps local lists and precached runtime modules available',async({page,context},testInfo)=>{
+  test.skip(testInfo.project.name!=='chromium-desktop','Run the service-worker offline contract once on desktop Chromium.');
+  test.setTimeout(60_000);
+  await page.fill('#nl','Offline resilience');
+  await page.locator('[data-a=newlist]').click();
+  await expect(page.getByText('Offline resilience')).toBeVisible();
+
+  await page.evaluate(async()=>{
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await page.evaluate(async()=>{
+    await navigator.serviceWorker.ready;
+    if(!navigator.serviceWorker.controller){
+      await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));
+    }
+  });
+
+  const cache=await page.evaluate(async()=>{
+    const store=await caches.open('sp-v28');
+    const base=location.href;
+    return {
+      locale:!!(await store.match(new URL('src/i18n/locale-registry.js',base).href)),
+      backup:!!(await store.match(new URL('src/data/backup.js',base).href)),
+      app:!!(await store.match(new URL('app.js',base).href))
+    };
+  });
+  expect(cache).toEqual({locale:true,backup:true,app:true});
+
+  await context.setOffline(true);
+  try{
+    await page.reload();
+    await expect(page.locator('#nl')).toBeVisible();
+    await expect(page.getByText('Offline resilience')).toBeVisible();
+  }finally{
+    await context.setOffline(false);
+  }
+});
