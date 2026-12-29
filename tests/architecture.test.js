@@ -93,7 +93,7 @@ assert.match(backupModule, /export function parseBackup/);
 assert.match(backupModule, /export function mergeBackup/);
 assert.ok(loader.includes('src/data/backup.js'));
 assert.match(serviceWorker, /src\/data\/backup\.js/);
-assert.match(serviceWorker, /const C='sp-v28'/);
+assert.match(serviceWorker, /const C='sp-v29'/);
 assert.match(localeRegistry, /export const LOCALES/);
 assert.match(localeRegistry, /export function resolveLocale/);
 assert.match(localeRegistry, /export function formatLocaleNumber/);
