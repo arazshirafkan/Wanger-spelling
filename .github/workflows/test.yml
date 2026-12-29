@@ -42,7 +42,7 @@ jobs:
   e2e:
     name: Browser end-to-end tests
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -50,7 +50,19 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
-      - name: Run browser tests
+      - name: Install axe accessibility engine
+        run: npm install --no-save --no-package-lock @axe-core/playwright
+      - name: Install Chromium, Firefox and WebKit
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Run cross-browser, mobile, accessibility and visual evidence tests
         run: npm run e2e
+      - name: Upload browser audit evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: browser-audit-evidence
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+          retention-days: 14
