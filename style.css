@@ -410,7 +410,7 @@ body {
     radial-gradient(ellipse at 92% 18%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 30rem),
     var(--bg);
 }
-html[lang="fa"] h1 { letter-spacing: 0; }
+html[dir="rtl"] h1 { letter-spacing: 0; }
 body::before {
   content: "";
   position: fixed;
@@ -452,9 +452,12 @@ p { line-height: 1.78; }
 #app .card:nth-of-type(3) { animation-delay: 90ms; }
 #app .card:nth-of-type(4) { animation-delay: 135ms; }
 #app .card:nth-of-type(5) { animation-delay: 180ms; }
-.card.tap:hover, #app .card:not(.tap):hover {
-  border-color: color-mix(in srgb, var(--primary) 22%, var(--border));
-  box-shadow: 0 18px 48px rgba(22, 32, 63, .085), 0 3px 10px rgba(22, 32, 63, .035);
+@media (hover: hover) and (pointer: fine) {
+  .card.tap:hover, #app .card:not(.tap):hover {
+    border-color: color-mix(in srgb, var(--primary) 22%, var(--border));
+    box-shadow: 0 18px 48px rgba(22, 32, 63, .085), 0 3px 10px rgba(22, 32, 63, .035);
+  }
+  button:not(:disabled):hover { filter: saturate(1.08); transform: translateY(-2px); }
 }
 .hero {
   isolation: isolate;
@@ -462,13 +465,16 @@ p { line-height: 1.78; }
   padding: clamp(26px, 4vw, 42px);
   border: 1px solid rgba(255,255,255,.2);
   border-radius: 30px;
-  background: linear-gradient(118deg, #302a9d 0%, #5146e5 48%, #168e91 112%);
+  background: linear-gradient(118deg, #302a9d 0%, #5146e5 48%, #087f78 112%);
   box-shadow: 0 24px 60px rgba(71, 65, 190, .23);
 }
 .hero::before {
   content: "";
   position: absolute;
-  inset: auto -8% -80% 34%;
+  inset-block-start: auto;
+  inset-block-end: -80%;
+  inset-inline-start: 34%;
+  inset-inline-end: -8%;
   height: 190%;
   z-index: -1;
   border: 1px solid rgba(255,255,255,.13);
@@ -484,7 +490,6 @@ button {
   letter-spacing: -.01em;
   transition: transform .2s var(--premium-ease), box-shadow .2s ease, filter .2s ease, background .2s ease;
 }
-button:not(:disabled):hover { filter: saturate(1.08); transform: translateY(-2px); }
 button:not(:disabled):active { transform: translateY(0) scale(.975); }
 button.sec { border-color: var(--premium-line); }
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), textarea, select {
