@@ -107,8 +107,13 @@ Wanger Spelling is only considered ready for a broad international launch when i
 - [x] Upgrade Firebase Functions runtime to Node.js 22, Firebase CLI to 16.0.1 and emulator CI Java to 25.
 - [x] Identify shared-file overlap between PR #26 and PR #28; preserve both branches and document safe integration order.
 - [ ] Complete full route/component and interaction inventory.
-- [ ] Complete real browser visual audit and baseline screenshots.
-- [ ] Execute remaining Tracks A–H and record evidence for each exit gate.
+- [x] Add automated axe WCAG 2.2 A/AA scans and capture screenshot evidence at mobile/tablet/desktop sizes; human visual sign-off remains open.
+- [ ] Complete manual screen-reader and native-device visual review; axe and screenshot artifacts are automated evidence, not human certification.
+- [ ] Complete cross-browser CI, Lighthouse and real-device performance review on a passing run.
+- [ ] Complete locale resource migration and native Russian/Chinese review.
+- [ ] Process, checksum, host and license-review the complete structured dictionary pack.
+- [ ] Obtain a valid Gemini secret and record a live integration pass.
+- [ ] Rehearse backup restore and production rollback on disposable staging resources.
 
 
 A gate is complete only when supported by test output, screenshots, source review, deployment evidence or human review as appropriate. Documentation or a green unit-test run alone is not proof of completion.
