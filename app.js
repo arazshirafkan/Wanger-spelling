@@ -462,7 +462,7 @@ function settingsView(){
   <div class=card><b>دیکشنری کامل</b><p class=mut><small>واژگان گسترده‌ی انگلیسی در هشت فایل داخل مخزن ذخیره شده‌اند و برای جست‌وجوی آفلاین آماده‌اند.</small></p><div class=row><button class=sec data-a=dictdl>بارگذاری دیکشنری</button></div></div>
   <div class=card><b>✨ هوش مصنوعی استودیو (اختیاری)</b><p class=mut><small>کلید Gemini فقط روی همین دستگاه ذخیره می‌شود و به حساب یا پشتیبان منتقل نمی‌شود. هنگام استفاده، متن و واژه‌های انتخاب‌شده برای پردازش به Google فرستاده می‌شوند. بدون کلید، ابزارهای آفلاین استودیو همچنان کار می‌کنند.</small></p><label>کلید Gemini</label><input id=gk type=password autocomplete=off placeholder="${localStorage.getItem('sp_gk')?'••••••••':''}"><label>نام مدل (خالی = انتخاب خودکار)</label><input id=gm dir=ltr value="${esc(localStorage.getItem('sp_gm')||'')}"></div>
   <div class=card><b>دیکشنری اضافی</b> <small>${XW.length?XW.length+' کلمه':''}</small><p class=mut><small>یک فایل متنی (هر کلمه در یک خط) را وارد کن تا به دیکشنری آفلاین اضافه شود؛ مثلاً یک فهرست کامل کلمات انگلیسی.</small></p><div class=row><button class=sec data-a=dictimp>وارد کردن فایل دیکشنری</button><button class=link data-a=dictclr>پاک‌کردن</button></div><input type=file id=dfi accept=".txt" hidden></div>
-  <div class=card><b>یادآوری روزانه</b><div class=row><input type=time id=rt value="18:00" style="width:auto"><button data-a=ics>افزودن به تقویم</button></div><small>یک فایل تقویم دانلود می‌شود؛ با بازکردنش یادآوری روزانه در تقویم دستگاه ثبت می‌شود.</small></div></section>`;
+  <div class=card><b>یادآوری روزانه</b><div class=row><input type=time id=rt aria-label="یادآوری روزانه" value="18:00" style="width:auto"><button data-a=ics>افزودن به تقویم</button></div><small>یک فایل تقویم دانلود می‌شود؛ با بازکردنش یادآوری روزانه در تقویم دستگاه ثبت می‌شود.</small></div></section>`;
 }
 const views={rec:recView,menu:menuView,add:addView,hist:histView,home,list:listView,quiz:quizView,result:resultView,stats:statsView,community:communityView,settings:settingsView};
 function render(fromPop){
@@ -470,7 +470,15 @@ function render(fromPop){
   {const c=cfg();c.theme==='auto'?delete document.documentElement.dataset.theme:document.documentElement.dataset.theme=c.theme;document.body.classList.toggle('dys',!!c.dys);$('#app').style.zoom=c.fs||1}
   {const w=readSelectedProfile(localStorage);pf=profiles().some(p=>p.id===w)?w:''}
   if(['list','menu','add','hist','rec'].includes(view)&&!getL(lid))view='home';
-  try{$('#app').innerHTML=tr(views[view]())}catch(e){view='home';$('#app').innerHTML='<p class=bad>خطا: '+esc(e.message)+'</p><button data-a=home>خانه</button>';return}
+  try{
+    const app=$('#app');
+    app.innerHTML=tr(views[view]());
+    app.querySelectorAll('input,select,textarea').forEach(control=>{
+      if(control.type==='hidden'||control.labels?.length||control.hasAttribute('aria-label')||control.hasAttribute('aria-labelledby'))return;
+      const label=control.previousElementSibling;
+      if(label?.tagName==='LABEL'&&label.textContent.trim())control.setAttribute('aria-label',label.textContent.trim());
+    });
+  }catch(e){view='home';$('#app').innerHTML='<p class=bad>خطا: '+esc(e.message)+'</p><button data-a=home>خانه</button>';return}
   {const nv=$('#nav');if(nv){nv.hidden=view==='quiz';nv.innerHTML=tr(navHTML());nv.setAttribute('aria-label',tr('ناوبری اصلی'))}document.body.classList.toggle('inq',view==='quiz')}
   if(lastView!==null&&view!==lastView&&!fromPop)try{history.pushState({view,lid},'')}catch(e){};
   lastView=view;
