@@ -399,7 +399,7 @@ async function testBackupAndCloudSourceContracts() {
     'cloud records remain under the existing per-user items collection');
   assert.ok(app.includes('if(!D[d.id]||r.u>D[d.id].u)'),
     'cloud snapshots only replace missing or older local records');
-  assert.ok(app.includes('for(const k in D)if(seen[k]===undefined||D[k].u>seen[k].u)push(k)'),
+  assert.ok(app.includes('for(const k in D)if(seen[k]===undefined||D[k].u>seen[k])push(k)'),
     'local records missing or newer remotely are pushed during snapshot reconciliation');
   assert.ok(app.includes('namespaceStorageKey'),
     'app uses the extracted namespace storage key primitive');
