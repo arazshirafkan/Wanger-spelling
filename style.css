@@ -409,8 +409,8 @@ body {
     radial-gradient(ellipse at 12% 2%, color-mix(in srgb, var(--primary) 8%, transparent), transparent 34rem),
     radial-gradient(ellipse at 92% 18%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 30rem),
     var(--bg);
-  letter-spacing: -.012em;
 }
+html[lang="fa"] h1 { letter-spacing: 0; }
 body::before {
   content: "";
   position: fixed;
@@ -434,9 +434,9 @@ h1 {
   line-height: 1.12;
 }
 h2 {
-  margin-top: 32px;
-  letter-spacing: .12em;
-  font-size: 11px;
+  margin-top: 30px;
+  letter-spacing: .07em;
+  font-size: 12px;
 }
 p { line-height: 1.78; }
 .card {
@@ -487,13 +487,13 @@ button {
 button:not(:disabled):hover { filter: saturate(1.08); transform: translateY(-2px); }
 button:not(:disabled):active { transform: translateY(0) scale(.975); }
 button.sec { border-color: var(--premium-line); }
-input, textarea, select {
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), textarea, select {
   border-radius: 14px;
   border-color: var(--premium-line);
   background: color-mix(in srgb, var(--surface) 96%, var(--surface-2));
   transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
 }
-input:focus, textarea:focus, select:focus {
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus, textarea:focus, select:focus {
   box-shadow: 0 0 0 4px var(--premium-glow), 0 5px 16px rgba(22,32,63,.04);
 }
 .chip {
@@ -529,7 +529,8 @@ nav#nav button {
 nav#nav button.on {
   background: linear-gradient(110deg, color-mix(in srgb, var(--primary) 13%, var(--surface)), color-mix(in srgb, var(--accent) 7%, var(--surface)));
   border-color: color-mix(in srgb, var(--primary) 15%, transparent);
-  box-shadow: inset 3px 0 0 var(--primary), 0 5px 16px rgba(28, 37, 83, .045);
+  border-inline-start: 3px solid var(--primary);
+  box-shadow: 0 5px 16px rgba(28, 37, 83, .045);
 }
 nav#nav button.on b { transform: scale(1.08); }
 nav#nav button b { transition: transform .2s var(--premium-ease); }
@@ -600,11 +601,15 @@ nav#nav button b { transition: transform .2s var(--premium-ease); }
     box-shadow: 0 -10px 34px rgba(18, 28, 58, .09);
   }
   nav#nav button { border-radius: 13px; }
-  nav#nav button.on { box-shadow: inset 0 2px 0 var(--primary); }
+  nav#nav button.on {
+    border-inline-start: 0;
+    border-top: 3px solid var(--primary);
+    box-shadow: none;
+  }
 }
 @media (max-width: 520px) {
   #app { width: calc(100% - 22px); padding-top: 17px; }
-  .hero { border-radius: 23px; min-height: 146px; }
+  .hero { border-radius: 23px; min-height: 146px; padding: 18px; }
   .card { border-radius: 19px; padding: 17px; }
   #app .qcard { border-radius: 23px; }
   nav#nav button { min-height: 56px; }
