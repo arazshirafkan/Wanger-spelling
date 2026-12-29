@@ -1,0 +1,20 @@
+name: Premium UI contract
+on:
+  push:
+    branches: [feat/premium-global-ui]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'premium.css'
+      - 'tests/premium-ui.test.js'
+      - '.github/workflows/premium-ui.yml'
+jobs:
+  premium-ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/premium-ui.test.js
