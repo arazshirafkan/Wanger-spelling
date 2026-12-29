@@ -140,7 +140,7 @@ const fixture = {
   assert.equal(packed.translations.fa[0].translation,'نوزاد');
   assert.equal(packed.relations.synonyms[0],'infant');
   const malformedPath=path.join(temp,'malformed.jsonl');
-  await fs.writeFile(malformedPath,'{"word":"baby"}\\n{not-json}\\n');
+  await fs.writeFile(malformedPath,'{"word":"baby"}\n{not-json}\n');
   await assert.rejects(()=>buildLexicalPack(malformedPath,path.join(temp,'bad-pack'),'fixture-revision'),/Invalid JSONL at line 2/);
 
   await fs.rm(temp,{recursive:true,force:true});
