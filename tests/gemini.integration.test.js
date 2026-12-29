@@ -26,7 +26,7 @@ async function main() {
   if (!response.ok) throw new Error('Gemini generateContent failed: HTTP ' + response.status);
   const payload = await response.json();
   const output = (payload.candidates || []).flatMap(c => c.content?.parts || []).map(p => p.text || '').join('').trim();
-  if (!/\\bWANGER_TEST_OK\\b/i.test(output)) {
+  if (!/\bWANGER_TEST_OK\b/i.test(output)) {
     const candidate = payload.candidates?.[0];
     const diagnostics = {
       candidateCount: payload.candidates?.length || 0,
