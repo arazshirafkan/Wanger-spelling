@@ -351,23 +351,59 @@ async function testRecordingIndexedDB() {
 }
 
 async function testBackupAndCloudSourceContracts() {
-  assert.match(app, /localStorage\.setItem\('sp_bk',Date\.now\(\)\)/,
+  const { createBackup, parseBackup, mergeBackup } = await import('../src/data/backup.js');
+  const sample = {
+    'L_words': { v: { id: 'words', name: 'Words', words: [] }, u: 10 },
+    'C': { v: { goal: 20 }, u: 20 }
+  };
+  const serialized = createBackup(sample, 12345);
+  assert.deepEqual(plain(parseBackup(serialized)), sample,
+    'versioned backups round-trip all record values');
+  assert.deepEqual(plain(parseBackup(JSON.stringify(sample))), sample,
+    'legacy raw-map backups remain restorable');
+
+  const current = {
+    'L_words': { v: { name: 'Local newer' }, u: 30 },
+    'P': { v: 1, u: 5 }
+  };
+  const merged = mergeBackup(current, parseBackup(serialized));
+  assert.deepEqual(merged.updatedKeys, ['C'],
+    'restore imports only missing or newer incoming records');
+  assert.equal(merged.records.L_words.v.name, 'Local newer',
+    'newer local records are never overwritten');
+  assert.equal(merged.records.P.v, 1, 'unrelated local records are preserved');
+  assert.deepEqual(current, {
+    'L_words': { v: { name: 'Local newer' }, u: 30 },
+    'P': { v: 1, u: 5 }
+  }, 'merge does not mutate live local data before validation succeeds');
+
+  assert.throws(() => parseBackup('{bad-json'), /valid JSON/);
+  assert.throws(() => parseBackup(JSON.stringify({ 'L_bad': { v: {}, u: 'not-a-number' } })), /malformed/);
+  assert.throws(() => parseBackup(JSON.stringify({
+    format: 'wanger-spelling-backup', schemaVersion: 99, exportedAt: 1, records: {}
+  })), /Unsupported/);
+  assert.throws(() => parseBackup(JSON.stringify({ 'constructor': { v: {}, u: 1 } })), /invalid record key/);
+  assert.throws(() => createBackup(sample, -1), /timestamp/);
+
+  assert.ok(app.includes("localStorage.setItem('sp_bk',Date.now())"),
     'backup export records the current backup timestamp');
-  assert.match(app, /JSON\.stringify\(D\)/,
-    'the existing JSON backup exports the current D record map');
-  assert.match(app, /typeof o\[k\]\.u==='number'/,
-    'backup import accepts only records with numeric update timestamps');
-  assert.match(app, /!D\[k\]\|\|o\[k\]\.u>D\[k\]\.u/,
-    'backup import only replaces a missing or older local record');
-  assert.match(app, /users',user\.uid,'items',k/,
+  assert.ok(app.includes('createBackup(D)'),
+    'backup export uses the versioned and validated backup serializer');
+  assert.ok(app.includes('parseBackup(r.result)'),
+    'backup import validates the complete file before applying any records');
+  assert.ok(app.includes('mergeBackup(D,incoming)'),
+    'backup import merges using per-record update timestamps');
+  assert.ok(app.includes('merged.updatedKeys.forEach(push)'),
+    'restored records are queued through the existing cloud sync adapter');
+  assert.ok(app.includes("users',user.uid,'items',k"),
     'cloud records remain under the existing per-user items collection');
-  assert.match(app, /if\(!D\[d\.id\]\|\|r\.u>D\[d\.id\]\.u\)/,
+  assert.ok(app.includes('if(!D[d.id]||r.u>D[d.id].u)'),
     'cloud snapshots only replace missing or older local records');
-  assert.match(app, /for\(const k in D\)if\(seen\[k\]===undefined\|\|D\[k\]\.u>seen\[k\]\)push\(k\)/,
+  assert.ok(app.includes('for(const k in D)if(seen[k]===undefined||D[k].u>seen[k])push(k)'),
     'local records missing or newer remotely are pushed during snapshot reconciliation');
-  assert.match(app, /namespaceStorageKey/,
+  assert.ok(app.includes('namespaceStorageKey'),
     'app uses the extracted namespace storage key primitive');
-  assert.match(localStorageModule, /'sp2_'\s*\+\s*namespace/,
+  assert.ok(localStorageModule.includes("'sp2_' + namespace"),
     'namespace naming remains sp2_<namespace> in the storage module');
 }
 

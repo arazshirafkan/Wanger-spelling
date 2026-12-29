@@ -9,7 +9,7 @@ const statistics=fs.readFileSync(path.join(__dirname,'..','src/domain/statistics
 const st='function streak(){return calculateStreak(sessions(),Date.now(),day,DAY)}';
 const code=`const esc=s=>String(s??''),DAY=864e5,day=t=>new Date(t).toLocaleDateString('en-CA');
 const cfg=()=>({fx:false}),getL=()=>null;let S=[];const sessions=()=>S;
-${parts.data}\n${blk}\n${statistics}\n${st}
+${parts.localeRegistry}\n${parts.backup}\n${parts.data}\n${blk}\n${statistics}\n${st}
 const bad=[];const eq=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))bad.push(m+': '+JSON.stringify(a)+' != '+JSON.stringify(b))};
 eq(kind('accommodate','acommodate'),'double','double');eq(kind('knife','nife'),'silent','silent');eq(kind('separate','seperate'),'vowel','vowel');
 eq(diff('colour','color')[2],['u'],'diff');eq(UKUS.colour,'color','uk pair');eq(homo('there'),['their',"they're"],'homophones');
@@ -29,7 +29,7 @@ eq(DICT.length,12,'dict');eq(PACKS.dict[1].every(x=>x.includes(' ')),true,'dict 
 return bad;`;
 const bad=new Function(code)();
 {const i0=js.indexOf("const LANGS="),i1=js.indexOf("{const _a=window.alert");
- const [a,b]=new Function('localStorage','esc','TXT',js.slice(i0,i1)+"\nlang='en';const a=tr('\\uE000روشن\\uE001 روشن');lang='fa';const b=tr('\\uE000روشن\\uE001 روشن');return [a,b]")({getItem:()=>null},x=>x,new Function(parts.i18n+';return TXT')());
+ const [a,b]=new Function('localStorage','esc','TXT',parts.localeRegistry+'\n'+js.slice(i0,i1)+"\nbuildTranslationMaps(TXT);\nlang='en';const a=tr('\\uE000روشن\\uE001 روشن');lang='fa';const b=tr('\\uE000روشن\\uE001 روشن');return [a,b]")({getItem:()=>null},x=>x,new Function(parts.i18n+';return TXT')());
  if(a!=='روشن Light')bad.push('tr should protect user text, got '+a);if(b!=='روشن روشن')bad.push('tr in fa should only strip markers, got '+b)}
 {const wl=fs.readFileSync(path.join(__dirname,'..','words.txt'),'utf8').split('\n'),S=new Set(wl),cmp=(a,b)=>{const x=a.toLowerCase(),y=b.toLowerCase();return x<y?-1:x>y?1:a<b?-1:a>b?1:0};
  if(wl.length<120000)bad.push('words.txt too small: '+wl.length);if(JSON.stringify(wl)!==JSON.stringify([...wl].sort(cmp)))bad.push('words.txt not sorted');

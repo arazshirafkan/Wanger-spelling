@@ -16,10 +16,15 @@
     "test:integration": "npm run test:cloud-integration && npm run test:gemini"
   },
   "devDependencies": {
-    "@playwright/test": "^1.48.0",
+    "@playwright/test": "1.66.1",
     "http-server": "^14.1.1",
-    "@firebase/rules-unit-testing": "^4.0.1",
-    "firebase": "^11.0.0",
-    "firebase-tools": "^14.0.0"
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase": "^13.5.1",
+    "firebase-tools": "^16.0.1",
+    "@axe-core/playwright": "^4.10.2"
+  },
+  "overrides": {
+    "glob": "^14.0.6",
+    "minimatch": "^11.0.8"
   }
 }

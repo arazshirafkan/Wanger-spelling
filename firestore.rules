@@ -29,11 +29,15 @@ service cloud.firestore {
 
     // Public, intentionally minimal profiles. All profile writes go through trusted callables.
     match /profiles/{uid} {
-      allow get: if request.auth != null;
+      // Public profiles are readable only when they contain an explicit allowlist
+      // of public fields. A future callable bug must not expose private user data.
+      allow get: if request.auth != null
+        && resource.data.keys().hasOnly(['uid', 'username', 'displayName', 'leaderboardOptIn', 'updatedAt']);
       allow list, write: if false;
     }
     match /handles/{username} {
-      allow get: if request.auth != null;
+      allow get: if request.auth != null
+        && resource.data.keys().hasOnly(['uid', 'username', 'displayName', 'updatedAt']);
       allow list, write: if false;
     }
 
@@ -69,7 +73,9 @@ service cloud.firestore {
 
     // Leaderboard entries are written only by trusted server functions.
     match /boards/{uid} {
-      allow read: if request.auth != null;
+      // Leaderboard documents are public only when their payload is minimal.
+      allow read: if request.auth != null
+        && resource.data.keys().hasOnly(['name', 'w7', 'xp', 'weekKey', 'at']);
       allow write: if false;
     }
 

@@ -320,3 +320,269 @@ test('contextual reading opens tappable vocabulary profiles',async({page})=>{
   await expect(page.locator('.vocab-detail h1')).toContainText('approach');
 });
 
+
+
+test('locale switching updates document language and writing direction',async({page})=>{
+  const root=page.locator('html');
+  await page.selectOption('#lng','en');
+  await expect(root).toHaveAttribute('lang','en');
+  await expect(root).toHaveAttribute('dir','ltr');
+  await page.selectOption('#lng','ru');
+  await expect(root).toHaveAttribute('lang','ru');
+  await expect(root).toHaveAttribute('dir','ltr');
+  await page.selectOption('#lng','zh');
+  await expect(root).toHaveAttribute('lang','zh-Hans');
+  await expect(root).toHaveAttribute('dir','ltr');
+  await page.selectOption('#lng','fa');
+  await expect(root).toHaveAttribute('lang','fa');
+  await expect(root).toHaveAttribute('dir','rtl');
+});
+
+test('primary workspaces preserve landmarks and avoid horizontal overflow',async({page},testInfo)=>{
+  test.skip(testInfo.project.name!=='chromium-desktop','Run the exhaustive viewport matrix once; other browser projects retain core-route responsive smoke coverage.');
+  const viewports=[{width:360,height:800},{width:390,height:844},{width:768,height:1024},{width:1024,height:900},{width:1440,height:1000}];
+  const routes=['stats','settings','studio','learning','community','home'];
+  await expect(page.locator('main#app')).toBeVisible();
+  await expect(page.locator('.skip-link')).toHaveAttribute('href','#app');
+  const nav=page.locator('#nav');
+  for(const viewport of viewports){
+    await page.setViewportSize(viewport);
+    for(const route of routes){
+      await nav.locator('[data-a='+route+']').click();
+      await expect(page.locator('main#app')).toBeVisible();
+      const metrics=await page.evaluate(()=>({
+        viewport:document.documentElement.clientWidth,
+        content:document.documentElement.scrollWidth,
+        appClient:document.querySelector('#app').clientWidth,
+        appScroll:document.querySelector('#app').scrollWidth,
+        navClient:document.querySelector('#nav').clientWidth,
+        navScroll:document.querySelector('#nav').scrollWidth
+      }));
+      expect(metrics.content,route+' at '+viewport.width+'px has page overflow').toBeLessThanOrEqual(metrics.viewport+1);
+      expect(metrics.appScroll,route+' at '+viewport.width+'px has app overflow').toBeLessThanOrEqual(metrics.appClient+1);
+      if(metrics.navScroll>metrics.navClient+1){
+        const overflow=await page.locator('#nav').evaluate(el=>getComputedStyle(el).overflowX);
+        expect(['auto','scroll'],route+' at '+viewport.width+'px must keep overflowing navigation intentionally scrollable').toContain(overflow);
+      }
+    }
+  }
+});
+
+test('primary navigation exposes names and current-page state',async({page})=>{
+  const nav=page.locator('#nav');
+  for(const button of await nav.locator('button').all()){
+    await expect(button).toHaveAttribute('aria-label',/\S+/);
+    await expect(button).toHaveAttribute('aria-current',/^(page|false)$/);
+  }
+  await nav.locator('[data-a=stats]').focus();
+  await page.keyboard.press('Enter');
+  await expect(nav.locator('[data-a=stats]')).toHaveAttribute('aria-current','page');
+});
+
+
+test('skip navigation link is reachable and visibly focused by keyboard',async({page})=>{
+  const skip=page.locator('.skip-link');
+  await page.keyboard.press('Tab');
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeInViewport();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#app')).toBeFocused();
+});
+
+
+test('light and dark semantic text tokens meet WCAG AA contrast on surfaces',async({page})=>{
+  const audit=async()=>{
+    return page.evaluate(()=>{
+      const parse=value=>{
+        const normalized=value.trim();
+        if(/^#[0-9a-f]{3}$/i.test(normalized)){
+          return normalized.slice(1).split('').map(part=>parseInt(part+part,16));
+        }
+        if(/^#[0-9a-f]{6}$/i.test(normalized)){
+          return [1,3,5].map(index=>parseInt(normalized.slice(index,index+2),16));
+        }
+        const match=normalized.match(/\d+(?:\.\d+)?/g);
+        if(!match||match.length<3)return null;
+        return match.slice(0,3).map(Number);
+      };
+      const luminance=rgb=>{
+        const channels=rgb.map(value=>{
+          const c=value/255;
+          return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);
+        });
+        return .2126*channels[0]+.7152*channels[1]+.0722*channels[2];
+      };
+      const root=getComputedStyle(document.documentElement);
+      const surfaces=['--surface','--surface-2'];
+      const names=['--text','--muted','--primary','--accent','--success','--danger'];
+      return surfaces.flatMap(surfaceName=>{
+        const surface=parse(root.getPropertyValue(surfaceName).trim());
+        return names.map(name=>{
+          const foreground=parse(root.getPropertyValue(name).trim());
+          if(!surface||!foreground)return {name:name+' on '+surfaceName,ratio:0};
+          const a=luminance(foreground),b=luminance(surface);
+          return {name:name+' on '+surfaceName,ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+        });
+      });
+    });
+  };
+  for(const theme of ['light','dark','black']){
+    await page.locator('html').evaluate((el,value)=>el.dataset.theme=value,theme);
+    const results=await audit();
+    for(const result of results){
+      expect(result.ratio,theme+' '+result.name+' contrast').toBeGreaterThanOrEqual(4.5);
+    }
+  }
+});
+
+test('primary learning forms expose programmatic labels',async({page})=>{
+  const audit=async route=>{
+    const issues=await page.evaluate(()=>{
+      const visible=el=>!el.hidden&&el.getAttribute('aria-hidden')!=='true'&&el.getClientRects().length>0;
+      const labelledText=el=>{
+        const ids=(el.getAttribute('aria-labelledby')||'').split(/\\s+/).filter(Boolean);
+        return ids.map(id=>document.getElementById(id)?.textContent||'').join(' ').trim();
+      };
+      const hasName=el=>(el.getAttribute('aria-label')||'').trim()||labelledText(el)||(el.labels&&[...el.labels].map(label=>label.textContent||'').join(' ').trim())||(el.innerText||el.textContent||'').trim()||(el.getAttribute('title')||'').trim();
+      const controls=[...document.querySelectorAll('input,select,textarea')].filter(el=>visible(el)&&el.type!=='hidden');
+      const buttons=[...document.querySelectorAll('button,[role=button]')].filter(visible);
+      const links=[...document.querySelectorAll('a[href]')].filter(visible);
+      const images=[...document.querySelectorAll('img')].filter(visible);
+      return {
+        controls:controls.filter(el=>!hasName(el)).map(el=>({tag:el.tagName,type:el.type||'',id:el.id,placeholder:el.getAttribute('placeholder')||''})),
+        buttons:buttons.filter(el=>!hasName(el)).map(el=>({tag:el.tagName,id:el.id,action:el.getAttribute('data-a')||''})),
+        links:links.filter(el=>!hasName(el)).map(el=>({href:el.getAttribute('href')||''})),
+        images:images.filter(el=>!el.hasAttribute('alt')).map(el=>({src:el.getAttribute('src')||''}))
+      };
+    });
+    expect(issues,route+' has accessibility naming defects').toEqual({controls:[],buttons:[],links:[],images:[]});
+  };
+  await audit('home');
+  for(const route of ['settings','stats','studio','learning','community']){
+    await page.locator('#nav [data-a='+route+']').click();
+    await audit(route);
+  }
+  await page.locator('#nav [data-a=home]').click();
+  await page.fill('#nl','Accessible labels');
+  await page.locator('[data-a=newlist]').click();
+  await audit('dictionary');
+  await page.fill('#sq','cat');
+  await page.locator('[data-a=addone][data-v=cat]').click();
+  await page.locator('.add-page [data-a=open]').first().click();
+  await page.locator('[data-a=quiz][data-m=test]').click();
+  await audit('quiz');
+});
+
+
+test('offline startup keeps local lists and precached runtime modules available',async({page,context},testInfo)=>{
+  test.skip(testInfo.project.name!=='chromium-desktop','Run the service-worker offline contract once on desktop Chromium.');
+  test.setTimeout(60_000);
+  await page.fill('#nl','Offline resilience');
+  await page.locator('[data-a=newlist]').click();
+  await expect(page.getByText('Offline resilience')).toBeVisible();
+
+  await page.evaluate(async()=>{
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await page.evaluate(async()=>{
+    await navigator.serviceWorker.ready;
+    if(!navigator.serviceWorker.controller){
+      await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));
+    }
+  });
+
+  const cache=await page.evaluate(async()=>{
+    const store=await caches.open('sp-v31');
+    const base=location.href;
+    return {
+      locale:!!(await store.match(new URL('src/i18n/locale-registry.js',base).href)),
+      backup:!!(await store.match(new URL('src/data/backup.js',base).href)),
+      app:!!(await store.match(new URL('app.js',base).href))
+    };
+  });
+  expect(cache).toEqual({locale:true,backup:true,app:true});
+
+  await context.setOffline(true);
+  try{
+    await page.reload();
+    await expect(page.locator('#nl')).toBeVisible();
+    await expect(page.getByText('Offline resilience')).toBeVisible();
+  }finally{
+    await context.setOffline(false);
+  }
+});
+
+
+test('backup export and restore round-trip data and reject malformed files safely',async({page},testInfo)=>{
+  test.skip(testInfo.project.name!=='chromium-desktop','Run backup file interaction once on desktop Chromium.');
+  test.setTimeout(60_000);
+  await page.fill('#nl','Backup recovery');
+  await page.locator('[data-a=newlist]').click();
+  await expect(page.getByText('Backup recovery')).toBeVisible();
+  await page.locator('#nav [data-a=settings]').click();
+
+  const [download]=await Promise.all([
+    page.waitForEvent('download'),
+    page.locator('[data-a=export]').click()
+  ]);
+  const backupPath=await download.path();
+  expect(backupPath).toBeTruthy();
+
+  await page.evaluate(()=>{for(const key of Object.keys(localStorage))if(key.startsWith('sp2_'))localStorage.removeItem(key)});
+  await page.reload();
+  await page.locator('#nav [data-a=settings]').click();
+  const restoredDialog=page.waitForEvent('dialog');
+  await page.locator('#fi').setInputFiles(backupPath);
+  const restored=await restoredDialog;
+  await restored.accept();
+  await page.locator('#nav [data-a=home]').click();
+  await expect(page.getByText('Backup recovery')).toBeVisible();
+
+  await page.locator('#nav [data-a=settings]').click();
+  const invalidDialog=page.waitForEvent('dialog');
+  await page.locator('#fi').setInputFiles({
+    name:'malformed-backup.json',
+    mimeType:'application/json',
+    buffer:Buffer.from('{"records":')
+  });
+  const invalid=await invalidDialog;
+  await invalid.accept();
+  await page.locator('#nav [data-a=home]').click();
+  await expect(page.getByText('Backup recovery')).toBeVisible();
+});
+
+
+test('core workspaces render in every browser project without horizontal overflow',async({page})=>{
+  for(const route of ['stats','settings','studio','learning','community']){
+    await page.locator('#nav [data-a='+route+']').click();
+    const metrics=await page.evaluate(()=>({
+      viewport:document.documentElement.clientWidth,
+      document:document.documentElement.scrollWidth,
+      app:document.querySelector('#app').scrollWidth,
+      appClient:document.querySelector('#app').clientWidth
+    }));
+    expect(metrics.document,route+' page overflow').toBeLessThanOrEqual(metrics.viewport+1);
+    expect(metrics.app,route+' app overflow').toBeLessThanOrEqual(metrics.appClient+1);
+  }
+});
+
+
+test('first-run onboarding is a labelled modal with managed focus',async({page})=>{
+  await page.evaluate(()=>localStorage.removeItem('sp_seen'));
+  await page.reload({waitUntil:'domcontentloaded'});
+  await expect(page.locator('#intro')).toBeVisible();
+  await expect(page.locator('#intro')).toHaveAttribute('role','dialog');
+  await expect(page.locator('#intro')).toHaveAttribute('aria-modal','true');
+  await expect(page.locator('#intro h1')).toContainText('لیست خودت را بساز');
+  await expect(page.locator('#nl')).toBeVisible();
+  await expect(page.locator('#intro [data-a=inext]')).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.locator('#intro [data-a=iclose]')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#intro [data-a=inext]')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#intro')).toBeHidden();
+  await expect(page.locator('#app')).toBeFocused();
+  await expect(page.locator('#app')).not.toHaveAttribute('inert');
+});

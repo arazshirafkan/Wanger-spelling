@@ -5,9 +5,25 @@ const root=path.join(__dirname,'..');
 const js=require('./load.js')();
 const words=fs.readFileSync(path.join(root,'words.txt'),'utf8');
 const els={},handlers={};
-const mkEl=()=>({innerHTML:'',style:{},dataset:{},hidden:false,value:'',textContent:'',children:[],classList:{toggle(){},add(){},remove(){}},focus(){},click(){},appendChild(c){this.children.push(c)},remove(){},setAttribute(){},getContext:()=>new Proxy({},{get:()=>()=>{},set:()=>true}),getBoundingClientRect:()=>({left:0,top:0,width:1,height:1})});
-const q=sel=>els[sel]||(els[sel]=mkEl());
-const document={querySelector:q,querySelectorAll:()=>[],getElementById:id=>q('#'+id),createElement:()=>mkEl(),body:mkEl(),documentElement:mkEl(),addEventListener:(t,f)=>{(handlers[t]=handlers[t]||[]).push(f)}};
+let document;
+const mkEl=()=>{
+  const listeners={},focusable=[mkElBase(),mkElBase()];
+  const el={innerHTML:'',style:{},dataset:{},hidden:false,value:'',textContent:'',children:[],classList:{toggle(){},add(){},remove(){}},
+    addEventListener(type,fn){(listeners[type]=listeners[type]||[]).push(fn)},
+    dispatchEvent(event){for(const fn of listeners[event.type]||[])fn({...event,target:this,currentTarget:this})},
+    querySelector(){return focusable[0]},querySelectorAll(){return this.id==='intro'?focusable:[]},
+    contains(node){return node===this||this.children.includes(node)||focusable.includes(node)},
+    focus(){if(document)document.activeElement=this},click(){},appendChild(child){this.children.push(child)},remove(){},setAttribute(){},removeAttribute(){},
+    getContext:()=>new Proxy({},{get:()=>()=>{},set:()=>true}),getBoundingClientRect:()=>({left:0,top:0,width:1,height:1})};
+  return el;
+};
+function mkElBase(){return {offsetParent:{},type:'button',labels:[],previousElementSibling:null,hasAttribute(){return false},setAttribute(){},focus(){if(document)document.activeElement=this}}}
+const q=sel=>{
+  if(els[sel])return els[sel];
+  if(sel.startsWith('#')&&document?.body?.children){const found=document.body.children.find(el=>el.id===sel.slice(1));if(found)return found}
+  return (els[sel]=mkEl());
+};
+document={activeElement:null,querySelector:q,querySelectorAll:()=>[],getElementById:id=>q('#'+id),createElement:()=>mkEl(),body:mkEl(),documentElement:mkEl(),addEventListener:(t,f)=>{(handlers[t]=handlers[t]||[]).push(f)}};
 const store={},localStorage={getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v)},removeItem:k=>{delete store[k]}};
 const alerts=[],win={},clip=[],printed=[];win.open=()=>({document:{write:h=>printed.push(h),close(){}}});
 const params={document,window:win,localStorage,
@@ -20,6 +36,7 @@ const params={document,window:win,localStorage,
 win.alert=params.alert;win.confirm=params.confirm;win.prompt=params.prompt;
 const fn=new Function(...Object.keys(params),js+"\n;return {H,get:()=>({D,view,Q,lang,lid,pf}),setLang:l=>{lang=l;render()},render,sessions,lists,getL,put,cfg,csvRow,csvq,handleShareText,tr,drawIntro,setIN:v=>{UI_STATE.introStep=v},getWL:()=>WL,loadWL,dictList,searchState:AS}");
 const A=fn(...Object.values(params));
+
 const app=()=>q('#app').innerHTML,tick=ms=>new Promise(r=>setTimeout(r,ms));
 const click=(a,v,m)=>handlers.click[0]({target:{closest:()=>({dataset:{a,v,m}})}});
 const fails=[],ok=(c,m)=>{if(!c)fails.push(m)};

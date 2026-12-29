@@ -18,10 +18,14 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Run unit and smoke tests
@@ -30,23 +34,123 @@ jobs:
         run: npm run test:rules
       - name: Test cloud integration against Firestore Emulator
         run: npm run test:cloud-integration
-      - name: Test live Gemini API when a key is configured
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: npm run test:gemini
 
   e2e:
     name: Browser end-to-end tests
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+    timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
-      - name: Run browser tests
+      - name: Verify pinned Playwright browsers
+        run: |
+          npx playwright --version
+          test -d /ms-playwright
+      - name: Run cross-browser, mobile, accessibility and visual evidence tests
         run: npm run e2e
+      - name: Upload browser audit evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: browser-audit-evidence
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  lighthouse:
+    name: Lighthouse performance and accessibility baseline
+    runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Prepare production-like compressed static assets
+        run: |
+          find . -type f \
+            \( -name '*.js' -o -name '*.css' -o -name '*.html' -o -name '*.json' -o -name '*.svg' -o -name '*.txt' -o -name '*.xml' -o -name '*.webmanifest' \) \
+            -not -path './node_modules/*' -not -path './.git/*' -print0 \
+            | xargs -0 -r -n1 gzip -k -n -9
+      - name: Start local static server
+        run: |
+          npx --yes http-server@14.1.1 . -p 8123 -s --gzip > /tmp/wanger-http.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8123/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/wanger-http.log
+          exit 1
+      - name: Run Lighthouse audit
+        run: |
+          export CHROME_PATH="$(find /ms-playwright -type f -name chrome | grep '/chromium-' | head -n 1)"
+          test -n "$CHROME_PATH"
+          npx --yes lighthouse@12.8.2 http://127.0.0.1:8123/ --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=./lighthouse-report.json
+      - name: Enforce Lighthouse quality budgets
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const report = JSON.parse(fs.readFileSync('lighthouse-report.json', 'utf8'));
+          const budgets = { performance: 0.90, accessibility: 0.95, 'best-practices': 0.95, seo: 0.95 };
+          const rows = Object.entries(budgets).map(([name, minimum]) => {
+            const score = report.categories?.[name]?.score ?? 0;
+            return { name, score, minimum, passed: score >= minimum };
+          });
+          const summary = rows.map(row => `| ${row.name} | ${Math.round(row.score * 100)} | ${Math.round(row.minimum * 100)} | ${row.passed ? 'PASS' : 'FAIL'} |`).join('\n');
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Lighthouse quality budget (mobile)\\n\\n| Category | Score | Minimum | Result |\\n|---|---:|---:|---|\\n${summary}\\n`);
+          console.log(summary);
+          if (rows.some(row => !row.passed)) process.exit(1);
+          NODE
+      - name: Upload Lighthouse report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: lighthouse-audit
+          path: lighthouse-report.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+  safari:
+    name: Native Safari WebDriver smoke
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Enable Safari automation
+        run: sudo safaridriver --enable
+      - name: Start app and Safari WebDriver
+        run: |
+          npx --yes http-server@14.1.1 . -p 8123 -s > /tmp/wanger-safari-http.log 2>&1 &
+          safaridriver --port 4444 > /tmp/wanger-safaridriver.log 2>&1 &
+          for attempt in $(seq 1 45); do
+            if curl --fail --silent http://127.0.0.1:8123/ > /dev/null && curl --fail --silent http://127.0.0.1:4444/status > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/wanger-safari-http.log
+          cat /tmp/wanger-safaridriver.log
+          exit 1
+      - name: Run native Safari smoke and responsive checks
+        run: node tests/safari-smoke.mjs
+      - name: Upload Safari driver diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: safari-driver-diagnostics
+          path: |
+            /tmp/wanger-safari-http.log
+            /tmp/wanger-safaridriver.log
+          if-no-files-found: ignore
+          retention-days: 7

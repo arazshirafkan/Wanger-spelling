@@ -17,12 +17,41 @@
 <title>Wanger Spelling | Vocabulary Learning Platform</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="style.css">
+<script>
+try {
+  const hasLists=Object.keys(localStorage).some(key=>key.startsWith('sp2_')&&Object.keys(JSON.parse(localStorage.getItem(key)||'{}')).some(recordKey=>recordKey.startsWith('L_')));
+  if(localStorage.getItem('sp_seen')==='1'||hasLists)document.documentElement.classList.add('sp-seen');
+} catch {}
+</script>
+<style>
+:root{color-scheme:light;--bg:#f5f7fb;--text:#172033;--muted:#68738a;--primary:#5146e5}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+#intro{position:fixed;inset:0;background:var(--bg);z-index:30;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:28px;text-align:center}
+#intro .big{font-size:76px;line-height:1.2}
+#intro h1{font-size:1.5rem;margin:16px 0 8px}
+#intro p{max-width:36rem;line-height:1.7;margin:0 0 18px}
+#intro button{font:inherit;min-height:44px;border:0;border-radius:12px;padding:10px 18px;margin:6px;cursor:pointer}
+#intro .cta{background:#5146e5;color:#fff}
+#intro .link{background:transparent;color:inherit}
+#intro[hidden],html.sp-seen #intro{display:none!important}
+.skip-link{position:absolute;top:-50px;left:8px;z-index:100}
+.skip-link:focus{top:8px}
+</style>
+<link rel="preload" href="style.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="style.css"></noscript>
 </head>
 <body>
 <a class="skip-link" href="#app">رفتن به محتوا</a>
 <main id="app" tabindex="-1"></main>
 <nav id="nav" aria-label="ناوبری اصلی"></nav>
+<div id="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title" aria-describedby="intro-description">
+  <div class="big" aria-hidden="true">📚</div>
+  <h1 id="intro-title">لیست خودت را بساز</h1>
+  <p class="mut" id="intro-description">کلمه‌ها را تایپ کن یا از فرهنگ لغت اضافه کن.</p>
+  <div aria-hidden="true"><span class="chip" style="opacity:1;margin:2px">•</span><span class="chip" style="opacity:.3;margin:2px">•</span><span class="chip" style="opacity:.3;margin:2px">•</span></div>
+  <button class="cta" data-a="inext">بعدی</button>
+  <button class="link" data-a="iclose">رد کردن</button>
+</div>
 <div id="upd" hidden>نسخه‌ی جدید آماده است <button onclick="location.reload()">به‌روزرسانی</button></div>
 <script type="module" src="app.js"></script>
 </body>
