@@ -18,8 +18,8 @@
   "devDependencies": {
     "@playwright/test": "^1.48.0",
     "http-server": "^14.1.1",
-    "@firebase/rules-unit-testing": "^4.0.1",
-    "firebase": "^11.0.0",
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase": "^13.5.1",
     "firebase-tools": "^16.0.1",
     "@axe-core/playwright": "^4.10.2"
   }
