@@ -101,6 +101,44 @@ async function run() {
       reporterUid: 'alice', targetUid: 'bob', category: 'spam',
     }));
 
+
+    // Public reads must remain limited to explicit, non-sensitive field allowlists.
+    const adminDb = await testEnv.withSecurityRulesDisabled(context => context.firestore());
+    await Promise.all([
+      setDoc(doc(adminDb, 'profiles/public-user'), {
+        uid: 'public-user', username: 'learner', displayName: 'Learner',
+        leaderboardOptIn: false, updatedAt: Date.now(),
+      }),
+      setDoc(doc(adminDb, 'handles/learner'), {
+        uid: 'public-user', username: 'learner', displayName: 'Learner', updatedAt: Date.now(),
+      }),
+      setDoc(doc(adminDb, 'boards/public-user'), {
+        name: 'Learner', w7: 3, xp: 12, weekKey: '2026-12-28', at: Date.now(),
+      }),
+      setDoc(doc(adminDb, 'profiles/private-leak'), {
+        uid: 'private-leak', username: 'leak', displayName: 'Leak',
+        email: 'private@example.com', privateNotes: 'must never be public',
+      }),
+      setDoc(doc(adminDb, 'handles/private-leak'), {
+        uid: 'private-leak', username: 'private-leak', displayName: 'Leak',
+        email: 'private@example.com',
+      }),
+      setDoc(doc(adminDb, 'boards/private-leak'), {
+        name: 'Leak', w7: 1, xp: 1, weekKey: '2026-12-28', at: Date.now(),
+        email: 'private@example.com',
+      }),
+    ]);
+    await assertSucceeds(getDoc(doc(alice, 'profiles/public-user')));
+    await assertSucceeds(getDoc(doc(alice, 'handles/learner')));
+    await assertSucceeds(getDoc(doc(alice, 'boards/public-user')));
+    await assertFails(getDoc(doc(alice, 'profiles/private-leak')));
+    await assertFails(getDoc(doc(alice, 'handles/private-leak')));
+    await assertFails(getDoc(doc(alice, 'boards/private-leak')));
+    const anonymous = testEnv.unauthenticatedContext().firestore();
+    await assertFails(getDoc(doc(anonymous, 'profiles/public-user')));
+    await assertFails(getDoc(doc(anonymous, 'handles/learner')));
+    await assertFails(getDoc(doc(anonymous, 'boards/public-user')));
+
     console.log('Firestore rules tests passed.');
   } finally {
     await testEnv.cleanup();
