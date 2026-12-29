@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-const css = readFileSync(new URL('../premium.css', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
 
 assert.match(html, /href="style\.css"/, 'legacy stylesheet remains linked');
 assert.match(html, /href="premium\.css"/, 'premium layer is linked');
