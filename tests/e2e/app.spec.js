@@ -577,7 +577,11 @@ test('first-run onboarding is a labelled modal with managed focus',async({page})
   await expect(page.locator('#intro h1')).toContainText('لیست خودت را بساز');
   await expect(page.locator('#nl')).toBeVisible();
   await expect(page.locator('#intro [data-a=inext]')).toBeFocused();
-  await page.locator('#intro [data-a=iclose]').click();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.locator('#intro [data-a=iclose]')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#intro [data-a=inext]')).toBeFocused();
+  await page.keyboard.press('Escape');
   await expect(page.locator('#intro')).toBeHidden();
   await expect(page.locator('#app')).toBeFocused();
   await expect(page.locator('#app')).not.toHaveAttribute('inert');
