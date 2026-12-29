@@ -10,6 +10,7 @@ const exists = file => fs.existsSync(path.join(root, file));
 
 const html = read('index.html');
 const app = read('app.js');
+assert.match(app, /firebasejs\/13\.5\.1\//, 'browser Firebase CDN imports must match the patched SDK version');
 const loader = read('tests/load.js');
 const unit = read('tests/unit.test.js');
 const fsrs = read('src/domain/fsrs.js');
