@@ -156,9 +156,9 @@ assert.equal(functionsPkg.engines?.node, '22',
 assert.ok((functionsPkg.dependencies?.['firebase-admin'] || '').startsWith('^14.'), 'Firebase Admin must remain on the patched v14 line');
 assert.ok((functionsPkg.dependencies?.['firebase-functions'] || '').startsWith('^7.'), 'Cloud Functions SDK must remain on the patched v7 line');
 assert.ok((pkg.devDependencies?.['firebase-tools'] || '').startsWith('^16.'),
-  'Firebase CLI must stay on the Node.js 22 / Java 25 compatible major');
-assert.match(workflow, /node-version:\s*22/,
-  'CI must test the Node.js 22 Functions toolchain');
+  'Firebase CLI must stay on the Node.js 24 / Java 25 compatible major');
+assert.match(workflow, /node-version:\s*24/,
+  'CI must use Node.js 24 for root dependencies requiring Node.js 24.12 or newer; Functions deploy separately on nodejs22');
 assert.equal(pkg.devDependencies?.['@playwright/test'], '1.66.1', 'Playwright must match the pinned browser container');
 assert.match(workflow, /mcr\.microsoft\.com\/playwright:v1\.66\.1-noble/, 'browser CI must use the matching prebuilt Playwright image');
 assert.match(workflow, /java-version:\s*'25'/,
