@@ -17,7 +17,7 @@ Elevate Wanger Spelling from a functional learning utility into a polished, inte
 - No deployment, release, or merge into main as part of this branch.
 
 ## Approaches considered
-1. Premium additive redesign (chosen): introduce a dedicated premium.css layer after the existing stylesheet, preserving the existing component contracts and making visual rollback simple.
+1. Premium additive redesign (chosen): append a dedicated premium visual layer to the existing stylesheet, preserving the existing component contracts and making visual rollback simple.
 2. Rewrite the current stylesheet: broader visual control but higher regression risk and merge conflict risk with the open dictionary work.
 3. Rebuild the UI in a framework: unnecessary for a visual upgrade and would increase migration cost without improving the learning product itself.
 
@@ -35,7 +35,7 @@ Elevate Wanger Spelling from a functional learning utility into a polished, inte
 - Leave PR #26 (lexical dictionary database) untouched. This branch is based on main and intentionally avoids files modified by PR #26.
 
 ## Acceptance criteria
-- Premium stylesheet loads after the current stylesheet.
+- Premium visual layer is appended to the stylesheet already linked and precached by the PWA service worker.
 - Existing app selectors receive the new visual treatment without requiring JavaScript changes.
 - RTL/LTR, narrow/wide layouts, keyboard focus, and reduced-motion behavior are explicitly covered by CSS contracts.
 - The new UI contract test runs in a dedicated GitHub Actions workflow.
