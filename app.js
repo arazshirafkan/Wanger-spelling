@@ -1,5 +1,6 @@
 import {TXT} from './i18n.js';
 import {LOCALES, resolveLocale, formatLocaleNumber, formatLocaleDate} from './src/i18n/locale-registry.js';
+import {createBackup, parseBackup, mergeBackup} from './src/data/backup.js';
 import {SENT,DICT,MEAN} from './data.js';
 import {fsrs, retrievability} from './src/domain/fsrs.js';
 import {isQuizAnswerCorrect, makeMissingPattern, scrambleWord} from './src/domain/quiz.js';
@@ -741,7 +742,7 @@ const H={
   next(){const q=Q;if(!q.ch&&cfg().bee&&!q.ok&&q.res.filter(r=>!r.ok).length>=(cfg().lives||1)){finish();return}q.i++;q.fb=false;q.hint=false;q.tr='';q.nt='';q.t='';q.st=undefined;q.t0=0;if(q.i>=q.words.length){finish();return}
     q.words.slice(q.i,q.i+4).forEach(info);render();say(q.words[q.i])},
   retry(){begin(Q.listId,Q.res.filter(r=>!r.ok).map(r=>r.w),0,[],Q.map,Q.mode)},
-  export(){localStorage.setItem('sp_bk',Date.now());const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='spelling-backup-'+day(Date.now())+'.json';a.click()},
+  export(){localStorage.setItem('sp_bk',Date.now());const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([createBackup(D)],{type:'application/json'}));a.download='spelling-backup-'+day(Date.now())+'.json';a.click()},
   imp(){$('#fi').click()},csv(){$('#cf').click()}
 };
 const LEARN=initLearning({get,put,lists,getL,sessions,begin,info,say,tts,sched,retrievability,esc,U,tr,toast,lang:()=>lang,logger,render,setView:v=>{view=v}});
@@ -766,9 +767,7 @@ document.addEventListener('change',e=>{
     mergeWL(lines);XW=[...new Set([...XW,...lines])];try{await dbSet('xwords',XW)}catch(e){}toast('✓ '+(WL.length-n0)+' کلمه');render()})}
   else if(t.id==='of'&&t.files[0])ocrRun(t.files[0]);
   else if(t.id==='cf'&&t.files[0]){const r=new FileReader(),l=getL(lid);r.onload=()=>{r.result.split(/\r?\n/).forEach(ln=>{const p=csvRow(ln);addTo(l,p[0],p[1])});put('L_'+l.id,l);render()};r.readAsText(t.files[0])}
-  else if(t.id==='fi'&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);let n=0;
-    for(const k in o)if(o[k]&&typeof o[k].u==='number'&&(!D[k]||o[k].u>D[k].u)){D[k]=o[k];n++;push(k)}
-    persist();alert(n+' مورد بازیابی شد');render()}catch(x){alert('فایل نامعتبر است')}};r.readAsText(t.files[0])}
+  else if(t.id==='fi'&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const incoming=parseBackup(r.result),merged=mergeBackup(D,incoming);D=merged.records;merged.updatedKeys.forEach(push);persist();alert(merged.updatedKeys.length+' مورد بازیابی شد');render()}catch(x){alert('فایل پشتیبان نامعتبر است: '+x.message)}};r.readAsText(t.files[0])}
 });
 const recordingStore=createRecordingStore({getAllValues:indexedDbGetAll,getAllKeys:indexedDbGetAllKeys,putValue:indexedDbPut,deleteValue:indexedDbDelete,createObjectURL:blob=>URL.createObjectURL(blob)});
 const {recs}=recordingStore;let mr=null;
