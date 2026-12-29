@@ -125,8 +125,8 @@ assert.match(loader, /i18n\.js/);
 assert.match(loader, /data\.js/);
 assert.match(loader, /src\/domain\/fsrs\.js/);
 assert.match(loader, /app\.js/);
-assert.match(unit, /parts\\.localeRegistry/);
-assert.match(unit, /parts\\.backup/);
+assert.match(unit, /parts\.localeRegistry/);
+assert.match(unit, /parts\.backup/);
 assert.ok(unit.includes("require('./load.js')"),
   'characterization tests must continue to use the compatibility loader until migrated deliberately');
 
