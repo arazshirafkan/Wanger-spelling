@@ -338,7 +338,8 @@ test('locale switching updates document language and writing direction',async({p
   await expect(root).toHaveAttribute('dir','rtl');
 });
 
-test('primary workspaces preserve landmarks and avoid horizontal overflow',async({page})=>{
+test('primary workspaces preserve landmarks and avoid horizontal overflow',async({page},testInfo)=>{
+  test.skip(testInfo.project.name!=='chromium-desktop','Run the exhaustive viewport matrix once; other browser projects retain core-route responsive smoke coverage.');
   const viewports=[{width:360,height:800},{width:390,height:844},{width:768,height:1024},{width:1024,height:900},{width:1440,height:1000}];
   const routes=['stats','settings','studio','learning','community','home'];
   await expect(page.locator('main#app')).toBeVisible();
@@ -549,4 +550,19 @@ test('backup export and restore round-trip data and reject malformed files safel
   await invalid.accept();
   await page.locator('#nav [data-a=home]').click();
   await expect(page.getByText('Backup recovery')).toBeVisible();
+});
+
+
+test('core workspaces render in every browser project without horizontal overflow',async({page})=>{
+  for(const route of ['stats','settings','studio','learning','community']){
+    await page.locator('#nav [data-a='+route+']').click();
+    const metrics=await page.evaluate(()=>({
+      viewport:document.documentElement.clientWidth,
+      document:document.documentElement.scrollWidth,
+      app:document.querySelector('#app').scrollWidth,
+      appClient:document.querySelector('#app').clientWidth
+    }));
+    expect(metrics.document,route+' page overflow').toBeLessThanOrEqual(metrics.viewport+1);
+    expect(metrics.app,route+' app overflow').toBeLessThanOrEqual(metrics.appClient+1);
+  }
 });
