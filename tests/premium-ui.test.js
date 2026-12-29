@@ -8,18 +8,17 @@ const app = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
 assert.match(html, /href="style\.css"/, 'shared stylesheet remains linked');
 assert.ok(!html.includes('premium.css'), 'no extra stylesheet request is required for offline mode');
 
-// The visual layer must target real, currently rendered app components.
 for (const token of ['class="hero"', 'class="card', 'class=qtop', 'class="card qcard', 'class="fbp']) {
-  assert.ok(app.includes(token), \`application markup includes \${token}\`);
+  assert.ok(app.includes(token), 'application markup includes ' + token);
 }
 for (const selector of ['.hero', '.card', 'nav#nav', '.qtop', '.qcard', '.fbp', '#sheet .sh', '#toast', '#intro']) {
-  assert.ok(css.includes(selector), \`premium visual contract styles \${selector}\`);
+  assert.ok(css.includes(selector), 'premium visual contract styles ' + selector);
 }
 for (const token of ['--premium-radius', '--premium-glow', '--premium-ease']) {
-  assert.ok(css.includes(token), \`premium design token \${token} exists\`);
+  assert.ok(css.includes(token), 'premium design token ' + token + ' exists');
 }
 for (const animation of ['premium-page-in', 'premium-card-in', 'premium-float', 'premium-orbit']) {
-  assert.ok(css.includes(\`@keyframes \${animation}\`), \`animation \${animation} is defined\`);
+  assert.ok(css.includes('@keyframes ' + animation), 'animation ' + animation + ' is defined');
 }
 assert.match(css, /prefers-reduced-motion:\s*reduce/, 'reduced-motion preference is respected');
 assert.match(css, /:focus-visible/, 'keyboard focus styling is retained');
