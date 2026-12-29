@@ -20,6 +20,7 @@ const params={document,window:win,localStorage,
 win.alert=params.alert;win.confirm=params.confirm;win.prompt=params.prompt;
 const fn=new Function(...Object.keys(params),js+"\n;return {H,get:()=>({D,view,Q,lang,lid,pf}),setLang:l=>{lang=l;render()},render,sessions,lists,getL,put,cfg,csvRow,csvq,handleShareText,tr,drawIntro,setIN:v=>{UI_STATE.introStep=v},getWL:()=>WL,loadWL,dictList,searchState:AS}");
 const A=fn(...Object.values(params));
+A.setLang('en');console.log('I18N_PROBE',JSON.stringify([A.tr('روز پیاپی'),A.tr('خانه'),A.tr('سطح'),A.tr('پروفایل اصلی')]));A.setLang('fa');
 const app=()=>q('#app').innerHTML,tick=ms=>new Promise(r=>setTimeout(r,ms));
 const click=(a,v,m)=>handlers.click[0]({target:{closest:()=>({dataset:{a,v,m}})}});
 const fails=[],ok=(c,m)=>{if(!c)fails.push(m)};
