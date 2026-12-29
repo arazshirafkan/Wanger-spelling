@@ -31,8 +31,8 @@ jobs:
       - name: Install root dependencies
         run: npm install --no-audit --no-fund
       - name: Audit root dependencies
-        run: npm audit --audit-level=high
+        run: npm audit --audit-level=moderate
       - name: Install Cloud Functions dependencies
         run: npm --prefix functions install --no-audit --no-fund
       - name: Audit Cloud Functions dependencies
-        run: npm --prefix functions audit --audit-level=high
+        run: npm --prefix functions audit --audit-level=moderate
