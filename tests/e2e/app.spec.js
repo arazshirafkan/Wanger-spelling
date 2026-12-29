@@ -493,7 +493,7 @@ test('offline startup keeps local lists and precached runtime modules available'
   });
 
   const cache=await page.evaluate(async()=>{
-    const store=await caches.open('sp-v28');
+    const store=await caches.open('sp-v29');
     const base=location.href;
     return {
       locale:!!(await store.match(new URL('src/i18n/locale-registry.js',base).href)),
