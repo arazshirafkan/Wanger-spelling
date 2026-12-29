@@ -14,7 +14,7 @@ Scope: source review of Firestore rules, callable functions, local persistence a
 
 ## Risks and unverified areas
 
-1. `profiles/{uid}` and `boards/{uid}` allow authenticated reads. This is intentional only if their server-written payloads remain strictly public/minimal and leaderboard opt-in is enforced at every write path. Audit every callable writer and test fields, not only collection permissions.
+1. `profiles/{uid}`, `handles/{username}` and `boards/{uid}` are intentionally readable by authenticated users, but read rules now enforce explicit public-field allowlists. Emulator tests seed documents containing email/privateNotes and assert those reads are denied. This limits accidental exposure if a future server writer adds private fields.
 2. The current cloud integration test simulates a second authenticated context for the same UID in the Firestore emulator. It does not prove real-device offline conflict resolution, simultaneous writes, account switching, token expiry or production latency.
 3. The browser local-storage and IndexedDB tests do not yet prove backup corruption recovery, interrupted restore rollback, quota exhaustion, private browsing behaviour or browser storage eviction.
 4. No independent penetration test, dependency vulnerability triage, CSP review, secret scan report or production IAM review is claimed here.
@@ -23,8 +23,8 @@ Scope: source review of Firestore rules, callable functions, local persistence a
 
 ## Required hardening tests
 
-- Add unauthenticated and cross-user read/write denial tests for every private collection.
-- Seed public profile/leaderboard documents with deliberately sensitive fields and verify that writers reject or strip them.
+- Expand unauthenticated and cross-user read/write denial tests to every private collection.
+- Keep the new public-document allowlist tests and add callable-level payload validation for every future profile/leaderboard writer.
 - Exercise every callable with missing auth, malformed IDs, oversized payloads, replayed attempts, rate-limit boundaries and unauthorized ownership.
 - Test two clients editing the same list offline, reconnect ordering, duplicate events, stale writes and account switching.
 - Test backup import with malformed JSON, unsupported schema versions, duplicate IDs, partial files and quota/storage failures; ensure failed restores leave the previous data intact.
