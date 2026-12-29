@@ -4,21 +4,33 @@ if (!key) {
   process.exit(0);
 }
 
-const RETRYABLE_STATUSES = new Set([429, 500, 502, 503, 504]);
+const RETRYABLE_STATUSES = new Set([408, 429, 500, 502, 503, 504]);
 const MAX_ATTEMPTS = 4;
+const REQUEST_TIMEOUT_MS = 20_000;
 
 async function fetchWithTransientRetry(url, options = {}) {
-  let response;
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
-    response = await fetch(url, options);
-    if (response.ok || !RETRYABLE_STATUSES.has(response.status) || attempt === MAX_ATTEMPTS) {
-      return response;
+    try {
+      const response = await fetch(url, {
+        ...options,
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      });
+      if (response.ok || !RETRYABLE_STATUSES.has(response.status) || attempt === MAX_ATTEMPTS) {
+        return response;
+      }
+      const delayMs = 1000 * (2 ** (attempt - 1));
+      console.warn('Gemini temporarily unavailable (HTTP ' + response.status + '); retrying attempt ' + (attempt + 1) + '/' + MAX_ATTEMPTS + ' after ' + delayMs + 'ms.');
+      await new Promise(resolve => setTimeout(resolve, delayMs));
+    } catch (error) {
+      if (attempt === MAX_ATTEMPTS) {
+        throw new Error('Gemini request failed after ' + MAX_ATTEMPTS + ' attempts (' + (error?.name || 'network error') + ').');
+      }
+      const delayMs = 1000 * (2 ** (attempt - 1));
+      console.warn('Gemini request timed out or encountered a network error; retrying attempt ' + (attempt + 1) + '/' + MAX_ATTEMPTS + ' after ' + delayMs + 'ms.');
+      await new Promise(resolve => setTimeout(resolve, delayMs));
     }
-    const delayMs = 1000 * (2 ** (attempt - 1));
-    console.warn('Gemini temporarily unavailable (HTTP ' + response.status + '); retrying attempt ' + (attempt + 1) + '/' + MAX_ATTEMPTS + ' after ' + delayMs + 'ms.');
-    await new Promise(resolve => setTimeout(resolve, delayMs));
   }
-  return response;
+  throw new Error('Gemini request exhausted retry attempts.');
 }
 
 async function main() {
