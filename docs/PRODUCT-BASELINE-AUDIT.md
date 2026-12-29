@@ -48,6 +48,12 @@ Primary navigation currently exposes Home, Smart Learning, Studio, Today, Commun
 
 ## Risks to resolve
 
+### P1 — Cross-PR integration order
+
+PR #26 (structured lexical dictionary) and PR #28 (world-class quality programme) both modify `app.js`, `package.json`, `README.md`, and `tests/architecture.test.js`. PR #26 is based on an older base commit. Both PRs currently remain separate and untouched by this audit. When the owner authorizes integration, reconcile/merge the dictionary PR first, then rebase the quality branch onto the updated `main`, resolve the shared-file changes deliberately, and rerun the complete CI suite. Do not merge PR #28 against the old base before this reconciliation.
+
+
+
 ### P1 — Internationalization architecture
 Adding dozens of locales to a Persian-source string replacement mechanism would create translation, pluralization, date/number, typography and QA risks. First build a proper locale layer and translation-key inventory. Do not promise 100 languages until each advertised locale has a complete, reviewed experience.
 
