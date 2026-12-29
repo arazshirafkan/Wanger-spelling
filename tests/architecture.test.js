@@ -170,6 +170,7 @@ for (const file of [
   'src/domain/statistics.js',
   'tests/smoke.test.js',
   'tests/e2e/app.spec.js',
+  'tests/safari-smoke.mjs',
   'tests/firestore.rules.test.js',
   'tests/load.js',
   'docs/ARCHITECTURE.md'
