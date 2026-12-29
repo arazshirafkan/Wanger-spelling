@@ -103,31 +103,33 @@ async function run() {
 
 
     // Public reads must remain limited to explicit, non-sensitive field allowlists.
-    const adminDb = await testEnv.withSecurityRulesDisabled(context => context.firestore());
-    await Promise.all([
-      setDoc(doc(adminDb, 'profiles/public-user'), {
-        uid: 'public-user', username: 'learner', displayName: 'Learner',
-        leaderboardOptIn: false, updatedAt: Date.now(),
-      }),
-      setDoc(doc(adminDb, 'handles/learner'), {
-        uid: 'public-user', username: 'learner', displayName: 'Learner', updatedAt: Date.now(),
-      }),
-      setDoc(doc(adminDb, 'boards/public-user'), {
-        name: 'Learner', w7: 3, xp: 12, weekKey: '2026-12-28', at: Date.now(),
-      }),
-      setDoc(doc(adminDb, 'profiles/private-leak'), {
-        uid: 'private-leak', username: 'leak', displayName: 'Leak',
-        email: 'private@example.com', privateNotes: 'must never be public',
-      }),
-      setDoc(doc(adminDb, 'handles/private-leak'), {
-        uid: 'private-leak', username: 'private-leak', displayName: 'Leak',
-        email: 'private@example.com',
-      }),
-      setDoc(doc(adminDb, 'boards/private-leak'), {
-        name: 'Leak', w7: 1, xp: 1, weekKey: '2026-12-28', at: Date.now(),
-        email: 'private@example.com',
-      }),
-    ]);
+    await testEnv.withSecurityRulesDisabled(async context => {
+      const adminDb = context.firestore();
+      await Promise.all([
+        setDoc(doc(adminDb, 'profiles/public-user'), {
+          uid: 'public-user', username: 'learner', displayName: 'Learner',
+          leaderboardOptIn: false, updatedAt: Date.now(),
+        }),
+        setDoc(doc(adminDb, 'handles/learner'), {
+          uid: 'public-user', username: 'learner', displayName: 'Learner', updatedAt: Date.now(),
+        }),
+        setDoc(doc(adminDb, 'boards/public-user'), {
+          name: 'Learner', w7: 3, xp: 12, weekKey: '2026-12-28', at: Date.now(),
+        }),
+        setDoc(doc(adminDb, 'profiles/private-leak'), {
+          uid: 'private-leak', username: 'leak', displayName: 'Leak',
+          email: 'private@example.com', privateNotes: 'must never be public',
+        }),
+        setDoc(doc(adminDb, 'handles/private-leak'), {
+          uid: 'private-leak', username: 'private-leak', displayName: 'Leak',
+          email: 'private@example.com',
+        }),
+        setDoc(doc(adminDb, 'boards/private-leak'), {
+          name: 'Leak', w7: 1, xp: 1, weekKey: '2026-12-28', at: Date.now(),
+          email: 'private@example.com',
+        }),
+      ]);
+    });
     await assertSucceeds(getDoc(doc(alice, 'profiles/public-user')));
     await assertSucceeds(getDoc(doc(alice, 'handles/learner')));
     await assertSucceeds(getDoc(doc(alice, 'boards/public-user')));
