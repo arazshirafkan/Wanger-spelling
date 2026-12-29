@@ -27,6 +27,7 @@ const socialActions = read('src/community/social-actions.js');
 const localStorageModule = read('src/data/local-storage.js');
 const indexedDbModule = read('src/data/indexed-db.js');
 const recordingStore = read('src/data/recording-store.js');
+const backupModule = read('src/data/backup.js');
 const localeRegistry = read('src/i18n/locale-registry.js');
 const studio = read('studio.js');
 const stateTests = read('tests/state.test.js');
@@ -86,6 +87,13 @@ assert.ok(app.includes("from './src/data/local-storage.js'"));
 assert.ok(app.includes("from './src/data/indexed-db.js'"));
 assert.ok(app.includes("from './src/data/recording-store.js'"));
 assert.ok(app.includes("from './src/i18n/locale-registry.js'"));
+assert.ok(app.includes("from './src/data/backup.js'"));
+assert.match(backupModule, /export function createBackup/);
+assert.match(backupModule, /export function parseBackup/);
+assert.match(backupModule, /export function mergeBackup/);
+assert.ok(loader.includes('src/data/backup.js'));
+assert.match(serviceWorker, /src\/data\/backup\.js/);
+assert.match(serviceWorker, /const C='sp-v27'/);
 assert.match(localeRegistry, /export const LOCALES/);
 assert.match(localeRegistry, /export function resolveLocale/);
 assert.match(localeRegistry, /export function formatLocaleNumber/);
@@ -158,6 +166,7 @@ for (const file of [
   'src/data/local-storage.js',
   'src/data/indexed-db.js',
   'src/data/recording-store.js',
+  'src/data/backup.js',
   'src/i18n/locale-registry.js',
   'src/domain/statistics.js',
   'tests/smoke.test.js',
