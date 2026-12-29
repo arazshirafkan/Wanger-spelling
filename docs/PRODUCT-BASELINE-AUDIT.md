@@ -96,7 +96,7 @@ Verified head: `fd657e12e1a1c04c5f06976b918f47d44d5b7436`
 - The live Gemini integration test was skipped because `GEMINI_API_KEY` is not configured. This is not a pass for the live Gemini service.
 - These results apply to the isolated PR branch, not to `main`; no merge or production deployment was performed.
 
-This is stronger automated evidence, but it still does not replace full WCAG/axe review, screen-reader testing, cross-browser validation, or real screenshot review of the deployed product.
+This was the earlier baseline. New axe, Firefox/WebKit/mobile and screenshot-evidence checks have since been added; their latest CI result must be reviewed before claiming completion. Automated screenshots are not yet a human visual sign-off or deployed-site audit.
 
 ## Audit conclusion
 
