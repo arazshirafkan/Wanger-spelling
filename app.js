@@ -149,62 +149,8 @@ function say(w){const m=wordMeta(w)||{};let pv=m.pv||(cfg().voice?'dev':cfg().pr
 async function initCloud(){
   if(!FIREBASE_CONFIG)return;
   const B='https://www.gstatic.com/firebasejs/13.5.1/';
-  const authReady=Promise.all([
-    import(B+'firebase-app.js'),
-    import(B+'firebase-auth.js')
-  ]).then(([App,A])=>{const app=App.initializeApp(FIREBASE_CONFIG);return {app,A,auth:A.getAuth(app)}});
-  let firestorePromise,functionsPromise,unsub,unsubIn;
-  const ensureFunctions=()=>{
-    if(!functionsPromise)functionsPromise=authReady.then(({app})=>
-      import(B+'firebase-functions.js').then(CF=>({CF,functions:CF.getFunctions(app,'us-central1')})));
-    return functionsPromise;
-  };
-  const ensureFirestore=()=>{
-    if(!firestorePromise)firestorePromise=authReady.then(({app})=>
-      import(B+'firebase-firestore.js').then(F=>{
-        const db=F.getFirestore(app);
-        const call=name=>(...args)=>ensureFunctions().then(({CF,functions})=>CF.httpsCallable(functions,name)(...args));
-        const social=createSocialClient({db,firestore:F,call,getUid:()=>user?.uid});
-        return {F,db,social};
-      }));
-    return firestorePromise;
-  };
-  const withSocial=name=>(...args)=>ensureFirestore().then(({social})=>social[name](...args));
-  const callFunction=async(name,payload)=>{
-    const {CF,functions}=await ensureFunctions();
-    return CF.httpsCallable(functions,name)(payload).then(result=>result.data);
-  };
-  cloud={
-    login:async()=>{const {A,auth}=await authReady,p=new A.GoogleAuthProvider();try{await A.signInWithPopup(auth,p)}catch(e){if(/popup|operation-not-supported/.test(e.code))A.signInWithRedirect(auth,p);else alert(e.message)}},
-    logout:async()=>{const {A,auth}=await authReady;return A.signOut(auth)},
-    send:async(to,p)=>{const {F,db}=await ensureFirestore();return F.addDoc(F.collection(db,'shares'),{to,fromUid:user.uid,from:user.email,name:p.name,words:p.words,status:'pending',at:Date.now()})},
-    drop:async id=>{const {F,db}=await ensureFirestore();return F.deleteDoc(F.doc(db,'shares',id)).catch(console.error)},
-    pub:o=>callFunction('setLeaderboardOptIn',{enabled:true,name:o.name}),
-    unpub:()=>callFunction('setLeaderboardOptIn',{enabled:false}),
-    board:async()=>{const {F,db}=await ensureFirestore();const d=new Date(),day=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-day);const weekKey=d.toISOString().slice(0,10);return F.getDocs(F.query(F.collection(db,'boards'),F.where('weekKey','==',weekKey),F.limit(100)))},
-    chNew:async o=>{const {F,db}=await ensureFirestore();return F.addDoc(F.collection(db,'challenges'),o)},
-    chGet:async id=>{const {F,db}=await ensureFirestore();return F.getDoc(F.doc(db,'challenges',id))},
-    chStart:id=>callFunction('startChallenge',{challengeId:id}),
-    chScore:(id,o)=>callFunction('submitChallengeScore',{challengeId:id,attemptId:o.attemptId,answers:o.answers,name:o.name}),
-    setProfile:withSocial('setProfile'),
-    searchProfile:withSocial('searchProfile'),
-    sendFriend:withSocial('sendFriend'),
-    respondFriend:withSocial('respondFriend'),
-    reportUser:withSocial('reportUser'),
-    listReports:withSocial('listReports'),
-    resolveReport:withSocial('resolveReport'),
-    markNotificationRead:withSocial('markNotificationRead'),
-    socialLoad:withSocial('load'),
-    push:async(k,d)=>{
-      const {F,db}=await ensureFirestore();
-      return F.setDoc(F.doc(db,'users',user.uid,'items',k),{v:JSON.stringify(d.v),u:d.u})
-        .then(()=>{SYNC.last=Date.now();SYNC.err=false})
-        .catch(e=>{SYNC.err=true;logger.error('cloud.sync.write',e)});
-    }
-  };
-  const {A,auth}=await authReady;
-  A.getRedirectResult(auth).catch(()=>{});
-  A.onAuthStateChanged(auth,async u=>{
+  let authPromise,firestorePromise,functionsPromise,unsub,unsubIn;
+  async function handleAuth(u){
     if(unsub){unsub();unsub=null}
     if(unsubIn){unsubIn();unsubIn=null}
     if(u){
@@ -230,7 +176,73 @@ async function initCloud(){
       }catch(error){SYNC.err=true;logger.error('cloud.sync.initialize',error)}
     }else{user=null;moderator=false;Q=null;INBOX=[];view='home';loadNS('guest')}
     if(view!=='quiz')render();
-  });
+  }
+  const ensureAuth=()=>{
+    if(!authPromise)authPromise=Promise.all([
+      import(B+'firebase-app.js'),
+      import(B+'firebase-auth.js')
+    ]).then(([App,A])=>{
+      const app=App.initializeApp(FIREBASE_CONFIG),auth=A.getAuth(app);
+      A.getRedirectResult(auth).catch(()=>{});
+      A.onAuthStateChanged(auth,handleAuth);
+      return {app,A,auth};
+    });
+    return authPromise;
+  };
+  const ensureFunctions=()=>{
+    if(!functionsPromise)functionsPromise=ensureAuth().then(({app})=>
+      import(B+'firebase-functions.js').then(CF=>({CF,functions:CF.getFunctions(app,'us-central1')})));
+    return functionsPromise;
+  };
+  const ensureFirestore=()=>{
+    if(!firestorePromise)firestorePromise=ensureAuth().then(({app})=>
+      import(B+'firebase-firestore.js').then(F=>{
+        const db=F.getFirestore(app);
+        const call=name=>(...args)=>ensureFunctions().then(({CF,functions})=>CF.httpsCallable(functions,name)(...args));
+        const social=createSocialClient({db,firestore:F,call,getUid:()=>user?.uid});
+        return {F,db,social};
+      }));
+    return firestorePromise;
+  };
+  const withSocial=name=>(...args)=>ensureFirestore().then(({social})=>social[name](...args));
+  const callFunction=async(name,payload)=>{
+    const {CF,functions}=await ensureFunctions();
+    return CF.httpsCallable(functions,name)(payload).then(result=>result.data);
+  };
+  cloud={
+    login:async()=>{const {A,auth}=await ensureAuth(),p=new A.GoogleAuthProvider();try{await A.signInWithPopup(auth,p)}catch(e){if(/popup|operation-not-supported/.test(e.code))A.signInWithRedirect(auth,p);else alert(e.message)}},
+    logout:async()=>{const {A,auth}=await ensureAuth();return A.signOut(auth)},
+    send:async(to,p)=>{const {F,db}=await ensureFirestore();return F.addDoc(F.collection(db,'shares'),{to,fromUid:user.uid,from:user.email,name:p.name,words:p.words,status:'pending',at:Date.now()})},
+    drop:async id=>{const {F,db}=await ensureFirestore();return F.deleteDoc(F.doc(db,'shares',id)).catch(console.error)},
+    pub:o=>callFunction('setLeaderboardOptIn',{enabled:true,name:o.name}),
+    unpub:()=>callFunction('setLeaderboardOptIn',{enabled:false}),
+    board:async()=>{const {F,db}=await ensureFirestore();const d=new Date(),day=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-day);const weekKey=d.toISOString().slice(0,10);return F.getDocs(F.query(F.collection(db,'boards'),F.where('weekKey','==',weekKey),F.limit(100)))},
+    chNew:async o=>{const {F,db}=await ensureFirestore();return F.addDoc(F.collection(db,'challenges'),o)},
+    chGet:async id=>{const {F,db}=await ensureFirestore();return F.getDoc(F.doc(db,'challenges',id))},
+    chStart:id=>callFunction('startChallenge',{challengeId:id}),
+    chScore:(id,o)=>callFunction('submitChallengeScore',{challengeId:id,attemptId:o.attemptId,answers:o.answers,name:o.name}),
+    setProfile:withSocial('setProfile'),
+    searchProfile:withSocial('searchProfile'),
+    sendFriend:withSocial('sendFriend'),
+    respondFriend:withSocial('respondFriend'),
+    reportUser:withSocial('reportUser'),
+    listReports:withSocial('listReports'),
+    resolveReport:withSocial('resolveReport'),
+    markNotificationRead:withSocial('markNotificationRead'),
+    socialLoad:withSocial('load'),
+    push:async(k,d)=>{
+      const {F,db}=await ensureFirestore();
+      return F.setDoc(F.doc(db,'users',user.uid,'items',k),{v:JSON.stringify(d.v),u:d.u})
+        .then(()=>{SYNC.last=Date.now();SYNC.err=false})
+        .catch(e=>{SYNC.err=true;logger.error('cloud.sync.write',e)});
+    }
+  };
+  const startAuth=()=>ensureAuth().catch(error=>logger.error('firebase.init',error));
+  if(typeof window!=='undefined'){
+    window.addEventListener('pointerdown',startAuth,{once:true,passive:true});
+    window.addEventListener('keydown',startAuth,{once:true});
+    setTimeout(startAuth,5000);
+  }
 }
 
 // ===== Views =====
