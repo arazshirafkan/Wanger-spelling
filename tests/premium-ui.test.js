@@ -23,7 +23,7 @@ for (const animation of ['premium-page-in', 'premium-card-in', 'premium-float', 
 assert.match(css, /prefers-reduced-motion:\s*reduce/, 'reduced-motion preference is respected');
 assert.match(css, /:focus-visible/, 'keyboard focus styling is retained');
 assert.match(css, /inset-inline-start|inset-inline-end|border-inline-start/, 'logical properties support RTL and LTR');
-assert.match(css, /html\\[dir="rtl"\\] h1/, 'RTL typography avoids negative tracking');
+assert.ok(css.includes('html[dir="rtl"] h1'), 'RTL typography avoids negative tracking');
 assert.ok(css.includes('#087f78'), 'hero gradient uses a high-contrast teal stop');
 assert.match(css, /hover:\s*hover.*pointer:\s*fine/s, 'hover lift is limited to fine-pointer devices');
 assert.match(css, /data-theme="dark"/, 'dark theme is covered');
