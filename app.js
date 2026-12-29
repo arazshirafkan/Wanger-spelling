@@ -1,4 +1,3 @@
-import {TXT} from './i18n.js';
 import {LOCALES, resolveLocale, formatLocaleNumber, formatLocaleDate} from './src/i18n/locale-registry.js';
 import {createBackup, parseBackup, mergeBackup} from './src/data/backup.js';
 import {SENT,DICT,MEAN} from './data.js';
@@ -41,14 +40,28 @@ const LANGS=Object.fromEntries(Object.entries(LOCALES).map(([id,locale])=>[id,lo
 const LOC=Object.fromEntries(Object.entries(LOCALES).map(([id,locale])=>[id,locale.intl]));
 let lang=resolveLocale(localStorage.getItem('sp_lang')).id;
 
-const TRM={},TRE={};
-const SPL=l=>l.split(/(?<!\\)\|/).map(x=>x.replace(/\\\|/g,'|'));
-TXT.trim().split('\n').forEach(l=>{const p=SPL(l);['en','ru','zh'].forEach((k,i)=>{(TRM[k]=TRM[k]||{})[p[0]]=p[i+1]})});
-Object.keys(TRM).forEach(k=>{TRE[k]=new RegExp(Object.keys(TRM[k]).sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g')});
+let TRM={},TRE={},translationCatalogLoaded=false,translationLoadPromise=null;
+function buildTranslationMaps(source){
+  const SPL=l=>l.split(/(?<!\\)\|/).map(x=>x.replace(/\\\|/g,'|'));
+  const maps={en:{},ru:{},zh:{}};
+  source.trim().split('\n').forEach(line=>{const p=SPL(line);['en','ru','zh'].forEach((k,i)=>{if(p[i+1])maps[k][p[0]]=p[i+1]})});
+  TRM=maps;TRE={};
+  const escapeRegExp=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  Object.keys(TRM).forEach(k=>{TRE[k]=new RegExp(Object.keys(TRM[k]).sort((a,b)=>b.length-a.length).map(escapeRegExp).join('|'),'g')});
+  translationCatalogLoaded=true;
+}
+async function ensureTranslations(locale=lang){
+  if(locale==='fa'||translationCatalogLoaded)return;
+  if(!translationLoadPromise)translationLoadPromise=(async()=>{
+    const catalog=typeof TXT!=='undefined'?{TXT}:await import('./i18n.js');
+    buildTranslationMaps(catalog.TXT);
+  })();
+  return translationLoadPromise;
+}
 const STRIP=/[\uE000\uE001]/g,U=x=>'\uE000'+esc(String(x??'').replace(STRIP,''))+'\uE001';
 const tr=x=>{
   if(!x)return x;x=String(x);if(lang==='fa')return x.replace(STRIP,'');
-  const m=TRM[lang],re=TRE[lang],f=t=>t.replace(re,y=>m[y]);
+  const m=TRM[lang],re=TRE[lang];if(!m||!re)return x.replace(STRIP,'');const f=t=>t.replace(re,y=>m[y]);
   return x.split('\uE000').map((seg,i)=>{if(!i)return f(seg);const j=seg.indexOf('\uE001');return j<0?f(seg):seg.slice(0,j)+f(seg.slice(j+1))}).join('');
 };
 {const _a=window.alert.bind(window),_c=window.confirm.bind(window),_p=window.prompt.bind(window);
@@ -806,7 +819,7 @@ document.addEventListener('change',e=>{
   if(t.id==='gk'){const v=t.value.trim();if(v)localStorage.setItem('sp_gk',v);else localStorage.removeItem('sp_gk');localStorage.removeItem('sp_gm');t.value='';toast('✓');render();return}
   if(t.id==='gm'){const v=t.value.trim();if(v)localStorage.setItem('sp_gm',v);else localStorage.removeItem('sp_gm');return}
   if(t.id==='wsort'){UI_STATE.sort=t.value;render();return}
-  if(t.id==='lng'){lang=t.value;localStorage.setItem('sp_lang',lang);render();return}
+  if(t.id==='lng'){lang=t.value;localStorage.setItem('sp_lang',lang);render();ensureTranslations(lang).then(()=>render()).catch(error=>logger.error('i18n.load',error));return}
   if(t.id==='pfs'){writeSelectedProfile(localStorage,t.value);view='home';render();return}
   if(t.id==='rn'&&getL(lid)&&t.value.trim()){const l=getL(lid);l.name=t.value.trim();put('L_'+l.id,l)}
   else if(t.dataset.s==='pin'){put('C',{...cfg(),pin:hp(t.value.trim())});t.value=''}
@@ -852,4 +865,4 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)$('#upd').hidden=false});
 }
 const STU=initStudio({H,views,render,esc,U,tr,toast,lists,getL,put,cfg,info,say,tts,sessions,morph,syl,sched,mlang,LOC,getLang:()=>lang,setView:v=>{view=v},day,DAY,streak,inWL,enVoice:()=>voiceEn,KL,LOCAL,loadWL});
-loadNS('guest');if('speechSynthesis' in window)pickVoice();migrate();{const sp=new URLSearchParams(location.search||''),st=[sp.get('title'),sp.get('text'),sp.get('url')].filter(Boolean).join('\n');if(location.hash.startsWith('#c=')){PCH=location.hash.slice(3);history.replaceState(null,'',location.pathname)}else if(st){history.replaceState(null,'',location.pathname);setTimeout(()=>handleShareText(st),200)}}checkShare();render();if(!localStorage.getItem('sp_seen')&&!lists().length)drawIntro();if(location.hash==='#plan'){history.replaceState(null,'',location.pathname);H.plan()}recLoad();initCloud().catch(error=>{logger.error('firebase.init',error);toast('اتصال سرویس ابری برقرار نشد؛ حالت محلی همچنان فعال است.')});
+loadNS('guest');if('speechSynthesis' in window)pickVoice();migrate();{const sp=new URLSearchParams(location.search||''),st=[sp.get('title'),sp.get('text'),sp.get('url')].filter(Boolean).join('\n');if(location.hash.startsWith('#c=')){PCH=location.hash.slice(3);history.replaceState(null,'',location.pathname)}else if(st){history.replaceState(null,'',location.pathname);setTimeout(()=>handleShareText(st),200)}}checkShare();render();if(lang!=='fa')ensureTranslations(lang).then(()=>render()).catch(error=>logger.error('i18n.load',error));if(!localStorage.getItem('sp_seen')&&!lists().length)drawIntro();if(location.hash==='#plan'){history.replaceState(null,'',location.pathname);H.plan()}recLoad();initCloud().catch(error=>{logger.error('firebase.init',error);toast('اتصال سرویس ابری برقرار نشد؛ حالت محلی همچنان فعال است.')});
