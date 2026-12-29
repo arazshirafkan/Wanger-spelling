@@ -6,6 +6,7 @@ import { once } from 'node:events';
 import { finished } from 'node:stream/promises';
 import { createGzip, createGunzip } from 'node:zlib';
 import { pathToFileURL } from 'node:url';
+import { createHash } from 'node:crypto';
 
 const LINK_FIELDS = ['synonyms','antonyms','hypernyms','hyponyms','meronyms','holonyms','related','derived','coordinate_terms'];
 const text = value => typeof value === 'string' ? value.trim() : '';
@@ -72,6 +73,12 @@ export function normalizeWiktextractRecord(raw) {
   };
 }
 
+async function sha256File(filePath) {
+  const hash=createHash('sha256');
+  for await (const chunk of fs.createReadStream(filePath)) hash.update(chunk);
+  return hash.digest('hex');
+}
+
 function prefixFor(word) {
   return word.length === 1 ? word + '_' : word.slice(0,2);
 }
@@ -102,7 +109,7 @@ export async function buildLexicalPack(inputPath, outputDir, sourceRevision = pr
       if (!line.trim()) continue;
       lines++;
       let raw;
-      try { raw=JSON.parse(line); } catch (_) { skipped++; continue; }
+      try { raw=JSON.parse(line); } catch (error) { throw new Error('Invalid JSONL at line '+lines+': '+error.message); }
       const record=normalizeWiktextractRecord(raw);
       if (!record) { skipped++; continue; }
       englishRecords++;
@@ -124,8 +131,9 @@ export async function buildLexicalPack(inputPath, outputDir, sourceRevision = pr
   for (const [prefix,shard] of shards) {
     const stat=await fs.promises.stat(shard.path);
     compressedBytes+=stat.size;
-    shardManifest[prefix]={file:prefix+'.jsonl.gz',records:shard.records,compressedBytes:stat.size};
+    shardManifest[prefix]={file:prefix+'.jsonl.gz',records:shard.records,compressedBytes:stat.size,sha256:await sha256File(shard.path)};
   }
+  const inputStat=await fs.promises.stat(inputPath);
   const manifest={
     schemaVersion:1,
     source:'English Wiktionary via Wiktextract / kaikki.org',
@@ -134,9 +142,12 @@ export async function buildLexicalPack(inputPath, outputDir, sourceRevision = pr
     generatedAt:new Date().toISOString(),
     sourceRevision:sourceRevision||null,
     inputFile:path.basename(inputPath),
+    inputBytes:inputStat.size,
+    inputSha256:await sha256File(inputPath),
     inputLines:lines,
     englishRecords,
     uniqueWords:uniqueWords.size,
+    duplicateWordRecords:englishRecords-uniqueWords.size,
     skipped,
     compressedBytes,
     shardCount:shards.size,
