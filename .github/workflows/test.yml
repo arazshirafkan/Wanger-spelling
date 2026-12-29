@@ -82,7 +82,7 @@ jobs:
           node-version: 24
       - name: Start local static server
         run: |
-          npx --yes http-server@14.1.1 . -p 8123 -s > /tmp/wanger-http.log 2>&1 &
+          npx --yes http-server@14.1.1 . -p 8123 -s --gzip > /tmp/wanger-http.log 2>&1 &
           for attempt in $(seq 1 30); do
             if curl --fail --silent http://127.0.0.1:8123/ > /dev/null; then exit 0; fi
             sleep 1
