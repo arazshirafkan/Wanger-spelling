@@ -1,7 +1,4 @@
 'use strict';
-assert.ok((functionsPkg.dependencies?.['firebase-admin'] || '').startsWith('^14.'), 'Firebase Admin must remain on the patched v14 line');
-assert.ok((functionsPkg.dependencies?.['firebase-functions'] || '').startsWith('^7.'), 'Cloud Functions SDK must remain on the patched v7 line');
-
 // Guard the migration contract before production code is split into modules.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -144,6 +141,8 @@ assert.equal(firebase.functions?.runtime, 'nodejs22',
   'Firebase Functions must use the currently supported Node.js 22 runtime');
 assert.equal(functionsPkg.engines?.node, '22',
   'Functions package engine must match the Firebase runtime');
+assert.ok((functionsPkg.dependencies?.['firebase-admin'] || '').startsWith('^14.'), 'Firebase Admin must remain on the patched v14 line');
+assert.ok((functionsPkg.dependencies?.['firebase-functions'] || '').startsWith('^7.'), 'Cloud Functions SDK must remain on the patched v7 line');
 assert.ok((pkg.devDependencies?.['firebase-tools'] || '').startsWith('^16.'),
   'Firebase CLI must stay on the Node.js 22 / Java 25 compatible major');
 assert.match(workflow, /node-version:\s*22/,
