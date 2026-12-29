@@ -16,6 +16,23 @@ A multilingual vocabulary and spelling practice app with smart review, pronuncia
 ## نصب اولیه
 مثل نسخه‌ی ۱: Firebase (Authentication با Google + Firestore)، گذاشتن فایل‌ها روی GitHub Pages یا Cloudflare Pages، اضافه‌کردن دامنه در Authorized domains.
 
+## محیط توسعه و اجرای تست‌ها
+
+- Node.js 22 برای ابزارهای پروژه و Cloud Functions لازم است.
+- Firebase Functions روی runtime برابر `nodejs22` اجرا می‌شود؛ Node.js 20 دیگر runtime پشتیبانی‌شده‌ی این پروژه نیست.
+- Java 25 برای اجرای تست‌های Firestore Emulator در CI استفاده می‌شود.
+- Firebase CLI از شاخه‌ی نسخه‌ی 16 استفاده می‌کند.
+
+برای اجرای بررسی‌ها:
+
+```bash
+npm install
+npm test
+npm run e2e
+```
+
+تست‌های قوانین و یکپارچگی Firestore از Emulator محلی استفاده می‌کنند و نیازی به اتصال به پروژه‌ی Firebase تولیدی ندارند. تست زنده‌ی Gemini فقط در صورت تنظیم `GEMINI_API_KEY` اجرا می‌شود.
+
 ## استقرار قوانین Firestore
 
 قوانین `firestore.rules` با GitHub Actions منتشر می‌شوند. پیش از اولین انتشار، Secret با نام `FIREBASE_SERVICE_ACCOUNT_SPELLING_APP_CD3E8` را طبق `docs/FIRESTORE_RULES_DEPLOYMENT.md` در تنظیمات مخزن ثبت کن. وضعیت انتشار فقط با موفقیت گردش‌کار Deploy تأیید می‌شود.
