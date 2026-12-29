@@ -433,3 +433,33 @@ test('light and dark semantic text tokens meet WCAG AA contrast on surfaces',asy
     }
   }
 });
+
+test('primary learning forms expose programmatic labels',async({page})=>{
+  const audit=async route=>{
+    const issues=await page.evaluate(()=>{
+      const controls=[...document.querySelectorAll('input,select,textarea')]
+        .filter(el=>!el.hidden&&el.type!=='hidden'&&el.getAttribute('aria-hidden')!=='true'&&el.getClientRects().length);
+      return controls.filter(el=>{
+        const labelledBy=(el.getAttribute('aria-labelledby')||'').split(/\\s+/).filter(Boolean);
+        const labelledText=labelledBy.map(id=>document.getElementById(id)?.textContent||'').join(' ').trim();
+        const labelText=[...(el.labels||[])].map(label=>label.textContent||'').join(' ').trim();
+        return !(el.getAttribute('aria-label')||'').trim()&&!labelledText&&!labelText;
+      }).map(el=>({tag:el.tagName,type:el.type||'',id:el.id,placeholder:el.getAttribute('placeholder')||''}));
+    });
+    expect(issues,route+' contains form controls without accessible names').toEqual([]);
+  };
+  await audit('home');
+  for(const route of ['settings','stats','studio','learning','community']){
+    await page.locator('#nav [data-a='+route+']').click();
+    await audit(route);
+  }
+  await page.locator('#nav [data-a=home]').click();
+  await page.fill('#nl','Accessible labels');
+  await page.locator('[data-a=newlist]').click();
+  await audit('dictionary');
+  await page.fill('#sq','cat');
+  await page.locator('[data-a=addone][data-v=cat]').click();
+  await page.locator('.add-page [data-a=open]').first().click();
+  await page.locator('[data-a=quiz][data-m=test]').click();
+  await audit('quiz');
+});
