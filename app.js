@@ -353,7 +353,7 @@ function showPron(t){
 function addView(){
   const l=getL(lid);
   return `<section class="add-page"><div class=stk style="position:sticky;top:0;z-index:4;background:var(--bg);padding:6px 0"><div class=row style="justify-content:space-between;margin:0 0 6px"><button class=link data-a=open data-v="${l.id}">← ${U(l.name)}</button><button data-a=open data-v="${l.id}">پایان</button></div>
-  <div class=row style="flex-wrap:nowrap;margin:0"><input id=sq dir=ltr type=search placeholder="در فرهنگ لغت جست‌وجو کن…" value="${esc(AS.q)}" autocomplete=off autocapitalize=none spellcheck=false><button class=sec data-a=vsearch aria-label="جست‌وجوی صوتی">🎤</button></div></div><details class=card id=cw><summary>✍️ افزودن کلمه‌ی دلخواه (حتی اگر در دیکشنری نباشد)</summary>
+  <div class=row style="flex-wrap:nowrap;margin:0"><input id=sq dir=ltr type=search aria-label="در فرهنگ لغت جست‌وجو کن…" placeholder="در فرهنگ لغت جست‌وجو کن…" value="${esc(AS.q)}" autocomplete=off autocapitalize=none spellcheck=false><button class=sec data-a=vsearch aria-label="جست‌وجوی صوتی">🎤</button></div></div><details class=card id=cw><summary>✍️ افزودن کلمه‌ی دلخواه (حتی اگر در دیکشنری نباشد)</summary>
   <label>کلمه یا عبارت انگلیسی</label><input id=cw_t dir=ltr autocapitalize=none autocomplete=off placeholder="Kubernetes">
   <label>معنی (اختیاری)</label><input id=cw_m>
   <label>جمله‌ی مثال (اختیاری)</label><input id=cw_x dir=ltr>
