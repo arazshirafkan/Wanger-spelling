@@ -155,6 +155,8 @@ assert.ok((pkg.devDependencies?.['firebase-tools'] || '').startsWith('^16.'),
   'Firebase CLI must stay on the Node.js 22 / Java 25 compatible major');
 assert.match(workflow, /node-version:\s*22/,
   'CI must test the Node.js 22 Functions toolchain');
+assert.equal(pkg.devDependencies?.['@playwright/test'], '1.66.1', 'Playwright must match the pinned browser container');
+assert.match(workflow, /mcr\.microsoft\.com\/playwright:v1\.66\.1-noble/, 'browser CI must use the matching prebuilt Playwright image');
 assert.match(workflow, /java-version:\s*'25'/,
   'Firestore emulator CI must use Java 25');
 assert.doesNotMatch(workflow, /continue-on-error:\s*true/,
