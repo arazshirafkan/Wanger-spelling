@@ -459,7 +459,7 @@ p { line-height: 1.78; }
   }
   button:not(:disabled):hover { filter: saturate(1.08); transform: translateY(-2px); }
 }
-.hero {
+#app .hero {
   isolation: isolate;
   min-height: 184px;
   padding: clamp(26px, 4vw, 42px);
@@ -468,22 +468,6 @@ p { line-height: 1.78; }
   background: linear-gradient(118deg, #302a9d 0%, #5146e5 48%, #087f78 112%);
   box-shadow: 0 24px 60px rgba(71, 65, 190, .23);
 }
-.hero::before {
-  content: "";
-  position: absolute;
-  inset-block-start: auto;
-  inset-block-end: -80%;
-  inset-inline-start: 34%;
-  inset-inline-end: -8%;
-  height: 190%;
-  z-index: -1;
-  border: 1px solid rgba(255,255,255,.13);
-  border-radius: 50%;
-  box-shadow: 0 0 0 24px rgba(255,255,255,.035), 0 0 0 54px rgba(255,255,255,.025);
-  animation: premium-orbit 22s linear infinite;
-  pointer-events: none;
-}
-.hero::after { opacity: .8; }
 button {
   border-radius: 14px;
   font-weight: 720;
@@ -588,10 +572,6 @@ nav#nav button b { transition: transform .2s var(--premium-ease); }
 @keyframes premium-float {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-7px); }
-}
-@keyframes premium-orbit {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
 }
 @media (min-width: 900px) {
   #app { padding-top: clamp(38px, 4vw, 64px); }
