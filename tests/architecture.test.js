@@ -135,6 +135,9 @@ for (const script of ['test', 'e2e', 'test:rules', 'test:statistics', 'test:stat
 assert.match(pkg.scripts.test, /unit\.test\.js/);
 assert.match(pkg.scripts.test, /smoke\.test\.js/);
 assert.match(workflow, /run:\s*npm run e2e/);
+assert.match(workflow, /runs-on:\s*macos-15/);
+assert.ok((pkg.devDependencies?.firebase || '').startsWith('^13.'), 'Firebase test SDK must remain on the patched v13 line');
+assert.ok((pkg.devDependencies?.['@firebase/rules-unit-testing'] || '').startsWith('^6.'), 'Rules test SDK must remain on the patched v6 line');
 assert.equal(firebase.functions?.runtime, 'nodejs22',
   'Firebase Functions must use the currently supported Node.js 22 runtime');
 assert.equal(functionsPkg.engines?.node, '22',
