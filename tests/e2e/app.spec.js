@@ -437,16 +437,24 @@ test('light and dark semantic text tokens meet WCAG AA contrast on surfaces',asy
 test('primary learning forms expose programmatic labels',async({page})=>{
   const audit=async route=>{
     const issues=await page.evaluate(()=>{
-      const controls=[...document.querySelectorAll('input,select,textarea')]
-        .filter(el=>!el.hidden&&el.type!=='hidden'&&el.getAttribute('aria-hidden')!=='true'&&el.getClientRects().length);
-      return controls.filter(el=>{
-        const labelledBy=(el.getAttribute('aria-labelledby')||'').split(/\\s+/).filter(Boolean);
-        const labelledText=labelledBy.map(id=>document.getElementById(id)?.textContent||'').join(' ').trim();
-        const labelText=[...(el.labels||[])].map(label=>label.textContent||'').join(' ').trim();
-        return !(el.getAttribute('aria-label')||'').trim()&&!labelledText&&!labelText;
-      }).map(el=>({tag:el.tagName,type:el.type||'',id:el.id,placeholder:el.getAttribute('placeholder')||''}));
+      const visible=el=>!el.hidden&&el.getAttribute('aria-hidden')!=='true'&&el.getClientRects().length>0;
+      const labelledText=el=>{
+        const ids=(el.getAttribute('aria-labelledby')||'').split(/\\s+/).filter(Boolean);
+        return ids.map(id=>document.getElementById(id)?.textContent||'').join(' ').trim();
+      };
+      const hasName=el=>(el.getAttribute('aria-label')||'').trim()||labelledText(el)||(el.labels&&[...el.labels].map(label=>label.textContent||'').join(' ').trim())||(el.innerText||el.textContent||'').trim()||(el.getAttribute('title')||'').trim();
+      const controls=[...document.querySelectorAll('input,select,textarea')].filter(el=>visible(el)&&el.type!=='hidden');
+      const buttons=[...document.querySelectorAll('button,[role=button]')].filter(visible);
+      const links=[...document.querySelectorAll('a[href]')].filter(visible);
+      const images=[...document.querySelectorAll('img')].filter(visible);
+      return {
+        controls:controls.filter(el=>!hasName(el)).map(el=>({tag:el.tagName,type:el.type||'',id:el.id,placeholder:el.getAttribute('placeholder')||''})),
+        buttons:buttons.filter(el=>!hasName(el)).map(el=>({tag:el.tagName,id:el.id,action:el.getAttribute('data-a')||''})),
+        links:links.filter(el=>!hasName(el)).map(el=>({href:el.getAttribute('href')||''})),
+        images:images.filter(el=>!el.hasAttribute('alt')).map(el=>({src:el.getAttribute('src')||''}))
+      };
     });
-    expect(issues,route+' contains form controls without accessible names').toEqual([]);
+    expect(issues,route+' has accessibility naming defects').toEqual({controls:[],buttons:[],links:[],images:[]});
   };
   await audit('home');
   for(const route of ['settings','stats','studio','learning','community']){
